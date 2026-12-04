@@ -133,3 +133,6 @@
 .checkout-form textarea{resize:vertical}
 .checkout-form .outline{width:100%;justify-content:center}
 .cart-drawer{overflow-y:auto}
+
+.admin-order-items{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0;color:#71685d;font-size:11px}
+.admin-order-items span{background:#f3efe8;border:1px solid #e6ded2;padding:6px 9px}
