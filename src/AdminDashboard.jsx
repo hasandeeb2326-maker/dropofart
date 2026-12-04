@@ -9,7 +9,7 @@ const money = value => new Intl.NumberFormat('en-US', { style: 'currency', curre
 const categoriesFallback = ['فن الجفصين','عالم الريزن','إبداعات الكونكريت','الشموع الفنية','ديكورات المنزل','الهدايا المخصصة','توزيعات الأعراس والخطوبة','تنسيقات وتجفيف الورد','ديكورات ولوحات جدارية','بوكسات الأنشطة والإبداع'];
 const statusLabels = { new: 'جديد', confirmed: 'تم التأكيد', preparing: 'قيد التجهيز', shipped: 'تم الشحن', completed: 'مكتمل', cancelled: 'ملغي' };
 
-export default function AdminDashboard({ supabase, session, isOwner, email, setEmail, password, setPassword, notice, setNotice, busy, setBusy, signIn, signOut, loadProducts }) {
+export default function AdminDashboard({ supabase, session, isOwner, email, setEmail, otpSent, otp, setOtp, resetLogin, notice, setNotice, busy, setBusy, signIn, signOut, loadProducts }) {
   const [section, setSection] = useState('overview');
   const [mobileNav, setMobileNav] = useState(false);
   const [adminProducts, setAdminProducts] = useState([]);
@@ -19,7 +19,6 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState('all');
   const [editing, setEditing] = useState(null);
-  const [showPassword, setShowPassword] = useState(false);
   const [form, setForm] = useState({ name_ar: '', description_ar: '', price: '', stock_quantity: '0', category: categoriesFallback[0], image_url: '', is_available: true, status: 'published' });
 
   async function refresh() {
@@ -115,14 +114,6 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
     setNotice(error ? 'تعذّر حفظ الإعدادات: ' + error.message : 'تم حفظ رقم واتساب.');
   }
 
-  async function resetPassword() {
-    if (!email.trim()) { setNotice('اكتب البريد الإلكتروني أولاً لإرسال رابط الاستعادة.'); return; }
-    setBusy(true);
-    const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: window.location.origin + '/admin' });
-    setBusy(false);
-    setNotice(error ? 'تعذّر إرسال رابط الاستعادة: ' + error.message : 'إذا كان البريد مسجلاً، سيصلك رابط إعادة تعيين كلمة المرور.');
-  }
-
   if (!session || !isOwner) return (
     <main className="admin-login-page">
       <div className="admin-login-card">
@@ -130,13 +121,13 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
         <div className="admin-logo">ق</div>
         <span className="admin-kicker">DROP OF ART · PRIVATE SPACE</span>
         <h1>أهلاً هاديل</h1>
-        <p className="admin-login-intro">سجّلي الدخول إلى مساحة إدارة قطرة فن.</p>
+        <p className="admin-login-intro">سجّلي الدخول إلى مساحة إدارة قطرة فن عبر رمز يُرسل إلى بريد المالكة.</p>
         <form onSubmit={signIn}>
-          <label>البريد الإلكتروني<input type="email" autoComplete="username" required placeholder="name@example.com" value={email} onChange={e => setEmail(e.target.value)} /></label>
-          <label>كلمة المرور<span className="password-field"><input type={showPassword ? 'text' : 'password'} autoComplete="current-password" required value={password} onChange={e => setPassword(e.target.value)} /><button type="button" onClick={() => setShowPassword(v => !v)} aria-label="إظهار كلمة المرور">{showPassword ? <EyeOff size={17}/> : <Eye size={17}/>}</button></span></label>
-          <button className="admin-primary admin-login-submit" disabled={busy}>{busy ? 'جارٍ التحقق…' : 'تسجيل الدخول'}</button>
+          <label>البريد الإلكتروني<input type="email" autoComplete="email" required placeholder="name@example.com" value={email} readOnly={otpSent} onChange={e => setEmail(e.target.value)} /></label>
+          {otpSent && <label>رمز التحقق المرسل إلى بريدك<input type="text" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required placeholder="000000" value={otp} onChange={e => setOtp(e.target.value.replace(/\\D/g, '').slice(0, 6))} /></label>}
+          <button className="admin-primary admin-login-submit" disabled={busy}>{busy ? 'جارٍ التحقق…' : otpSent ? 'تأكيد الرمز والدخول' : 'إرسال رمز الدخول'}</button>
         </form>
-        <button className="admin-forgot" type="button" onClick={resetPassword} disabled={busy}>نسيت كلمة المرور؟ إرسال رابط استعادة</button>
+        {otpSent && <button className="admin-forgot" type="button" onClick={resetLogin} disabled={busy}>تغيير البريد الإلكتروني</button>}
         {notice && <p className="admin-notice" role="status">{notice}</p>}
         <small className="admin-login-foot"><LockKeyhole size={13}/> دخول خاص بالمالكة فقط · لا يوجد تسجيل عام</small>
       </div>
@@ -227,7 +218,7 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
             <label>رقم واتساب مع رمز البلد<input dir="ltr" value={whatsapp} onChange={e => setWhatsapp(e.target.value)} placeholder="+961 78 785 644"/></label>
             <button className="admin-primary" disabled={busy}>حفظ الإعدادات</button>
           </form>
-          <div className="admin-security-note"><LockKeyhole/><div><b>حساب المالكة محمي</b><p>الدخول متاح للحساب المضاف إلى قائمة المالكين في قاعدة البيانات فقط.</p></div></div>
+          <div className="admin-security-note"><LockKeyhole/><div><b>حساب المالكة محمي</b><p>لا يمكن إنشاء حساب جديد من هذه الصفحة؛ الرمز وحده لا يمنح صلاحية الإدارة إلا للحساب المصرّح له.</p></div></div>
         </section>}
       </main>
     </div>
