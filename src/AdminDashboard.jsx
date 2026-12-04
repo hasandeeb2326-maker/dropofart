@@ -9,7 +9,7 @@ const money = value => new Intl.NumberFormat('en-US', { style: 'currency', curre
 const categoriesFallback = ['فن الجفصين','عالم الريزن','إبداعات الكونكريت','الشموع الفنية','ديكورات المنزل','الهدايا المخصصة','توزيعات الأعراس والخطوبة','تنسيقات وتجفيف الورد','ديكورات ولوحات جدارية','بوكسات الأنشطة والإبداع'];
 const statusLabels = { new: 'جديد', confirmed: 'تم التأكيد', preparing: 'قيد التجهيز', shipped: 'تم الشحن', completed: 'مكتمل', cancelled: 'ملغي' };
 
-export default function AdminDashboard({ supabase, session, isOwner, email, setEmail, otpSent, otp, setOtp, resetLogin, notice, setNotice, busy, setBusy, signIn, signOut, loadProducts }) {
+export default function AdminDashboard({ supabase, session, isOwner, email, setEmail, otpSent, otp, setOtp, resetLogin, notice, setNotice, busy, setBusy, signIn, signOut, loadProducts, storePath = '/' }) {
   const [section, setSection] = useState('overview');
   const [mobileNav, setMobileNav] = useState(false);
   const [adminProducts, setAdminProducts] = useState([]);
@@ -117,7 +117,7 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
   if (!session || !isOwner) return (
     <main className="admin-login-page">
       <div className="admin-login-card">
-        <a className="admin-login-back" href="/">← العودة إلى المتجر</a>
+        <a className="admin-login-back" href={storePath}>← العودة إلى المتجر</a>
         <div className="admin-logo">ق</div>
         <span className="admin-kicker">DROP OF ART · PRIVATE SPACE</span>
         <h1>أهلاً هاديل</h1>
