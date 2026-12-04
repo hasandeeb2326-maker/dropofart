@@ -40,8 +40,11 @@ export default function App(){
   async function loadSettings(){if(!supabase)return;const {data,error}=await supabase.from('store_settings').select('value').eq('key','whatsapp_number').maybeSingle();if(!error&&data?.value){const number=String(data.value).replace(/\D/g,'');if(number)setWhatsapp(number);}}
   async function checkOwner(user){
     if(!user||!supabase){setIsOwner(false);return;}
-    const {data}=await supabase.from('owner_accounts').select('user_id').eq('user_id',user.id).maybeSingle();
-    setIsOwner(Boolean(data));
+    const {data,error}=await supabase.from('owner_accounts').select('user_id').eq('user_id',user.id).maybeSingle();
+    if(error){setIsOwner(false);setNotice('تعذّر التحقق من صلاحية حساب المالكة.');return;}
+    const allowed=Boolean(data);
+    setIsOwner(allowed);
+    if(!allowed)setNotice('تم التحقق من البريد، لكن هذا الحساب غير مخوّل لإدارة المتجر.');
   }
   useEffect(()=>{
     if(!supabase)return;
