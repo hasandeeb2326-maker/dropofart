@@ -154,7 +154,7 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
         <div className="admin-side-bottom">
           <div className="admin-owner"><span>هـ</span><div><b>المالكة</b><small>{session.user?.email}</small></div></div>
           <button className="admin-logout" onClick={signOut}><LogOut size={17}/> تسجيل الخروج</button>
-          <a href="/" className="admin-view-store">← عرض المتجر</a>
+          <a href={storePath} className="admin-view-store">← عرض المتجر</a>
         </div>
       </aside>
 
