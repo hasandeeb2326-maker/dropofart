@@ -124,7 +124,7 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
         <p className="admin-login-intro">سجّلي الدخول إلى مساحة إدارة قطرة فن عبر رمز يُرسل إلى بريد المالكة.</p>
         <form onSubmit={signIn}>
           <label>البريد الإلكتروني<input type="email" autoComplete="email" required placeholder="name@example.com" value={email} readOnly={otpSent} onChange={e => setEmail(e.target.value)} /></label>
-          {otpSent && <label>رمز التحقق المرسل إلى بريدك<input type="text" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required placeholder="000000" value={otp} onChange={e => setOtp(e.target.value.replace(/\\D/g, '').slice(0, 6))} /></label>}
+          {otpSent && <label>رمز التحقق المرسل إلى بريدك<input type="text" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required placeholder="000000" value={otp} onChange={e => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))} /></label>}
           <button className="admin-primary admin-login-submit" disabled={busy}>{busy ? 'جارٍ التحقق…' : otpSent ? 'تأكيد الرمز والدخول' : 'إرسال رمز الدخول'}</button>
         </form>
         {otpSent && <button className="admin-forgot" type="button" onClick={resetLogin} disabled={busy}>تغيير البريد الإلكتروني</button>}
