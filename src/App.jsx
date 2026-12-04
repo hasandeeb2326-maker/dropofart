@@ -25,9 +25,9 @@ export default function App(){
 
   async function loadProducts(){
     if(!supabase){setProducts([]);return;}
-    const {data,error}=await supabase.from('products').select('*').eq('status','published').eq('is_available',true).order('created_at',{ascending:false});
+    const {data,error}=await supabase.from('products').select('*, product_images(url,is_main), categories(name_ar)').eq('status','published').eq('is_available',true).order('created_at',{ascending:false});
     if(error){setNotice('تعذّر تحميل المنتجات. تأكدي من إعدادات قاعدة البيانات.');return;}
-    setProducts(data||[]);
+    setProducts((data||[]).map(p=>({...p,image_url:p.product_images?.find(i=>i.is_main)?.url||p.product_images?.[0]?.url||'',category:p.categories?.name_ar||''})));
   }
   async function checkOwner(user){
     if(!user||!supabase){setIsOwner(false);return;}
@@ -48,7 +48,7 @@ export default function App(){
   async function signOut(){await supabase.auth.signOut();setIsOwner(false);setSession(null);goStore();}
   function addToCart(p){setCart(old=>{const found=old.find(x=>x.id===p.id);return found?old.map(x=>x.id===p.id?{...x,qty:x.qty+1}:x):[...old,{...p,qty:1}]});setNotice('انضافت القطعة إلى السلة');}
   const filtered=useMemo(()=>products.filter(p=>(category==='الكل'||(p.category||p.category_name||'').includes(category))&&((p.name_ar||'').includes(query)||(p.description_ar||'').includes(query))),[products,category,query]);
-  async function saveProduct(e){e.preventDefault();if(!supabase)return;setBusy(true);const payload={...form,price:Number(form.price),stock_quantity:Number(form.stock_quantity),is_available:Boolean(form.is_available),status:'published'};const result=editing?await supabase.from('products').update(payload).eq('id',editing):await supabase.from('products').insert(payload);setBusy(false);if(result.error){setNotice('لم يتم حفظ المنتج: '+result.error.message);return;}setNotice('تم حفظ المنتج');setEditing(null);setForm({name_ar:'',description_ar:'',price:'',stock_quantity:'0',category:'ديكور المنزل',image_url:'',is_available:true,status:'published'});await loadProducts();}
+  async function saveProduct(e){e.preventDefault();if(!supabase)return;setBusy(true);const {image_url,category,...fields}=form;const {data:cat}=await supabase.from('categories').select('id').eq('name_ar',category).maybeSingle();const payload={...fields,category_id:cat?.id||null,price:Number(form.price),stock_quantity:Number(form.stock_quantity),is_available:Boolean(form.is_available),status:'published'};let result=editing?await supabase.from('products').update(payload).eq('id',editing).select('id').single():await supabase.from('products').insert(payload).select('id').single();if(result.error){setBusy(false);setNotice('لم يتم حفظ المنتج: '+result.error.message);return;}if(image_url){await supabase.from('product_images').delete().eq('product_id',result.data.id);const imgResult=await supabase.from('product_images').insert({product_id:result.data.id,url:image_url,is_main:true,sort_order:0});if(imgResult.error){setBusy(false);setNotice('تم حفظ المنتج لكن تعذّر حفظ الصورة: '+imgResult.error.message);return;}}setBusy(false);setNotice('تم حفظ المنتج');setEditing(null);setForm({name_ar:'',description_ar:'',price:'',stock_quantity:'0',category:'ديكور المنزل',image_url:'',is_available:true,status:'published'});await loadProducts();}
   async function deleteProduct(id){if(!confirm('تأكيد حذف المنتج؟'))return;const {error}=await supabase.from('products').delete().eq('id',id);setNotice(error?'تعذّر حذف المنتج':'تم حذف المنتج');loadProducts();}
   function editProduct(p){setEditing(p.id);setForm({name_ar:p.name_ar||'',description_ar:p.description_ar||'',price:String(p.price||''),stock_quantity:String(p.stock_quantity||0),category:p.category||'ديكور المنزل',image_url:p.image_url||'',is_available:p.is_available!==false,status:'published'});window.scrollTo(0,0);}
   const total=cart.reduce((s,p)=>s+Number(p.price||0)*p.qty,0);
