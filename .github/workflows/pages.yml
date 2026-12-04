@@ -27,6 +27,15 @@ jobs:
         run: npm install
       - name: Build site for GitHub Pages
         run: npm run build -- --base=/dropofart/
+      - name: Verify Vite build output
+        run: |
+          echo "--- generated index.html ---"
+          cat dist/index.html
+          echo "--- generated files ---"
+          find dist -maxdepth 2 -type f -printf '%p %s bytes\\n'
+          grep -q 'id="root"' dist/index.html
+          grep -q '/dropofart/assets/index-' dist/index.html
+          test -s dist/config.js
       - name: SPA fallback
         run: cp dist/index.html dist/404.html
       - name: Configure Pages
