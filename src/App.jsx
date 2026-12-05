@@ -7,10 +7,32 @@ const WA = '96178785644';
 const BASE_PATH = import.meta.env.BASE_URL.replace(/\/$/, '');
 const STORE_PATH = `${BASE_PATH}/`;
 const ADMIN_REDIRECT_URL = 'https://hasandeeb2326-maker.github.io/dropofart/?admin=1';
+
+const COPY = {
+  ar: {
+    top:'صُنع بحب في لبنان',top2:'قطع فنية بتفاصيل تحكي حكاية',menu:'القائمة',shop:'المتجر',story:'قصتنا',contact:'تواصل',cart:'سلة المشتريات',switchLanguage:'Switch to English',
+    eyebrow:'صناعة يدوية بحب في لبنان',heroTitle:'كل قطعة إلها حكاية،',heroAccent:'وكل تفصيل فيه فن.',heroBody:'قطع يدوية وهدايا مصمّمة لتترك أثراً جميلاً. تفاصيل صغيرة، ومعانٍ كبيرة.',discover:'اكتشفي المجموعة',heroNote:'فنّ يُصنع على مهل، ليبقى طويلاً.',handmade:'صناعة يدوية',heartmade:'من القلب',
+    trust1:'صناعة يدوية',trust2:'تفاصيل مخصصة',trust3:'لمسة لبنانية',trust4:'هدايا من القلب',collection:'المجموعة الفنية',collectionTitle:'اختاري قطعتك المفضّلة',collectionBody:'كل قطعة تُحضّر بعناية لتكون جزءاً من حكايتك.',search:'دوّري على قطعة…',all:'الكل',setupTitle:'المتجر قيد التجهيز',setupBody:'سيتم عرض القطع هنا بعد ربط قاعدة البيانات.',emptyTitle:'كل الحكايات الجميلة تبدأ بقطعة',emptyBody:'ما في منتجات معروضة حالياً. قريباً رح تلاقوا قطعنا هون.',emptyNote:'نضيف فقط القطع الحقيقية التي تختارها المالكة.',add:'أضيفي للسلة',
+    ourStory:'حكايتنا',storyTitle:'من إيدينا… لبيوتكم.',storyBody:'قطرة فن مساحة للإبداع والحرف اليدوية اللبنانية. من الجبس والريزن إلى الهدايا والتفاصيل المخصصة، نصنع قطعاً تحمل روحاً خاصة.',slogan:'كل قطعة إلها حكاية... وكل تفصيل فيه لمسة فن.',whatsapp:'واتساب',instagram:'إنستغرام',whatsappChat:'تواصلي معنا عبر واتساب',chatNow:'احكي معنا',
+    cartTitle:'سلة المشتريات',close:'إغلاق',cartEmpty:'السلة بعدها فاضية',cartEmptyBody:'اختاري قطعة بتحبيها وبتلاقيها هون.',decrease:'تقليل الكمية',increase:'زيادة الكمية',total:'المجموع',deliveryDetails:'بيانات توصيل الطلب',fullName:'الاسم الكامل',phone:'رقم الهاتف',city:'المدينة / المنطقة',address:'العنوان',notes:'ملاحظات إضافية',notesPlaceholder:'تفاصيل أو تخصيص للطلب (اختياري)',savingOrder:'جارٍ تسجيل الطلب…',confirmOrder:'تأكيد الطلب والمتابعة إلى واتساب',backToCart:'رجوع إلى السلة',checkout:'متابعة لإتمام الطلب'
+  },
+  en: {
+    top:'Handmade with love in Lebanon',top2:'Artful details, made to tell a story',menu:'Menu',shop:'Shop',story:'Our story',contact:'Contact',cart:'Shopping bag',switchLanguage:'التبديل إلى العربية',
+    eyebrow:'HANDMADE WITH LOVE IN LEBANON',heroTitle:'Every piece has a story,',heroAccent:'every detail holds art.',heroBody:'Handcrafted pieces and thoughtful gifts, made to leave a lasting impression. Little details, meaningful moments.',discover:'Explore the collection',heroNote:'Art made slowly, meant to stay.',handmade:'MADE BY HAND',heartmade:'MADE WITH HEART',
+    trust1:'Handcrafted pieces',trust2:'Personalized details',trust3:'Lebanese touch',trust4:'Gifts from the heart',collection:'THE COLLECTION',collectionTitle:'Find your favourite piece',collectionBody:'Every piece is thoughtfully made to become part of your story.',search:'Search the collection…',all:'All',setupTitle:'The shop is being prepared',setupBody:'Products will appear here when the catalogue is connected.',emptyTitle:'Every beautiful story starts with a piece',emptyBody:'There are no published products yet. Check back soon for the real collection.',emptyNote:'Only real pieces selected by the owner will be listed.',add:'Add to bag',
+    ourStory:'OUR STORY',storyTitle:'Made by hand, shared with heart.',storyBody:'Drop of Art is a home for Lebanese creativity and handmade craft. From gypsum and resin to thoughtful gifts and custom details, every piece carries its own spirit.',slogan:'Every piece has a story. Every detail holds a touch of art.',whatsapp:'WhatsApp',instagram:'Instagram',whatsappChat:'Chat with us on WhatsApp',chatNow:'Chat with us',
+    cartTitle:'Your shopping bag',close:'Close',cartEmpty:'Your bag is empty',cartEmptyBody:'Find a piece you love and it will appear here.',decrease:'Decrease quantity',increase:'Increase quantity',total:'Total',deliveryDetails:'Delivery details',fullName:'Full name',phone:'Phone number',city:'City / area',address:'Address',notes:'Additional notes',notesPlaceholder:'Customization or order notes (optional)',savingOrder:'Saving your order…',confirmOrder:'Confirm order & continue to WhatsApp',backToCart:'Back to bag',checkout:'Continue to checkout'
+  }
+};
+const CATEGORY_EN = {
+  'فن الجفصين':'Gypsum Art','عالم الريزن':'Resin Art','إبداعات الكونكريت':'Concrete Creations','الشموع الفنية':'Artisan Candles','ديكورات المنزل':'Home Décor','الهدايا المخصصة':'Personalized Gifts','توزيعات الأعراس والخطوبة':'Wedding & Engagement Favours','تنسيقات وتجفيف الورد':'Dried Floral Arrangements','ديكورات ولوحات جدارية':'Wall Art & Décor','بوكسات الأنشطة والإبداع':'Creative DIY Kits'
+};
+
 const money = n => new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:2}).format(Number(n||0));
 
 export default function App(){
   const [products,setProducts]=useState([]);
+  const [lang,setLang]=useState(()=>localStorage.getItem('doa-language')==='en'?'en':'ar');
   const [categories,setCategories]=useState([]);
   const [orders,setOrders]=useState([]);
   const [category,setCategory]=useState('الكل');
@@ -58,6 +80,7 @@ export default function App(){
   useEffect(()=>{loadProducts();loadSettings();loadCategories();},[]);
   useEffect(()=>{if(isOwner)loadOrders();},[isOwner]);
   useEffect(()=>{const syncRoute=()=>setAdmin(location.hash==='#/admin'||location.pathname.startsWith(`${BASE_PATH}/admin`)||new URLSearchParams(location.search).get('admin')==='1');addEventListener('popstate',syncRoute);addEventListener('hashchange',syncRoute);return()=>{removeEventListener('popstate',syncRoute);removeEventListener('hashchange',syncRoute)}},[]);
+  useEffect(()=>{document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';localStorage.setItem('doa-language',lang);},[lang]);
   useEffect(()=>{const nodes=document.querySelectorAll('[data-reveal]');if(!('IntersectionObserver' in window)){nodes.forEach(node=>node.classList.add('is-visible'));return;}const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('is-visible');observer.unobserve(entry.target);}}),{threshold:0.12,rootMargin:'0px 0px -36px 0px'});nodes.forEach(node=>observer.observe(node));return()=>observer.disconnect();},[products.length,categories.length,category,query]);
   useEffect(()=>{let meta=document.querySelector('meta[name="robots"]');if(admin){if(!meta){meta=document.createElement('meta');meta.name='robots';document.head.appendChild(meta);}meta.content='noindex,nofollow';}else if(meta){meta.remove();}},[admin]);
   function goStore(){history.pushState({},'', STORE_PATH);setAdmin(false);window.scrollTo(0,0)}
@@ -96,14 +119,86 @@ export default function App(){
   async function deleteProduct(id){if(!confirm('تأكيد حذف المنتج؟'))return;const {error}=await supabase.from('products').delete().eq('id',id);setNotice(error?'تعذّر حذف المنتج':'تم حذف المنتج');loadProducts();}
   function editProduct(p){setEditing(p.id);setForm({name_ar:p.name_ar||'',description_ar:p.description_ar||'',price:String(p.price||''),stock_quantity:String(p.stock_quantity||0),category:p.category||'ديكور المنزل',image_url:p.image_url||'',is_available:p.is_available!==false,status:'published'});window.scrollTo(0,0);}
   const total=cart.reduce((s,p)=>s+Number(p.price||0)*p.qty,0);
+  const copy = COPY[lang];
+  const direction = lang === 'ar' ? 'rtl' : 'ltr';
+  const categoryText = value => (lang === 'en' ? (CATEGORY_EN[value] || value) : value);
   async function checkout(e){e.preventDefault();if(!supabase){setNotice('المتجر غير متصل بقاعدة البيانات حالياً.');return;}if(!cart.length)return;setPlacingOrder(true);setNotice('');const orderNumber=`DOA-${Date.now()}`;const payload={order_number:orderNumber,customer_name:customer.name.trim(),phone:customer.phone.trim(),city:customer.city.trim()||null,address:customer.address.trim()||null,notes:customer.notes.trim()||null,items:cart.map(p=>({product_id:p.id,name:p.name_ar,price:Number(p.price||0),quantity:p.qty,line_total:Number(p.price||0)*p.qty})),subtotal:Number(total.toFixed(2)),delivery_fee:0,total:Number(total.toFixed(2)),currency:'USD',payment_method:'cash_on_delivery',status:'new'};const {error}=await supabase.from('orders').insert(payload);setPlacingOrder(false);if(error){setNotice('لم نتمكن من تسجيل الطلب: '+error.message);return;}const lines=cart.map(p=>`• ${p.name_ar} × ${p.qty} — ${money(Number(p.price||0)*p.qty)}`).join('\n');const message=`مرحباً، أريد تأكيد الطلب رقم ${orderNumber}.\nالاسم: ${customer.name}\nالهاتف: ${customer.phone}\nالمدينة: ${customer.city||'غير محددة'}\nالعنوان: ${customer.address||'سأحدده لاحقاً'}\n${customer.notes?`ملاحظات: ${customer.notes}\n`:''}القطع:\n${lines}\nالمجموع: ${money(total)}\nطريقة الدفع: عند الاستلام`;setCart([]);setCheckoutOpen(false);setCartOpen(false);setCustomer({name:'',phone:'',city:'',address:'',notes:''});window.location.assign(`https://wa.me/${whatsapp}?text=${encodeURIComponent(message)}`);}
   if(admin)return <Suspense fallback={<main className="admin-login-page"><div className="admin-login-card"><span className="admin-kicker">DROP OF ART</span><h1>جارٍ فتح مساحة المالكة…</h1></div></main>}><AdminDashboard supabase={supabase} session={session} isOwner={isOwner} email={email} setEmail={setEmail} otpSent={otpSent} resetLogin={()=>{setOtpSent(false);setNotice('')}} notice={notice} setNotice={setNotice} busy={busy} setBusy={setBusy} signIn={signIn} signOut={signOut} loadProducts={loadProducts} storePath={STORE_PATH}/></Suspense>;
-  return <div className="site"><div className="announcement">صُنع بحب في لبنان <span>✦</span> قطع فنية بتفاصيل تحكي حكاية</div><header className="header"><button className="icon-btn mobile-menu" onClick={()=>setMenuOpen(!menuOpen)}>{menuOpen?<X/>:<Menu/>}</button><a className="brand" href="/" onClick={e=>{e.preventDefault();goStore()}}><span className="brand-symbol">ق</span><span><b>قطرة فن</b><small>DROP OF ART · BY HADEEL</small></span></a><nav className={menuOpen?'nav open':'nav'}><a href="#shop" onClick={()=>setMenuOpen(false)}>المتجر</a><a href="#story" onClick={()=>setMenuOpen(false)}>قصتنا</a><a href="#contact" onClick={()=>setMenuOpen(false)}>تواصل</a></nav><div className="head-actions"><button className="icon-btn" onClick={()=>setCartOpen(true)} aria-label="السلة"><ShoppingBag/><i>{cart.reduce((n,p)=>n+p.qty,0)}</i></button><a className="whatsapp-head" href={`https://wa.me/${whatsapp}`} target="_blank"><MessageCircle size={16}/> واتساب</a></div></header>
-  <section className="hero"><div className="hero-copy" data-reveal><span className="eyebrow"><Sparkles size={14}/> HANDMADE WITH LOVE IN LEBANON</span><h1>كل قطعة إلها حكاية،<br/><em>وكل تفصيل فيه فن.</em></h1><p>قطع يدوية وهدايا مصمّمة لتترك أثراً جميلاً. تفاصيل صغيرة، ومعانٍ كبيرة.</p><a className="primary" href="#shop">اكتشفي المجموعة <ArrowLeft size={17}/></a><div className="hero-note">فنّ يُصنع على مهل، ليبقى طويلاً.</div></div><div className="hero-art" data-reveal><div className="art-orbit orbit-one"></div><div className="art-orbit orbit-two"></div><div className="art-center"><span>ق</span><small>DROP<br/>OF ART</small></div><div className="art-caption">MADE BY HAND <span>✦</span> MADE WITH HEART</div></div></section>
-  <section className="trust-strip" data-reveal><span>✦ صناعة يدوية</span><span>✦ تفاصيل مخصصة</span><span>✦ لمسة لبنانية</span><span>✦ هدايا من القلب</span></section>
-  <section className="shop-section" id="shop" data-reveal><div className="section-heading"><div><span className="eyebrow">THE COLLECTION</span><h2>اختاري قطعتك المفضّلة</h2><p>كل قطعة تُحضّر بعناية لتكون جزءاً من حكايتك.</p></div><label className="search"><Search size={17}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="دوّري على قطعة…"/></label></div><div className="chips">{['الكل',...categories].map(c=><button key={c} className={category===c?'chip active':'chip'} onClick={()=>setCategory(c)}>{c}</button>)}</div>{!hasSupabaseConfig?<div className="empty"><Package/><h3>المتجر قيد التجهيز</h3><p>سيتم عرض القطع هنا بعد ربط قاعدة البيانات.</p></div>:filtered.length===0?<div className="empty"><Sparkles/><h3>كل الحكايات الجميلة تبدأ بقطعة</h3><p>ما في منتجات معروضة حالياً. قريباً رح تلاقوا قطعنا هون.</p></div>:<div className="product-grid">{filtered.map((p,index)=><article className="product-card" data-reveal style={{'--reveal-delay':`${index*65}ms`}} key={p.id}><div className="product-image">{p.image_url?<img src={p.image_url} alt={p.name_ar}/>:<div className="placeholder-art"><Sparkles/></div>}<button className="quick-add" onClick={()=>addToCart(p)}><Plus size={16}/> أضيفي للسلة</button></div><div className="product-meta"><div><h3>{p.name_ar}</h3><p>{p.description_ar}</p></div><b>{money(p.price)}</b></div></article>)}</div>}</section>
-  <section className="story" id="story" data-reveal><div className="story-mark">ق</div><div><span className="eyebrow">A LITTLE STORY</span><h2>من إيدينا… لبيوتكم.</h2><p>قطرة فن مساحة للإبداع والحرف اليدوية اللبنانية. من الجبس والريزن إلى الهدايا والتفاصيل المخصصة، نصنع قطعاً تحمل روحاً خاصة.</p></div></section>
-  <footer id="contact"><div className="footer-brand"><span className="brand-symbol">ق</span><div><b>قطرة فن</b><small>DROP OF ART · BY HADEEL</small></div></div><p>كل قطعة إلها حكاية... وكل تفصيل فيه لمسة فن.</p><div className="footer-links"><a href={`https://wa.me/${whatsapp}`} target="_blank" rel="noreferrer"><MessageCircle/> واتساب</a><a href="https://instagram.com/" target="_blank" rel="noreferrer"><Instagram/> إنستغرام</a></div><small className="copyright">© 2026 DROP OF ART · MADE WITH LOVE IN LEBANON</small></footer>
-  {cartOpen&&<div className="drawer-backdrop" onClick={()=>setCartOpen(false)}><aside className="cart-drawer" onClick={e=>e.stopPropagation()}><div className="drawer-head"><h2>سلة المشتريات</h2><button className="icon-btn" onClick={()=>setCartOpen(false)}><X/></button></div>{cart.length===0?<div className="empty"><ShoppingBag/><h3>السلة بعدها فاضية</h3><p>اختاري قطعة بتحبيها وبتلاقيها هون.</p></div>:<><div className="cart-lines">{cart.map(p=><div className="cart-line" key={p.id}><div><b>{p.name_ar}</b><small>{money(p.price)} × {p.qty}</small></div><div className="qty"><button onClick={()=>setCart(cart.map(x=>x.id===p.id?{...x,qty:Math.max(1,x.qty-1)}:x))}>−</button><span>{p.qty}</span><button onClick={()=>setCart(cart.map(x=>x.id===p.id?{...x,qty:x.qty+1}:x))}>+</button></div></div>)}</div><div className="cart-total"><span>المجموع</span><b>{money(total)}</b></div>{checkoutOpen?<form className="checkout-form" onSubmit={checkout}><h3>بيانات توصيل الطلب</h3><label>الاسم الكامل<input required value={customer.name} onChange={e=>setCustomer({...customer,name:e.target.value})} placeholder="اسمك الكامل"/></label><label>رقم الهاتف<input required type="tel" inputMode="tel" value={customer.phone} onChange={e=>setCustomer({...customer,phone:e.target.value})} placeholder="+961…"/></label><label>المدينة / المنطقة<input value={customer.city} onChange={e=>setCustomer({...customer,city:e.target.value})} placeholder="المنطقة"/></label><label>العنوان<input value={customer.address} onChange={e=>setCustomer({...customer,address:e.target.value})} placeholder="الشارع أو أقرب نقطة دلالة"/></label><label>ملاحظات إضافية<textarea rows="2" value={customer.notes} onChange={e=>setCustomer({...customer,notes:e.target.value})} placeholder="تفاصيل أو تخصيص للطلب (اختياري)"/></label><button className="primary wide" disabled={placingOrder}>{placingOrder?'جارٍ تسجيل الطلب…':'تأكيد الطلب والمتابعة إلى واتساب'}</button><button type="button" className="outline wide" onClick={()=>setCheckoutOpen(false)} disabled={placingOrder}>رجوع إلى السلة</button></form>:<button className="primary wide" onClick={()=>setCheckoutOpen(true)}>متابعة لإتمام الطلب <ArrowUpLeft/></button>}</>}</aside></div>}
-  {notice&&<div className="toast">{notice}<button onClick={()=>setNotice('')}><X size={14}/></button></div>}</div>;
+  return <div className="site" dir={direction} lang={lang}>
+    <div className="announcement"><span>{copy.top}</span><i>✦</i><span>{copy.top2}</span></div>
+    <header className="header">
+      <button className="icon-btn mobile-menu" onClick={()=>setMenuOpen(!menuOpen)} aria-label={copy.menu}>{menuOpen?<X/>:<Menu/>}</button>
+      <a className="brand" href={STORE_PATH} onClick={e=>{e.preventDefault();goStore()}} aria-label="Drop of Art">
+        <img className="brand-logo" src={BASE_PATH + '/drop-of-art-logo.webp'} alt="قطرة فن DROP OF ART by Hadeel"/>
+      </a>
+      <nav className={menuOpen?'nav open':'nav'}>
+        <a href="#shop" onClick={()=>setMenuOpen(false)}>{copy.shop}</a>
+        <a href="#story" onClick={()=>setMenuOpen(false)}>{copy.story}</a>
+        <a href="#contact" onClick={()=>setMenuOpen(false)}>{copy.contact}</a>
+      </nav>
+      <div className="head-actions">
+        <button className="language-toggle" onClick={()=>setLang(lang==='ar'?'en':'ar')} aria-label={copy.switchLanguage}>{lang==='ar'?'EN':'عربي'}</button>
+        <button className="icon-btn cart-trigger" onClick={()=>setCartOpen(true)} aria-label={copy.cart}><ShoppingBag/><i>{cart.reduce((n,p)=>n+p.qty,0)}</i></button>
+      </div>
+    </header>
+
+    <section className="hero hero-modern">
+      <div className="hero-copy" data-reveal>
+        <span className="eyebrow"><Sparkles size={14}/> {copy.eyebrow}</span>
+        <h1>{copy.heroTitle}<br/><em>{copy.heroAccent}</em></h1>
+        <p>{copy.heroBody}</p>
+        <a className="primary hero-cta" href="#shop">{copy.discover}<ArrowLeft size={17}/></a>
+        <div className="hero-note">{copy.heroNote}</div>
+      </div>
+      <div className="hero-art hero-logo-art" data-reveal>
+        <div className="hero-art-frame"><span className="frame-line frame-a"></span><span className="frame-line frame-b"></span><img src={BASE_PATH + '/drop-of-art-logo.webp'} alt="Drop of Art by Hadeel"/></div>
+        <span className="art-caption">{copy.handmade} <i>✦</i> {copy.heartmade}</span>
+      </div>
+      <span className="hero-watermark" aria-hidden="true">DROP OF ART</span>
+    </section>
+
+    <section className="trust-strip" data-reveal>
+      <span>✦ {copy.trust1}</span><span>✦ {copy.trust2}</span><span>✦ {copy.trust3}</span><span>✦ {copy.trust4}</span>
+    </section>
+
+    <section className="shop-section" id="shop" data-reveal>
+      <div className="section-heading">
+        <div><span className="eyebrow">{copy.collection}</span><h2>{copy.collectionTitle}</h2><p>{copy.collectionBody}</p></div>
+        <label className="search"><Search size={17}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder={copy.search}/></label>
+      </div>
+      <div className="chips">{['الكل',...categories].map(c=><button key={c} className={category===c?'chip active':'chip'} onClick={()=>setCategory(c)}>{c==='الكل'?copy.all:categoryText(c)}</button>)}</div>
+      {!hasSupabaseConfig?<div className="empty"><Package/><h3>{copy.setupTitle}</h3><p>{copy.setupBody}</p></div>:filtered.length===0?<div className="empty empty-catalog"><span className="empty-ornament">✦</span><h3>{copy.emptyTitle}</h3><p>{copy.emptyBody}</p><small>{copy.emptyNote}</small></div>:<div className="product-grid">{filtered.map((p,index)=><article className="product-card" data-reveal style={{'--reveal-delay':`${index*65}ms`}} key={p.id}><div className="product-image">{p.image_url?<img src={p.image_url} alt={p.name_en||p.name_ar}/>:<div className="placeholder-art"><Sparkles/></div>}<button className="quick-add" onClick={()=>addToCart(p)}><Plus size={16}/> {copy.add}</button></div><div className="product-meta"><div><h3>{lang==='en'?(p.name_en||p.name_ar):p.name_ar}</h3><p>{lang==='en'?(p.description_en||p.description_ar):p.description_ar}</p></div><b>{money(p.price)}</b></div></article>)}</div>}
+    </section>
+
+    <section className="story" id="story" data-reveal>
+      <div className="story-logo-wrap"><img src={BASE_PATH + '/drop-of-art-logo.webp'} alt="Drop of Art"/></div>
+      <div><span className="eyebrow">{copy.ourStory}</span><h2>{copy.storyTitle}</h2><p>{copy.storyBody}</p></div>
+    </section>
+
+    <footer id="contact">
+      <img className="footer-logo" src={BASE_PATH + '/drop-of-art-logo.webp'} alt="Drop of Art by Hadeel"/>
+      <p>{copy.slogan}</p>
+      <div className="footer-links"><a href={`https://wa.me/${whatsapp}`} target="_blank" rel="noreferrer"><MessageCircle/> {copy.whatsapp}</a><a href="https://instagram.com/" target="_blank" rel="noreferrer"><Instagram/> {copy.instagram}</a></div>
+      <small className="copyright">© 2026 DROP OF ART · MADE WITH LOVE IN LEBANON</small>
+    </footer>
+
+    <a className="whatsapp-float" href={`https://wa.me/${whatsapp}`} target="_blank" rel="noreferrer" aria-label={copy.whatsappChat} title={copy.whatsappChat}><MessageCircle size={25}/><span>{copy.chatNow}</span></a>
+
+    {cartOpen&&<div className="drawer-backdrop" onClick={()=>setCartOpen(false)}><aside className="cart-drawer" dir={direction} onClick={e=>e.stopPropagation()}>
+      <div className="drawer-head"><h2>{copy.cartTitle}</h2><button className="icon-btn" onClick={()=>setCartOpen(false)} aria-label={copy.close}><X/></button></div>
+      {cart.length===0?<div className="empty"><ShoppingBag/><h3>{copy.cartEmpty}</h3><p>{copy.cartEmptyBody}</p></div>:<>
+        <div className="cart-lines">{cart.map(p=><div className="cart-line" key={p.id}><div><b>{lang==='en'?(p.name_en||p.name_ar):p.name_ar}</b><small>{money(p.price)} × {p.qty}</small></div><div className="qty"><button aria-label={copy.decrease} onClick={()=>setCart(cart.map(x=>x.id===p.id?{...x,qty:Math.max(1,x.qty-1)}:x))}>−</button><span>{p.qty}</span><button aria-label={copy.increase} onClick={()=>setCart(cart.map(x=>x.id===p.id?{...x,qty:x.qty+1}:x))}>+</button></div></div>)}</div>
+        <div className="cart-total"><span>{copy.total}</span><b>{money(total)}</b></div>
+        {checkoutOpen?<form className="checkout-form" onSubmit={checkout}><h3>{copy.deliveryDetails}</h3>
+          <label>{copy.fullName}<input required value={customer.name} onChange={e=>setCustomer({...customer,name:e.target.value})} placeholder={copy.fullName}/></label>
+          <label>{copy.phone}<input required type="tel" inputMode="tel" value={customer.phone} onChange={e=>setCustomer({...customer,phone:e.target.value})} placeholder="+961…"/></label>
+          <label>{copy.city}<input value={customer.city} onChange={e=>setCustomer({...customer,city:e.target.value})} placeholder={copy.city}/></label>
+          <label>{copy.address}<input value={customer.address} onChange={e=>setCustomer({...customer,address:e.target.value})} placeholder={copy.address}/></label>
+          <label>{copy.notes}<textarea rows="2" value={customer.notes} onChange={e=>setCustomer({...customer,notes:e.target.value})} placeholder={copy.notesPlaceholder}/></label>
+          <button className="primary wide" disabled={placingOrder}>{placingOrder?copy.savingOrder:copy.confirmOrder}</button><button type="button" className="outline wide" onClick={()=>setCheckoutOpen(false)} disabled={placingOrder}>{copy.backToCart}</button>
+        </form>:<button className="primary wide" onClick={()=>setCheckoutOpen(true)}>{copy.checkout} <ArrowUpLeft/></button>}
+      </>}
+    </aside></div>}
+    {notice&&<div className="toast" role="status">{notice}<button onClick={()=>setNotice('')} aria-label={copy.close}><X size={14}/></button></div>}
+  </div>;
 }
