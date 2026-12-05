@@ -6,6 +6,7 @@ const AdminDashboard = lazy(() => import('./AdminDashboard.jsx'));
 const WA = '96178785644';
 const BASE_PATH = import.meta.env.BASE_URL.replace(/\/$/, '');
 const STORE_PATH = `${BASE_PATH}/`;
+const ADMIN_REDIRECT_URL = 'https://hasandeeb2326-maker.github.io/dropofart/?admin=1';
 const money = n => new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:2}).format(Number(n||0));
 
 export default function App(){
@@ -21,11 +22,10 @@ export default function App(){
   const [customer,setCustomer]=useState({name:'',phone:'',city:'',address:'',notes:''});
   const [whatsapp,setWhatsapp]=useState(WA);
   const [menuOpen,setMenuOpen]=useState(false);
-  const [admin,setAdmin]=useState(location.hash==='#/admin'||location.pathname.startsWith(`${BASE_PATH}/admin`));
+  const [admin,setAdmin]=useState(location.hash==='#/admin'||location.pathname.startsWith(`${BASE_PATH}/admin')||new URLSearchParams(location.search).get('admin')==='1');
   const [session,setSession]=useState(null);
   const [isOwner,setIsOwner]=useState(false);
   const [email,setEmail]=useState('');
-  const [otp,setOtp]=useState('');
   const [otpSent,setOtpSent]=useState(false);
   const [notice,setNotice]=useState('');
   const [busy,setBusy]=useState(false);
@@ -57,11 +57,38 @@ export default function App(){
   },[]);
   useEffect(()=>{loadProducts();loadSettings();loadCategories();},[]);
   useEffect(()=>{if(isOwner)loadOrders();},[isOwner]);
-  useEffect(()=>{const syncRoute=()=>setAdmin(location.hash==='#/admin'||location.pathname.startsWith(`${BASE_PATH}/admin`));addEventListener('popstate',syncRoute);addEventListener('hashchange',syncRoute);return()=>{removeEventListener('popstate',syncRoute);removeEventListener('hashchange',syncRoute)}},[]);
+  useEffect(()=>{const syncRoute=()=>setAdmin(location.hash==='#/admin'||location.pathname.startsWith(`${BASE_PATH}/admin')||new URLSearchParams(location.search).get('admin')==='1');addEventListener('popstate',syncRoute);addEventListener('hashchange',syncRoute);return()=>{removeEventListener('popstate',syncRoute);removeEventListener('hashchange',syncRoute)}},[]);
   useEffect(()=>{const nodes=document.querySelectorAll('[data-reveal]');if(!('IntersectionObserver' in window)){nodes.forEach(node=>node.classList.add('is-visible'));return;}const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('is-visible');observer.unobserve(entry.target);}}),{threshold:0.12,rootMargin:'0px 0px -36px 0px'});nodes.forEach(node=>observer.observe(node));return()=>observer.disconnect();},[products.length,categories.length,category,query]);
   useEffect(()=>{let meta=document.querySelector('meta[name="robots"]');if(admin){if(!meta){meta=document.createElement('meta');meta.name='robots';document.head.appendChild(meta);}meta.content='noindex,nofollow';}else if(meta){meta.remove();}},[admin]);
   function goStore(){history.pushState({},'', STORE_PATH);setAdmin(false);window.scrollTo(0,0)}
-  async function signIn(e){e.preventDefault();if(!supabase){setNotice('إعدادات Supabase غير مكتملة على الموقع.');return;}if(!email.trim()){setNotice('اكتبي البريد الإلكتروني أولاً.');return;}setBusy(true);setNotice('');if(!otpSent){const {error}=await supabase.auth.signInWithOtp({email:email.trim().toLowerCase(),options:{shouldCreateUser:false}});setBusy(false);if(error){setNotice('تعذّر إرسال رمز الدخول: '+error.message);return;}setOtpSent(true);setNotice('أرسلنا رمز الدخول إلى بريدك الإلكتروني. أدخلي الرمز للمتابعة.');return;}const {error}=await supabase.auth.verifyOtp({email:email.trim().toLowerCase(),token:otp.trim(),type:'email'});setBusy(false);if(error){setNotice('الرمز غير صحيح أو انتهت صلاحيته. جرّبي مجدداً.');return;}setOtpSent(false);setOtp('');setNotice('تم التحقق من البريد الإلكتروني.');}
+  async function signIn(e){
+    e.preventDefault();
+    if(!supabase){setNotice('إعدادات Supabase غير مكتملة على الموقع.');return;}
+    if(!email.trim()){setNotice('اكتبي البريد الإلكتروني أولاً.');return;}
+    setBusy(true);
+    setNotice('');
+    try{
+      const {error}=await supabase.auth.signInWithOtp({
+        email:email.trim().toLowerCase(),
+        options:{shouldCreateUser:false,emailRedirectTo:ADMIN_REDIRECT_URL}
+      });
+      if(error){
+        const timedOut=error.status===504||/timeout|deadline/i.test(error.message||'');
+        setOtpSent(false);
+        setNotice(timedOut
+          ?'خدمة البريد في Supabase تأخرت ولم تؤكد الإرسال. لا تكرري المحاولة بسرعة؛ إعداد SMTP مخصص مطلوب لحل التأخير.'
+          :'تعذّر إرسال رابط الدخول: '+error.message);
+        return;
+      }
+      setOtpSent(true);
+      setNotice('أرسلنا رابط دخول آمن إلى بريدك. افتحي الرابط من نفس الجهاز، وسيعيدك مباشرة إلى لوحة التحكم.');
+    }catch(error){
+      setOtpSent(false);
+      setNotice('تعذّر الاتصال بخدمة الدخول. '+(error?.message||''));
+    }finally{
+      setBusy(false);
+    }
+  }
   async function signOut(){await supabase.auth.signOut();setIsOwner(false);setSession(null);goStore();}
   function addToCart(p){setCart(old=>{const found=old.find(x=>x.id===p.id);return found?old.map(x=>x.id===p.id?{...x,qty:x.qty+1}:x):[...old,{...p,qty:1}]});setNotice('انضافت القطعة إلى السلة');}
   const filtered=useMemo(()=>products.filter(p=>(category==='الكل'||(p.category||p.category_name||'').includes(category))&&((p.name_ar||'').includes(query)||(p.description_ar||'').includes(query))),[products,category,query]);
@@ -70,7 +97,7 @@ export default function App(){
   function editProduct(p){setEditing(p.id);setForm({name_ar:p.name_ar||'',description_ar:p.description_ar||'',price:String(p.price||''),stock_quantity:String(p.stock_quantity||0),category:p.category||'ديكور المنزل',image_url:p.image_url||'',is_available:p.is_available!==false,status:'published'});window.scrollTo(0,0);}
   const total=cart.reduce((s,p)=>s+Number(p.price||0)*p.qty,0);
   async function checkout(e){e.preventDefault();if(!supabase){setNotice('المتجر غير متصل بقاعدة البيانات حالياً.');return;}if(!cart.length)return;setPlacingOrder(true);setNotice('');const orderNumber=`DOA-${Date.now()}`;const payload={order_number:orderNumber,customer_name:customer.name.trim(),phone:customer.phone.trim(),city:customer.city.trim()||null,address:customer.address.trim()||null,notes:customer.notes.trim()||null,items:cart.map(p=>({product_id:p.id,name:p.name_ar,price:Number(p.price||0),quantity:p.qty,line_total:Number(p.price||0)*p.qty})),subtotal:Number(total.toFixed(2)),delivery_fee:0,total:Number(total.toFixed(2)),currency:'USD',payment_method:'cash_on_delivery',status:'new'};const {error}=await supabase.from('orders').insert(payload);setPlacingOrder(false);if(error){setNotice('لم نتمكن من تسجيل الطلب: '+error.message);return;}const lines=cart.map(p=>`• ${p.name_ar} × ${p.qty} — ${money(Number(p.price||0)*p.qty)}`).join('\n');const message=`مرحباً، أريد تأكيد الطلب رقم ${orderNumber}.\nالاسم: ${customer.name}\nالهاتف: ${customer.phone}\nالمدينة: ${customer.city||'غير محددة'}\nالعنوان: ${customer.address||'سأحدده لاحقاً'}\n${customer.notes?`ملاحظات: ${customer.notes}\n`:''}القطع:\n${lines}\nالمجموع: ${money(total)}\nطريقة الدفع: عند الاستلام`;setCart([]);setCheckoutOpen(false);setCartOpen(false);setCustomer({name:'',phone:'',city:'',address:'',notes:''});window.location.assign(`https://wa.me/${whatsapp}?text=${encodeURIComponent(message)}`);}
-  if(admin)return <Suspense fallback={<main className="admin-login-page"><div className="admin-login-card"><span className="admin-kicker">DROP OF ART</span><h1>جارٍ فتح مساحة المالكة…</h1></div></main>}><AdminDashboard supabase={supabase} session={session} isOwner={isOwner} email={email} setEmail={setEmail} otpSent={otpSent} otp={otp} setOtp={setOtp} resetLogin={()=>{setOtpSent(false);setOtp('');setNotice('')}} notice={notice} setNotice={setNotice} busy={busy} setBusy={setBusy} signIn={signIn} signOut={signOut} loadProducts={loadProducts} storePath={STORE_PATH}/></Suspense>;
+  if(admin)return <Suspense fallback={<main className="admin-login-page"><div className="admin-login-card"><span className="admin-kicker">DROP OF ART</span><h1>جارٍ فتح مساحة المالكة…</h1></div></main>}><AdminDashboard supabase={supabase} session={session} isOwner={isOwner} email={email} setEmail={setEmail} otpSent={otpSent} resetLogin={()=>{setOtpSent(false);setNotice('')}} notice={notice} setNotice={setNotice} busy={busy} setBusy={setBusy} signIn={signIn} signOut={signOut} loadProducts={loadProducts} storePath={STORE_PATH}/></Suspense>;
   return <div className="site"><div className="announcement">صُنع بحب في لبنان <span>✦</span> قطع فنية بتفاصيل تحكي حكاية</div><header className="header"><button className="icon-btn mobile-menu" onClick={()=>setMenuOpen(!menuOpen)}>{menuOpen?<X/>:<Menu/>}</button><a className="brand" href="/" onClick={e=>{e.preventDefault();goStore()}}><span className="brand-symbol">ق</span><span><b>قطرة فن</b><small>DROP OF ART · BY HADEEL</small></span></a><nav className={menuOpen?'nav open':'nav'}><a href="#shop" onClick={()=>setMenuOpen(false)}>المتجر</a><a href="#story" onClick={()=>setMenuOpen(false)}>قصتنا</a><a href="#contact" onClick={()=>setMenuOpen(false)}>تواصل</a></nav><div className="head-actions"><button className="icon-btn" onClick={()=>setCartOpen(true)} aria-label="السلة"><ShoppingBag/><i>{cart.reduce((n,p)=>n+p.qty,0)}</i></button><a className="whatsapp-head" href={`https://wa.me/${whatsapp}`} target="_blank"><MessageCircle size={16}/> واتساب</a></div></header>
   <section className="hero"><div className="hero-copy" data-reveal><span className="eyebrow"><Sparkles size={14}/> HANDMADE WITH LOVE IN LEBANON</span><h1>كل قطعة إلها حكاية،<br/><em>وكل تفصيل فيه فن.</em></h1><p>قطع يدوية وهدايا مصمّمة لتترك أثراً جميلاً. تفاصيل صغيرة، ومعانٍ كبيرة.</p><a className="primary" href="#shop">اكتشفي المجموعة <ArrowLeft size={17}/></a><div className="hero-note">فنّ يُصنع على مهل، ليبقى طويلاً.</div></div><div className="hero-art" data-reveal><div className="art-orbit orbit-one"></div><div className="art-orbit orbit-two"></div><div className="art-center"><span>ق</span><small>DROP<br/>OF ART</small></div><div className="art-caption">MADE BY HAND <span>✦</span> MADE WITH HEART</div></div></section>
   <section className="trust-strip" data-reveal><span>✦ صناعة يدوية</span><span>✦ تفاصيل مخصصة</span><span>✦ لمسة لبنانية</span><span>✦ هدايا من القلب</span></section>
