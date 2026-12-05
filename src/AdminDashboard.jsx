@@ -237,9 +237,11 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
   }
 
   async function updateOrder(id, status) {
-    const { error } = await supabase.from('orders').update({ status }).eq('id', id);
-    if (error) setNotice('تعذّر تحديث الطلب: ' + error.message);
-    else setOrders(old => old.map(o => o.id === id ? { ...o, status } : o));
+    setBusy(true);
+    const { error } = await supabase.rpc('set_store_order_status', { p_order_id: id, p_status: status });
+    setBusy(false);
+    if (error) setNotice('تعذّر تحديث الطلب: ' + (error.message || 'حدث خطأ غير متوقع.'));
+    else { setOrders(old => old.map(o => o.id === id ? { ...o, status } : o)); await refresh(); setNotice(status === 'cancelled' ? 'أُلغي الطلب وأُعيدت كمياته إلى المخزون.' : 'تم تحديث حالة الطلب.'); }
   }
 
   async function saveSettings(e) {
