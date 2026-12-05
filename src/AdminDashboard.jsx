@@ -36,7 +36,7 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
     const [p, o, c, w] = await Promise.all([
       supabase.from('products').select('*, product_images(id,url,storage_path,is_main,sort_order), categories(name_ar,name_en)').order('created_at', { ascending: false }),
       supabase.from('orders').select('*').order('created_at', { ascending: false }).limit(100),
-      supabase.from('categories').select('id,name_ar,name_en,sort_order,is_active').order('sort_order'),
+      supabase.from('categories').select('id,name_ar,name_en,image_url,sort_order,is_active').order('sort_order'),
       supabase.from('store_settings').select('key,value')
     ]);
     if (p.error) setNotice('تعذّر تحميل المنتجات: ' + p.error.message);
@@ -392,7 +392,7 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
             <button className="admin-primary" disabled={busy}><Plus size={16}/>{categoryDraft.id?'حفظ التعديلات':'إضافة التصنيف'}</button>
           </form>
           <div className="admin-panel"><div className="admin-panel-head"><div><h2>التصنيفات الحالية <span className="admin-count">{categories.length}</span></h2><p>إخفاء التصنيف لا يحذف المنتجات المرتبطة به.</p></div></div>
-            {categories.map(category=><div className="admin-category-row" key={category.id}><div className="admin-category-symbol"><FolderOpen size={18}/></div><div className="admin-category-data"><b>{category.name_ar}</b><small dir="ltr">{category.name_en||'—'} · ترتيب العرض: {category.sort_order}</small></div><span className={category.is_active?'category-active':'category-hidden'}>{category.is_active?'ظاهر في المتجر':'مخفي'}</span><button className="admin-icon-button" onClick={()=>setCategoryDraft({id:category.id,name_ar:category.name_ar,name_en:category.name_en||'',image_url:category.image_url||'',sort_order:String(category.sort_order??0)})} aria-label="تعديل التصنيف"><Pencil size={16}/></button><button className="admin-text-button" onClick={()=>toggleCategory(category)}>{category.is_active?'إخفاء':'تفعيل'}</button></div>)}
+            {categories.map(category=><div className="admin-category-row" key={category.id}><div className="admin-category-symbol">{category.image_url?<img src={category.image_url} alt=""/>:<FolderOpen size={18}/>}</div><div className="admin-category-data"><b>{category.name_ar}</b><small dir="ltr">{category.name_en||'—'} · ترتيب العرض: {category.sort_order}</small></div><span className={category.is_active?'category-active':'category-hidden'}>{category.is_active?'ظاهر في المتجر':'مخفي'}</span><button className="admin-icon-button" onClick={()=>setCategoryDraft({id:category.id,name_ar:category.name_ar,name_en:category.name_en||'',image_url:category.image_url||'',sort_order:String(category.sort_order??0)})} aria-label="تعديل التصنيف"><Pencil size={16}/></button><button className="admin-text-button" onClick={()=>toggleCategory(category)}>{category.is_active?'إخفاء':'تفعيل'}</button></div>)}
           </div>
         </section>}
         {section === 'settings' && <section className="admin-content">
