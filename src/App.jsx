@@ -1,5 +1,5 @@
 import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, ArrowUpLeft, ArrowRight, ChevronLeft, ChevronRight, Instagram, Menu, MessageCircle, Package, Search, ShoppingBag, Sparkles, X, LogOut, Plus, Trash2, Pencil, LayoutDashboard, ShoppingCart, SlidersHorizontal, Image as ImageIcon } from 'lucide-react';
+import { ArrowLeft, ArrowUpLeft, ArrowRight, ChevronLeft, ChevronRight, Instagram, Music2, Menu, MessageCircle, Package, Search, ShoppingBag, Sparkles, X, LogOut, Plus, Trash2, Pencil, LayoutDashboard, ShoppingCart, SlidersHorizontal, Image as ImageIcon } from 'lucide-react';
 import { hasSupabaseConfig, supabase } from './lib/supabase';
 const AdminDashboard = lazy(() => import('./AdminDashboard.jsx'));
 
@@ -47,6 +47,8 @@ export default function App(){
   const [placingOrder,setPlacingOrder]=useState(false);
   const [customer,setCustomer]=useState({name:'',phone:'',city:'',address:'',notes:''});
   const [whatsapp,setWhatsapp]=useState(WA);
+  const [instagramUrl,setInstagramUrl]=useState('');
+  const [tiktokUrl,setTiktokUrl]=useState('');
   const [menuOpen,setMenuOpen]=useState(false);
   const [admin,setAdmin]=useState(location.hash==='#/admin'||location.pathname.startsWith(`${BASE_PATH}/admin`)||new URLSearchParams(location.search).get('admin')==='1');
   const [session,setSession]=useState(null);
@@ -65,7 +67,7 @@ export default function App(){
     if(error){setNotice('تعذّر تحميل المنتجات. تأكدي من إعدادات قاعدة البيانات.');return;}
     setProducts((data||[]).map(p=>({...p,product_images:[...(p.product_images||[])].sort((a,b)=>(a.sort_order||0)-(b.sort_order||0)),image_url:p.product_images?.find(i=>i.is_main)?.url||p.product_images?.[0]?.url||'',category:p.categories?.name_ar||'',category_en:p.categories?.name_en||''})));
   }
-  async function loadSettings(){if(!supabase)return;const {data,error}=await supabase.from('store_settings').select('value').eq('key','whatsapp_number').maybeSingle();if(!error&&data?.value){const number=String(data.value).replace(/\D/g,'');if(number)setWhatsapp(number);}}
+  async function loadSettings(){if(!supabase)return;const {data,error}=await supabase.from('store_settings').select('key,value');if(error)return;const values=Object.fromEntries((data||[]).map(row=>[row.key,row.value]));if(values.whatsapp_number){const number=String(values.whatsapp_number).replace(/[^0-9]/g,'');if(number)setWhatsapp(number);}setInstagramUrl(values.instagram_url||'');setTiktokUrl(values.tiktok_url||'');}
   async function loadCategories(){if(!supabase){setCategories([]);return;}const {data,error}=await supabase.from('categories').select('id,name_ar,name_en,image_url,sort_order').eq('is_active',true).order('sort_order',{ascending:true});if(!error)setCategories(data||[]);}
   async function checkOwner(user){
     if(!user||!supabase){setIsOwner(false);return;}
@@ -199,7 +201,7 @@ export default function App(){
     <footer id="contact">
       <img className="footer-logo" src={BASE_PATH + '/drop-of-art-logo.webp'} alt="Drop of Art by Hadeel"/>
       <p>{copy.slogan}</p>
-      <div className="footer-links"><a href={`https://wa.me/${whatsapp}`} target="_blank" rel="noreferrer"><MessageCircle/> {copy.whatsapp}</a><a href="https://instagram.com/" target="_blank" rel="noreferrer"><Instagram/> {copy.instagram}</a></div>
+      <div className="footer-links"><a href={`https://wa.me/${whatsapp}`} target="_blank" rel="noreferrer"><MessageCircle/> {copy.whatsapp}</a>{instagramUrl&&<a href={instagramUrl} target="_blank" rel="noreferrer"><Instagram/> {copy.instagram}</a>}{tiktokUrl&&<a href={tiktokUrl} target="_blank" rel="noreferrer"><Music2/> TikTok</a>}</div>
       <small className="copyright">© 2026 DROP OF ART · MADE WITH LOVE IN LEBANON</small>
     </footer>
 
