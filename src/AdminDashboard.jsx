@@ -74,7 +74,7 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
     e.preventDefault();
     if (!supabase || !isOwner) return;
     if (!form.name_ar.trim() || Number(form.price) < 0 || Number(form.stock_quantity) < 0) {
-      setNotice('تأكدي من اسم القطعة والسعر والكمية.'); return;
+      setNotice('يرجى إدخال اسم المنتج والسعر والكمية بصورة صحيحة.'); return;
     }
     const validFiles = selectedFiles.filter(file => ['image/jpeg','image/png','image/webp'].includes(file.type) && file.size <= 8 * 1024 * 1024);
     if (validFiles.length !== selectedFiles.length) {
@@ -161,7 +161,7 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
         <a className="admin-login-back" href={storePath}>← العودة إلى المتجر</a>
         <img className="admin-logo-image" src="/dropofart/drop-of-art-logo.webp" alt="قطرة فن DROP OF ART"/>
         <span className="admin-kicker">DROP OF ART · PRIVATE SPACE</span>
-        <h1>أهلاً هاديل</h1>
+        <h1>مرحباً هاديل</h1>
         <p className="admin-login-intro">سجّلي الدخول إلى مساحة إدارة قطرة فن عبر رابط آمن يُرسل إلى بريد المالكة.</p>
         <form onSubmit={signIn}>
           <label>البريد الإلكتروني<input type="email" autoComplete="email" required placeholder="name@example.com" value={email} readOnly={otpSent} onChange={e => setEmail(e.target.value)} /></label>
@@ -219,7 +219,7 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
         {notice && <div className="admin-banner" role="status">{notice}<button onClick={() => setNotice('')}><X size={16}/></button></div>}
 
         {section === 'overview' && <section className="admin-content">
-          <div className="admin-welcome"><div><span className="admin-kicker">مساء الإبداع</span><h1>مرحباً بعودتك، هاديل <span>✦</span></h1><p>هذه نظرة سريعة على حركة متجرك اليوم.</p></div><button className="admin-primary" onClick={() => { resetForm(); setSection('products'); }}><Plus size={17}/> إضافة منتج</button></div>
+          <div className="admin-welcome"><div><span className="admin-kicker">مساحة الإبداع</span><h1>مرحباً بعودتك، هاديل <span>✦</span></h1><p>إليكِ ملخصاً لأداء المتجر اليوم.</p></div><button className="admin-primary" onClick={() => { resetForm(); setSection('products'); }}><Plus size={17}/> إضافة منتج</button></div>
           <div className="admin-metrics">
             <article className="metric-products"><span className="metric-icon sage"><Package/></span><small>المنتجات المنشورة</small><b>{publishedProducts}</b><em>{adminProducts.length} قطعة محفوظة بالمجموع</em></article>
             <article className="metric-orders"><span className="metric-icon gold"><ShoppingCart/></span><small>كل الطلبات</small><b>{orders.length}</b><em>{newOrders} طلب جديد</em></article>
@@ -231,16 +231,16 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
             <div className="pipeline-grid">{pipeline.map(item=><button className={`pipeline-step ${item.tone}`} key={item.key} onClick={()=>{setSection('orders');setMobileNav(false);}}><span>{item.label}</span><b>{item.count}</b><i style={{'--pipeline-value':orders.length?(`${item.count/orders.length*100}%`):'0%'}}/></button>)}</div>
           </div>
           <div className="admin-panel">
-            <div className="admin-panel-head"><div><h2>أحدث الطلبات</h2><p>تابعي الطلبات الواردة من الزبائن.</p></div><button className="admin-text-button" onClick={() => setSection('orders')}>عرض الكل ←</button></div>
-            {orders.length === 0 ? <div className="admin-empty"><ShoppingCart/><b>لا توجد طلبات بعد</b><span>ستظهر الطلبات هنا عند وصولها.</span></div> : orders.slice(0, 5).map(o => <div className="admin-order-line" key={o.id}><div><b>{o.customer_name || 'زبون'}</b><small>{o.order_number || o.id.slice(0, 8)} · {new Date(o.created_at).toLocaleDateString('ar-LB')}</small></div><strong>{money(o.total)}</strong><span className={'order-status status-' + o.status}>{statusLabels[o.status] || o.status}</span></div>)}
+            <div className="admin-panel-head"><div><h2>أحدث الطلبات</h2><p>تابعي الطلبات الواردة من العملاء.</p></div><button className="admin-text-button" onClick={() => setSection('orders')}>عرض الكل ←</button></div>
+            {orders.length === 0 ? <div className="admin-empty"><ShoppingCart/><b>لا توجد طلبات بعد</b><span>ستظهر الطلبات هنا عند وصولها.</span></div> : orders.slice(0, 5).map(o => <div className="admin-order-line" key={o.id}><div><b>{o.customer_name || 'عميل'}</b><small>{o.order_number || o.id.slice(0, 8)} · {new Date(o.created_at).toLocaleDateString('ar-LB')}</small></div><strong>{money(o.total)}</strong><span className={'order-status status-' + o.status}>{statusLabels[o.status] || o.status}</span></div>)}
           </div>
           <div className="admin-shortcuts"><button onClick={() => setSection('products')}><Package/> إدارة المنتجات <span>←</span></button><button onClick={() => setSection('settings')}><MessageCircle/> إعدادات التواصل <span>←</span></button></div>
         </section>}
 
         {section === 'products' && <section className="admin-content">
-          <div className="admin-page-title"><div><span className="admin-kicker">كتالوج قطرة فن</span><h1>إدارة المنتجات</h1><p>أضيفي القطع الفنية وعدّلي تفاصيلها وتوفّرها.</p></div></div>
+          <div className="admin-page-title"><div><span className="admin-kicker">كتالوج قطرة فن</span><h1>إدارة المنتجات</h1><p>أضيفي المنتجات الفنية وعدّلي تفاصيلها وحالة توفرها.</p></div></div>
           <form className="admin-panel admin-product-editor" onSubmit={saveProduct}>
-            <div className="admin-panel-head"><div><h2>{editing ? 'تعديل بيانات المنتج' : 'إضافة قطعة جديدة'}</h2><p>الحقول الأساسية مطلوبة، ويمكن ترك الصورة فارغة.</p></div>{editing && <button type="button" className="admin-text-button" onClick={resetForm}>إلغاء التعديل</button>}</div>
+            <div className="admin-panel-head"><div><h2>{editing ? 'تعديل بيانات المنتج' : 'إضافة قطعة جديدة'}</h2><p>الحقول الأساسية مطلوبة، ويمكن ترك الصور فارغة.</p></div>{editing && <button type="button" className="admin-text-button" onClick={resetForm}>إلغاء التعديل</button>}</div>
             <div className="admin-form-grid admin-modern-form-grid">
               <label>اسم القطعة بالعربية<input required value={form.name_ar} onChange={e => setForm({ ...form, name_ar: e.target.value })} placeholder="اسم القطعة بالعربية"/></label>
               <label>اسم القطعة بالإنجليزية<input dir="ltr" value={form.name_en} onChange={e => setForm({ ...form, name_en: e.target.value })} placeholder="Product name in English"/></label>
@@ -248,7 +248,7 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
               <label>سعر العرض (اختياري)<input type="number" min="0" step="0.01" value={form.discount_price} onChange={e => setForm({ ...form, discount_price: e.target.value })} placeholder="—"/></label>
               <label>الكمية المتوفرة<input type="number" min="0" step="1" required value={form.stock_quantity} onChange={e => setForm({ ...form, stock_quantity: e.target.value })}/></label>
               <label>التصنيف<select value={form.category} onChange={e => setForm({ ...form, category: e.target.value })}>{(categories.length ? categories.map(c => c.name_ar) : categoriesFallback).map(c => <option key={c}>{c}</option>)}</select></label>
-              <label className="admin-full">وصف القطعة بالعربية<textarea rows="3" value={form.description_ar} onChange={e => setForm({ ...form, description_ar: e.target.value })} placeholder="احكي عن الخامة والتفاصيل وطريقة العناية…"/></label>
+              <label className="admin-full">وصف القطعة بالعربية<textarea rows="3" value={form.description_ar} onChange={e => setForm({ ...form, description_ar: e.target.value })} placeholder="اكتبي وصفاً للخامات والتفاصيل وإرشادات العناية…"/></label>
               <label className="admin-full" dir="ltr">Product description<textarea rows="3" value={form.description_en} onChange={e => setForm({ ...form, description_en: e.target.value })} placeholder="Describe the materials, details and care…"/></label>
               <label className="admin-full" dir="ltr">Image URL (optional)<input type="url" value={form.image_url} onChange={e => setForm({ ...form, image_url: e.target.value })} placeholder="https://…"/></label>
             </div>
@@ -259,23 +259,23 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
               {selectedFiles.length>0&&<div className="admin-image-preview-grid">{selectedFiles.map((file,index)=><div className="admin-image-preview" key={file.name+index}><img src={filePreviews[index]} alt=""/><button type="button" onClick={()=>setSelectedFiles(old=>old.filter((_,i)=>i!==index))}><X size={13}/></button></div>)}</div>}
             </div>
             <div className="admin-personalization-row">
-              <label className="admin-check"><input type="checkbox" checked={form.allow_personalization} onChange={e=>setForm({...form,allow_personalization:e.target.checked})}/> القطعة تقبل التخصيص</label>
-              {form.allow_personalization&&<input value={form.personalization_label} onChange={e=>setForm({...form,personalization_label:e.target.value})} placeholder="مثلاً: الاسم المطلوب على القطعة"/>}
+              <label className="admin-check"><input type="checkbox" checked={form.allow_personalization} onChange={e=>setForm({...form,allow_personalization:e.target.checked})}/> المنتج قابل للتخصيص</label>
+              {form.allow_personalization&&<input value={form.personalization_label} onChange={e=>setForm({...form,personalization_label:e.target.value})} placeholder="مثال: الاسم المطلوب على المنتج"/>}
             </div>
-            <div className="admin-editor-footer"><label className="admin-check"><input type="checkbox" checked={form.is_available} onChange={e => setForm({ ...form, is_available: e.target.checked })}/> متوفر للطلب</label><label className="admin-check"><input type="checkbox" checked={form.status === 'published'} onChange={e => setForm({ ...form, status: e.target.checked ? 'published' : 'draft' })}/> نشر المنتج في المتجر</label><button className="admin-primary" disabled={busy}><Plus size={17}/>{busy ? 'جارٍ الحفظ…' : editing ? 'حفظ التعديلات' : 'حفظ المنتج'}</button></div>
+            <div className="admin-editor-footer"><label className="admin-check"><input type="checkbox" checked={form.is_available} onChange={e => setForm({ ...form, is_available: e.target.checked })}/> متاح للطلب</label><label className="admin-check"><input type="checkbox" checked={form.status === 'published'} onChange={e => setForm({ ...form, status: e.target.checked ? 'published' : 'draft' })}/> نشر المنتج في المتجر</label><button className="admin-primary" disabled={busy}><Plus size={17}/>{busy ? 'جارٍ الحفظ…' : editing ? 'حفظ التعديلات' : 'حفظ المنتج'}</button></div>
           </form>
           <div className="admin-panel">
             <div className="admin-panel-head"><div><h2>قائمة المنتجات <span className="admin-count">{adminProducts.length}</span></h2><p>كل المنتجات، بما فيها المسودات وغير المتوفرة.</p></div></div>
             <div className="admin-product-tools"><label className="admin-search"><Search size={17}/><input value={search} onChange={e => setSearch(e.target.value)} placeholder="ابحثي عن منتج…"/></label><select value={filter} onChange={e => setFilter(e.target.value)}><option value="all">كل الحالات</option><option value="published">منشور</option><option value="draft">مسودة</option><option value="unavailable">غير متوفر</option></select></div>
-            {visibleProducts.length === 0 ? <div className="admin-empty"><ImageIcon/><b>لا توجد منتجات مطابقة</b><span>أضيفي أول قطعة من النموذج أعلاه.</span></div> : visibleProducts.map(p => <div className="admin-product-row" key={p.id}><div className="admin-product-thumb">{p.image_url ? <img src={p.image_url} alt=""/> : <ImageIcon/>}</div><div className="admin-product-data"><b>{p.name_ar}</b><small>{p.category || 'بدون تصنيف'} · الكمية: {p.stock_quantity}</small><span className={p.status === 'published' ? 'product-published' : 'product-draft'}>{p.status === 'published' ? 'منشور' : 'مسودة'} · {p.is_available ? 'متوفر' : 'غير متوفر'}</span></div><strong>{money(p.price)}</strong><button className="admin-icon-button" onClick={() => editProduct(p)} aria-label="تعديل"><Pencil size={17}/></button><button className="admin-icon-button delete" onClick={() => deleteProduct(p.id)} aria-label="حذف"><Trash2 size={17}/></button></div>)}
+            {visibleProducts.length === 0 ? <div className="admin-empty"><ImageIcon/><b>لا توجد منتجات مطابقة</b><span>أضيفي المنتج الأول باستخدام النموذج أعلاه.</span></div> : visibleProducts.map(p => <div className="admin-product-row" key={p.id}><div className="admin-product-thumb">{p.image_url ? <img src={p.image_url} alt=""/> : <ImageIcon/>}</div><div className="admin-product-data"><b>{p.name_ar}</b><small>{p.category || 'بدون تصنيف'} · الكمية: {p.stock_quantity}</small><span className={p.status === 'published' ? 'product-published' : 'product-draft'}>{p.status === 'published' ? 'منشور' : 'مسودة'} · {p.is_available ? 'متوفر' : 'غير متوفر'}</span></div><strong>{money(p.price)}</strong><button className="admin-icon-button" onClick={() => editProduct(p)} aria-label="تعديل"><Pencil size={17}/></button><button className="admin-icon-button delete" onClick={() => deleteProduct(p.id)} aria-label="حذف"><Trash2 size={17}/></button></div>)}
           </div>
         </section>}
 
         {section === 'orders' && <section className="admin-content">
-          <div className="admin-page-title"><div><span className="admin-kicker">طلبات الزبائن</span><h1>إدارة الطلبات</h1><p>راجعي الطلبات وحدثي حالتها مع كل خطوة.</p></div></div>
+          <div className="admin-page-title"><div><span className="admin-kicker">طلبات العملاء</span><h1>إدارة الطلبات</h1><p>راجعي الطلبات وحدثي حالتها مع كل خطوة.</p></div></div>
           <div className="admin-panel">
             <div className="admin-panel-head"><div><h2>جميع الطلبات <span className="admin-count">{orders.length}</span></h2></div></div>
-            {orders.length === 0 ? <div className="admin-empty"><ShoppingCart/><b>لا توجد طلبات بعد</b><span>الطلبات المسجلة ستظهر هنا.</span></div> : orders.map(o => <article className="admin-order-card" key={o.id}><div className="admin-order-card-head"><div><b>{o.customer_name || 'زبون'}</b><small>{o.order_number || o.id.slice(0, 8)} · {new Date(o.created_at).toLocaleString('ar-LB')}</small></div><strong>{money(o.total)}</strong></div><div className="admin-order-details"><span>{o.phone || 'لا يوجد رقم هاتف'}</span><span>{o.city || o.address || 'لا يوجد عنوان'}</span></div>{Array.isArray(o.items)&&o.items.length>0&&<div className="admin-order-items">{o.items.map((item,index)=><span key={item.product_id||index}>{item.name||item.name_ar||'قطعة'} × {item.quantity||item.qty||1}</span>)}</div>}<div className="admin-order-bottom"><span className={'order-status status-' + o.status}>{statusLabels[o.status] || o.status}</span><select aria-label="تغيير حالة الطلب" value={o.status} onChange={e => updateOrder(o.id, e.target.value)}>{Object.entries(statusLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></div></article>)}
+            {orders.length === 0 ? <div className="admin-empty"><ShoppingCart/><b>لا توجد طلبات بعد</b><span>الطلبات المسجلة ستظهر هنا.</span></div> : orders.map(o => <article className="admin-order-card" key={o.id}><div className="admin-order-card-head"><div><b>{o.customer_name || 'عميل'}</b><small>{o.order_number || o.id.slice(0, 8)} · {new Date(o.created_at).toLocaleString('ar-LB')}</small></div><strong>{money(o.total)}</strong></div><div className="admin-order-details"><span>{o.phone || 'رقم الهاتف غير متوفر'}</span><span>{o.city || o.address || 'العنوان غير متوفر'}</span></div>{Array.isArray(o.items)&&o.items.length>0&&<div className="admin-order-items">{o.items.map((item,index)=><span key={item.product_id||index}>{item.name||item.name_ar||'قطعة'} × {item.quantity||item.qty||1}</span>)}</div>}<div className="admin-order-bottom"><span className={'order-status status-' + o.status}>{statusLabels[o.status] || o.status}</span><select aria-label="تغيير حالة الطلب" value={o.status} onChange={e => updateOrder(o.id, e.target.value)}>{Object.entries(statusLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></div></article>)}
           </div>
         </section>}
 
