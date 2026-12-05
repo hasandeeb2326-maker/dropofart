@@ -139,7 +139,6 @@
 
 
 /* DROP OF ART — refined motion and interaction layer */
-.site{overflow:clip}
 .header{background:rgba(248,245,239,.88);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 8px 28px rgba(81,72,62,.035);transition:background .25s ease,box-shadow .25s ease}
 .nav a{position:relative;padding:10px 0;transition:color .22s ease}
 .nav a::after{content:"";position:absolute;right:0;bottom:3px;width:0;height:1px;background:#c6ad7a;transition:width .28s ease}
