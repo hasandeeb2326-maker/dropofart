@@ -142,11 +142,54 @@ export default function App(){
   const copy = COPY[lang];
   const direction = lang === 'ar' ? 'rtl' : 'ltr';
   const categoryText = value => (lang === 'en' ? (CATEGORY_EN[value] || value) : value);
-  async function checkout(e){e.preventDefault();if(!supabase){setNotice('المتجر غير متصل بقاعدة البيانات حالياً.');return;}if(!cart.length)return;setPlacingOrder(true);setNotice('');const orderNumber=`DOA-${Date.now()}`;const payload={order_number:orderNumber,customer_name:customer.name.trim(),phone:customer.phone.trim(),city:customer.city.trim()||null,address:customer.address.trim()||null,notes:customer.notes.trim()||null,items:cart.map(p=>({product_id:p.id,name:p.name_ar,name_ar:p.name_ar,name_en:p.name_en||null,personalization:p.personalization||null,price:Number(p.unit_price??priceFor(p)),quantity:p.qty,line_total:Number(p.unit_price??priceFor(p))*p.qty})),subtotal:Number(subtotal.toFixed(2)),delivery_fee:Number(deliveryFee.toFixed(2)),total:Number(total.toFixed(2)),currency:'USD',payment_method:'cash_on_delivery',status:'new'};const {error}=await supabase.from('orders').insert(payload);setPlacingOrder(false);if(error){setNotice('لم نتمكن من تسجيل الطلب: '+error.message);return;}const newline=String.fromCharCode(10);
-    const lines=cart.map(p=>`• ${lang==='en'?(p.name_en||p.name_ar):p.name_ar} × ${p.qty} — ${money(Number(p.unit_price??priceFor(p))*p.qty)}${p.personalization?`${newline}  ${copy.personalize}: ${p.personalization}`:''}`).join(newline);
-    const message=lang==='en'
-      ?[`Hello, I would like to confirm order ${orderNumber}.`,`Name: ${customer.name}`,`Phone: ${customer.phone}`,`City: ${customer.city||'Not specified'}`,`Address: ${customer.address||'To be confirmed'}`,customer.notes?`Notes: ${customer.notes}`:null,'Items:',lines,`${copy.subtotal}: ${money(subtotal)}`,`${copy.deliveryFeeLabel}: ${deliveryFee>0?money(deliveryFee):copy.free}`,`Total: ${money(total)}`,'Payment: Cash on delivery'].filter(Boolean).join(newline)
-      :[`مرحباً، أريد تأكيد الطلب رقم ${orderNumber}.`,`الاسم: ${customer.name}`,`الهاتف: ${customer.phone}`,`المدينة: ${customer.city||'غير محددة'}`,`العنوان: ${customer.address||'سأحدده لاحقاً'}`,customer.notes?`ملاحظات: ${customer.notes}`:null,'القطع:',lines,`${copy.subtotal}: ${money(subtotal)}`,`${copy.deliveryFeeLabel}: ${deliveryFee>0?money(deliveryFee):copy.free}`,`المجموع: ${money(total)}`,'طريقة الدفع: عند الاستلام'].filter(Boolean).join(newline);setCart([]);setCheckoutOpen(false);setCartOpen(false);setCustomer({name:'',phone:'',city:'',address:'',notes:''});window.location.assign(`https://wa.me/${whatsapp}?text=${encodeURIComponent(message)}`);}
+  async function checkout(e){
+    e.preventDefault();
+    if(!supabase){setNotice(lang==='en'?'The store is not connected to the database.':'المتجر غير متصل بقاعدة البيانات حالياً.');return;}
+    if(!cart.length||placingOrder)return;
+    setPlacingOrder(true);
+    setNotice('');
+    try{
+      const {data:placed,error}=await supabase.rpc('create_store_order',{
+        p_order:{
+          customer_name:customer.name.trim(),
+          phone:customer.phone.trim(),
+          city:customer.city.trim()||null,
+          address:customer.address.trim()||null,
+          notes:customer.notes.trim()||null,
+          items:cart.map(p=>({
+            product_id:p.id,
+            quantity:p.qty,
+            personalization:p.personalization||null
+          }))
+        }
+      });
+      if(error)throw error;
+      if(!placed?.order_number)throw new Error('تعذّر تأكيد رقم الطلب من قاعدة البيانات.');
+      const newline=String.fromCharCode(10);
+      const lines=(placed.items||[]).map(item=>{
+        const name=lang==='en'?(item.name_en||item.name_ar):item.name_ar;
+        return `• ${name} × ${item.quantity} — ${money(item.line_total)}${item.personalization?`${newline}  ${copy.personalize}: ${item.personalization}`:''}`;
+      }).join(newline);
+      const serverSubtotal=Number(placed.subtotal||0);
+      const serverFee=Number(placed.delivery_fee||0);
+      const serverTotal=Number(placed.total||0);
+      const message=lang==='en'
+        ?[`Hello, I would like to confirm order ${placed.order_number}.`,`Name: ${customer.name}`,`Phone: ${customer.phone}`,`City: ${customer.city||'Not specified'}`,`Address: ${customer.address||'To be confirmed'}`,customer.notes?`Notes: ${customer.notes}`:null,'Items:',lines,`${copy.subtotal}: ${money(serverSubtotal)}`,`${copy.deliveryFeeLabel}: ${serverFee>0?money(serverFee):copy.free}`,`Total: ${money(serverTotal)}`,'Payment: Cash on delivery'].filter(Boolean).join(newline)
+        :[`مرحباً، أريد تأكيد الطلب رقم ${placed.order_number}.`,`الاسم: ${customer.name}`,`الهاتف: ${customer.phone}`,`المدينة: ${customer.city||'غير محددة'}`,`العنوان: ${customer.address||'سأحدده لاحقاً'}`,customer.notes?`ملاحظات: ${customer.notes}`:null,'القطع:',lines,`${copy.subtotal}: ${money(serverSubtotal)}`,`${copy.deliveryFeeLabel}: ${serverFee>0?money(serverFee):copy.free}`,`المجموع: ${money(serverTotal)}`,'طريقة الدفع: عند الاستلام'].filter(Boolean).join(newline);
+      setCart([]);setCheckoutOpen(false);setCartOpen(false);
+      setCustomer({name:'',phone:'',city:'',address:'',notes:''});
+      setDeliveryFee(serverFee);
+      window.location.assign(`https://wa.me/${whatsapp}?text=${encodeURIComponent(message)}`);
+    }catch(error){
+      const raw=error?.message||'';
+      const friendly=raw.includes('الكمية المتوفرة')||raw.includes('غير متاحة')||raw.includes('غير كافية')
+        ?raw
+        :(lang==='en'?'We could not create the order. Please review the details and try again.':'تعذّر تسجيل الطلب. يرجى مراجعة البيانات والمحاولة مجدداً.');
+      setNotice(friendly);
+    }finally{
+      setPlacingOrder(false);
+    }
+  }
   if(admin)return <Suspense fallback={<main className="admin-login-page"><div className="admin-login-card"><span className="admin-kicker">DROP OF ART</span><h1>جارٍ فتح مساحة المالكة…</h1></div></main>}><AdminDashboard supabase={supabase} session={session} isOwner={isOwner} email={email} setEmail={setEmail} otpSent={otpSent} resetLogin={()=>{setOtpSent(false);setNotice('')}} notice={notice} setNotice={setNotice} busy={busy} setBusy={setBusy} signIn={signIn} signOut={signOut} loadProducts={loadProducts} storePath={STORE_PATH}/></Suspense>;
   return <div className="site" dir={direction} lang={lang}>
     <div className="announcement"><span>{copy.top}</span><i>✦</i><span>{copy.top2}</span></div>
