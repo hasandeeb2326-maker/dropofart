@@ -19,8 +19,13 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
   const [orders, setOrders] = useState([]);
   const [categories, setCategories] = useState([]);
   const [whatsapp, setWhatsapp] = useState('+961 78 785 644');
+  const [instagramUrl, setInstagramUrl] = useState('');
+  const [tiktokUrl, setTiktokUrl] = useState('');
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState('all');
+  const [orderSearch, setOrderSearch] = useState('');
+  const [orderFilter, setOrderFilter] = useState('all');
+  const [categoryDraft, setCategoryDraft] = useState({ id: null, name_ar: '', name_en: '', sort_order: '0' });
   const [editing, setEditing] = useState(null);
   const blankForm = () => ({ name_ar: '', name_en: '', description_ar: '', description_en: '', price: '', discount_price: '', stock_quantity: '0', category: categoriesFallback[0], image_url: '', allow_personalization: false, personalization_label: '', is_available: true, status: 'published' });
   const [form, setForm] = useState(blankForm);
@@ -31,15 +36,20 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
     const [p, o, c, w] = await Promise.all([
       supabase.from('products').select('*, product_images(id,url,storage_path,is_main,sort_order), categories(name_ar,name_en)').order('created_at', { ascending: false }),
       supabase.from('orders').select('*').order('created_at', { ascending: false }).limit(100),
-      supabase.from('categories').select('id,name_ar').eq('is_active', true).order('sort_order'),
-      supabase.from('store_settings').select('value').eq('key', 'whatsapp_number').maybeSingle()
+      supabase.from('categories').select('id,name_ar,name_en,sort_order,is_active').order('sort_order'),
+      supabase.from('store_settings').select('key,value')
     ]);
     if (p.error) setNotice('تعذّر تحميل المنتجات: ' + p.error.message);
     else setAdminProducts((p.data || []).map(x => ({ ...x, product_images: [...(x.product_images || [])].sort((a,b)=>(a.sort_order||0)-(b.sort_order||0)), image_url: x.product_images?.find(i => i.is_main)?.url || x.product_images?.[0]?.url || '', category: x.categories?.name_ar || '', category_en: x.categories?.name_en || '' })));
     if (o.error) setNotice('تعذّر تحميل الطلبات: ' + o.error.message);
     else setOrders(o.data || []);
     if (!c.error) setCategories(c.data || []);
-    if (!w.error && w.data?.value) setWhatsapp(w.data.value);
+    if (!w.error) {
+      const values = Object.fromEntries((w.data || []).map(row => [row.key, row.value]));
+      if (values.whatsapp_number) setWhatsapp(values.whatsapp_number);
+      setInstagramUrl(values.instagram_url || '');
+      setTiktokUrl(values.tiktok_url || '');
+    }
     setBusy(false);
   }
 
@@ -51,10 +61,78 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
   }, [selectedFiles]);
 
   const visibleProducts = useMemo(() => adminProducts.filter(p => {
-    const matches = (p.name_ar || '').toLowerCase().includes(search.toLowerCase());
-    const status = filter === 'all' || (filter === 'published' && p.status === 'published') || (filter === 'draft' && p.status === 'draft') || (filter === 'unavailable' && !p.is_available);
+    const needle = search.trim().toLocaleLowerCase();
+    const matches = [p.name_ar,p.name_en,p.category,p.category_en].some(value => String(value || '').toLocaleLowerCase().includes(needle));
+    const status = filter === 'all' || (filter === 'published' && p.status === 'published') || (filter === 'draft' && p.status === 'draft') || (filter === 'unavailable' && !p.is_available) || (filter === 'low' && Number(p.stock_quantity) > 0 && Number(p.stock_quantity) <= 3) || (filter === 'out' && Number(p.stock_quantity) === 0);
     return matches && status;
   }), [adminProducts, search, filter]);
+
+  const activeCategories = categories.filter(category => category.is_active);
+  const lowStockProducts = adminProducts.filter(product => product.status === 'published' && product.is_available && Number(product.stock_quantity) <= 3);
+  const filteredOrders = orders.filter(order => {
+    const needle = orderSearch.trim().toLocaleLowerCase();
+    const searchable = [order.order_number,order.customer_name,order.phone,order.city,order.address].some(value => String(value || '').toLocaleLowerCase().includes(needle));
+    return searchable && (orderFilter === 'all' || order.status === orderFilter);
+  });
+
+  function downloadCsv(filename, rows) {
+    const quote = value => `"${String(value ?? '').replace(/"/g, '""')}"`;
+    const csv = '\\uFEFF' + rows.map(row => row.map(quote).join(',')).join('\\r\\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = url; anchor.download = filename; anchor.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function exportOrders() {
+    const rows = [['رقم الطلب','اسم العميل','الهاتف','المدينة','العنوان','الإجمالي','العملة','الحالة','التاريخ','الملاحظات'], ...filteredOrders.map(order => [order.order_number,order.customer_name,order.phone,order.city,order.address,order.total,order.currency,statusLabels[order.status] || order.status,new Date(order.created_at).toLocaleString('ar-LB'),order.notes])];
+    downloadCsv('drop-of-art-orders.csv', rows);
+  }
+
+  function exportProducts() {
+    const rows = [['اسم المنتج','Product name','الفئة','السعر','سعر العرض','الكمية','الحالة','متاح'], ...visibleProducts.map(product => [product.name_ar,product.name_en,product.category,product.price,product.discount_price,product.stock_quantity,product.status,product.is_available ? 'نعم' : 'لا'])];
+    downloadCsv('drop-of-art-products.csv', rows);
+  }
+
+  async function setMainImage(productId, imageId) {
+    setBusy(true);
+    const clear = await supabase.from('product_images').update({ is_main: false }).eq('product_id', productId);
+    const set = clear.error ? clear : await supabase.from('product_images').update({ is_main: true }).eq('id', imageId);
+    setBusy(false);
+    if (set.error) setNotice('تعذّر تغيير الصورة الرئيسية: ' + set.error.message);
+    else { setNotice('تم تحديث الصورة الرئيسية.'); await refresh(); await loadProducts?.(); }
+  }
+
+  async function deleteImage(image) {
+    if (!window.confirm('هل تريد حذف هذه الصورة؟')) return;
+    setBusy(true);
+    if (image.storage_path) {
+      const stored = await supabase.storage.from('product-images').remove([image.storage_path]);
+      if (stored.error) { setBusy(false); setNotice('تعذّر حذف ملف الصورة: ' + stored.error.message); return; }
+    }
+    const { error } = await supabase.from('product_images').delete().eq('id', image.id);
+    setBusy(false);
+    if (error) setNotice('تعذّر حذف الصورة: ' + error.message);
+    else { setNotice('تم حذف الصورة.'); await refresh(); await loadProducts?.(); }
+  }
+
+  async function saveCategory(e) {
+    e.preventDefault();
+    if (!categoryDraft.name_ar.trim()) { setNotice('يرجى إدخال اسم التصنيف باللغة العربية.'); return; }
+    setBusy(true);
+    const payload = { name_ar: categoryDraft.name_ar.trim(), name_en: categoryDraft.name_en.trim() || null, sort_order: Number(categoryDraft.sort_order) || 0, is_active: true };
+    const result = categoryDraft.id ? await supabase.from('categories').update(payload).eq('id', categoryDraft.id) : await supabase.from('categories').insert(payload);
+    setBusy(false);
+    if (result.error) setNotice('تعذّر حفظ التصنيف: ' + result.error.message);
+    else { setNotice(categoryDraft.id ? 'تم تحديث التصنيف.' : 'تمت إضافة التصنيف.'); setCategoryDraft({ id: null, name_ar: '', name_en: '', sort_order: '0' }); await refresh(); }
+  }
+
+  async function toggleCategory(category) {
+    const { error } = await supabase.from('categories').update({ is_active: !category.is_active }).eq('id', category.id);
+    if (error) setNotice('تعذّر تحديث التصنيف: ' + error.message);
+    else { setNotice(category.is_active ? 'تم إخفاء التصنيف من المتجر.' : 'تم تفعيل التصنيف.'); await refresh(); }
+  }
 
   function resetForm() {
     setEditing(null);
@@ -151,8 +229,15 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
 
   async function saveSettings(e) {
     e.preventDefault();
-    const { error } = await supabase.from('store_settings').upsert({ key: 'whatsapp_number', value: whatsapp.trim() }, { onConflict: 'key' });
-    setNotice(error ? 'تعذّر حفظ الإعدادات: ' + error.message : 'تم حفظ رقم واتساب.');
+    const values = [
+      { key: 'whatsapp_number', value: whatsapp.replace(/[^0-9+]/g, '').trim() },
+      { key: 'instagram_url', value: instagramUrl.trim() },
+      { key: 'tiktok_url', value: tiktokUrl.trim() }
+    ];
+    setBusy(true);
+    const { error } = await supabase.from('store_settings').upsert(values, { onConflict: 'key' });
+    setBusy(false);
+    setNotice(error ? 'تعذّر حفظ الإعدادات: ' + error.message : 'تم حفظ بيانات التواصل.');
   }
 
   if (!session || !isOwner) return (
