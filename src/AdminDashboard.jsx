@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   LayoutDashboard, Package, ShoppingCart, Settings, LogOut, Plus, Search,
   Pencil, Trash2, X, Menu, Image as ImageIcon, MessageCircle, RefreshCw,
-  CheckCircle2, Clock3, Truck, CircleDollarSign, LockKeyhole, Eye, EyeOff
+  CheckCircle2, Clock3, Truck, CircleDollarSign, LockKeyhole, Eye, EyeOff, Upload, ImagePlus, XCircle, PackageCheck, BadgePercent
 } from 'lucide-react';
 
 const money = value => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 2 }).format(Number(value || 0));
@@ -13,25 +13,28 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
   const [section, setSection] = useState('overview');
   const [mobileNav, setMobileNav] = useState(false);
   const [adminProducts, setAdminProducts] = useState([]);
+  const [selectedFiles, setSelectedFiles] = useState([]);
+  const [editingImages, setEditingImages] = useState([]);
   const [orders, setOrders] = useState([]);
   const [categories, setCategories] = useState([]);
   const [whatsapp, setWhatsapp] = useState('+961 78 785 644');
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState('all');
   const [editing, setEditing] = useState(null);
-  const [form, setForm] = useState({ name_ar: '', description_ar: '', price: '', stock_quantity: '0', category: categoriesFallback[0], image_url: '', is_available: true, status: 'published' });
+  const blankForm = () => ({ name_ar: '', name_en: '', description_ar: '', description_en: '', price: '', discount_price: '', stock_quantity: '0', category: categoriesFallback[0], image_url: '', allow_personalization: false, personalization_label: '', is_available: true, status: 'published' });
+  const [form, setForm] = useState(blankForm);
 
   async function refresh() {
     if (!supabase || !isOwner) return;
     setBusy(true);
     const [p, o, c, w] = await Promise.all([
-      supabase.from('products').select('*, product_images(url,is_main), categories(name_ar)').order('created_at', { ascending: false }),
+      supabase.from('products').select('*, product_images(id,url,storage_path,is_main,sort_order), categories(name_ar,name_en)').order('created_at', { ascending: false }),
       supabase.from('orders').select('*').order('created_at', { ascending: false }).limit(100),
       supabase.from('categories').select('id,name_ar').eq('is_active', true).order('sort_order'),
       supabase.from('store_settings').select('value').eq('key', 'whatsapp_number').maybeSingle()
     ]);
     if (p.error) setNotice('تعذّر تحميل المنتجات: ' + p.error.message);
-    else setAdminProducts((p.data || []).map(x => ({ ...x, image_url: x.product_images?.find(i => i.is_main)?.url || x.product_images?.[0]?.url || '', category: x.categories?.name_ar || '' })));
+    else setAdminProducts((p.data || []).map(x => ({ ...x, product_images: [...(x.product_images || [])].sort((a,b)=>(a.sort_order||0)-(b.sort_order||0)), image_url: x.product_images?.find(i => i.is_main)?.url || x.product_images?.[0]?.url || '', category: x.categories?.name_ar || '', category_en: x.categories?.name_en || '' })));
     if (o.error) setNotice('تعذّر تحميل الطلبات: ' + o.error.message);
     else setOrders(o.data || []);
     if (!c.error) setCategories(c.data || []);
@@ -49,50 +52,82 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
 
   function resetForm() {
     setEditing(null);
-    setForm({ name_ar: '', description_ar: '', price: '', stock_quantity: '0', category: categories[0]?.name_ar || categoriesFallback[0], image_url: '', is_available: true, status: 'published' });
+    setForm({ ...blankForm(), category: categories[0]?.name_ar || categoriesFallback[0] });
+    setSelectedFiles([]);setEditingImages([]);
   }
 
   function editProduct(p) {
     setEditing(p.id);
-    setForm({ name_ar: p.name_ar || '', description_ar: p.description_ar || '', price: String(p.price ?? ''), stock_quantity: String(p.stock_quantity ?? 0), category: p.category || categoriesFallback[0], image_url: p.image_url || '', is_available: p.is_available !== false, status: p.status || 'draft' });
+    setForm({ name_ar: p.name_ar || '', name_en: p.name_en || '', description_ar: p.description_ar || '', description_en: p.description_en || '', price: String(p.price ?? ''), discount_price: String(p.discount_price ?? ''), stock_quantity: String(p.stock_quantity ?? 0), category: p.category || categoriesFallback[0], image_url: '', allow_personalization: Boolean(p.allow_personalization), personalization_label: p.personalization_label || '', is_available: p.is_available !== false, status: p.status || 'draft' });
+    setSelectedFiles([]);setEditingImages(p.product_images || []);
     setSection('products');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   async function saveProduct(e) {
     e.preventDefault();
-    if (!supabase) return;
+    if (!supabase || !isOwner) return;
+    if (!form.name_ar.trim() || Number(form.price) < 0 || Number(form.stock_quantity) < 0) {
+      setNotice('تأكدي من اسم القطعة والسعر والكمية.'); return;
+    }
+    const validFiles = selectedFiles.filter(file => ['image/jpeg','image/png','image/webp'].includes(file.type) && file.size <= 8 * 1024 * 1024);
+    if (validFiles.length !== selectedFiles.length) {
+      setNotice('الصور المقبولة JPG أو PNG أو WebP، وبحد أقصى 8MB للصورة الواحدة.'); return;
+    }
     setBusy(true);
-    const category = categories.find(c => c.name_ar === form.category);
-    const payload = {
-      name_ar: form.name_ar.trim(),
-      description_ar: form.description_ar.trim(),
-      price: Number(form.price),
-      stock_quantity: Number(form.stock_quantity),
-      category_id: category?.id || null,
-      is_available: Boolean(form.is_available),
-      status: form.status
-    };
-    const result = editing
-      ? await supabase.from('products').update(payload).eq('id', editing).select('id').single()
-      : await supabase.from('products').insert(payload).select('id').single();
-    if (result.error) {
-      setNotice('لم يتم حفظ المنتج: ' + result.error.message);
+    try {
+      const category = categories.find(c => c.name_ar === form.category);
+      const payload = {
+        name_ar: form.name_ar.trim(),
+        name_en: form.name_en.trim() || null,
+        description_ar: form.description_ar.trim() || null,
+        description_en: form.description_en.trim() || null,
+        price: Number(form.price),
+        discount_price: form.discount_price ? Number(form.discount_price) : null,
+        stock_quantity: Number(form.stock_quantity),
+        category_id: category?.id || null,
+        allow_personalization: Boolean(form.allow_personalization),
+        personalization_label: form.allow_personalization ? (form.personalization_label.trim() || null) : null,
+        is_available: Boolean(form.is_available),
+        status: form.status
+      };
+      const result = editing
+        ? await supabase.from('products').update(payload).eq('id', editing).select('id').single()
+        : await supabase.from('products').insert(payload).select('id').single();
+      if (result.error) throw new Error('لم يتم حفظ المنتج: ' + result.error.message);
+
+      const imageRows = [];
+      for (const [index, file] of validFiles.entries()) {
+        const safeName = file.name.toLowerCase().replace(/[^a-z0-9._-]+/g, '-').slice(-70) || 'product-image';
+        const path = `${result.data.id}/${Date.now()}-${index}-${safeName}`;
+        const uploaded = await supabase.storage.from('product-images').upload(path, file, {
+          cacheControl: '3600', upsert: false, contentType: file.type
+        });
+        if (uploaded.error) throw new Error('حُفظت بيانات القطعة لكن تعذّر رفع إحدى الصور: ' + uploaded.error.message);
+        const publicUrl = supabase.storage.from('product-images').getPublicUrl(uploaded.data.path).data.publicUrl;
+        imageRows.push({
+          product_id: result.data.id, url: publicUrl, storage_path: uploaded.data.path,
+          is_main: editingImages.length === 0 && index === 0,
+          sort_order: editingImages.length + index
+        });
+      }
+      if (form.image_url.trim() && !validFiles.length) {
+        imageRows.push({ product_id: result.data.id, url: form.image_url.trim(), storage_path: null, is_main: editingImages.length === 0, sort_order: editingImages.length });
+      }
+      if (imageRows.length) {
+        const { error: imageError } = await supabase.from('product_images').insert(imageRows);
+        if (imageError) throw new Error('حُفظت بيانات القطعة لكن تعذّر ربط صورها: ' + imageError.message);
+      }
+
+      setNotice(editing ? 'تم تحديث القطعة وصورها بنجاح.' : 'تمت إضافة القطعة بنجاح.');
+      resetForm();
+      await refresh();
+      await loadProducts?.();
+    } catch (error) {
+      setNotice(error?.message || 'حدث خطأ أثناء حفظ القطعة.');
+    } finally {
       setBusy(false);
-      return;
     }
-    if (form.image_url.trim()) {
-      const del = await supabase.from('product_images').delete().eq('product_id', result.data.id);
-      const img = await supabase.from('product_images').insert({ product_id: result.data.id, url: form.image_url.trim(), is_main: true, sort_order: 0 });
-      if (img.error) setNotice('حُفظ المنتج لكن الصورة لم تُحفظ: ' + img.error.message);
-    } else if (editing) {
-      await supabase.from('product_images').delete().eq('product_id', result.data.id);
-    }
-    setNotice(editing ? 'تم تحديث المنتج بنجاح.' : 'تمت إضافة المنتج بنجاح.');
-    resetForm();
-    await refresh();
-    await loadProducts?.();
-    setBusy(false);
   }
 
   async function deleteProduct(id) {
@@ -141,7 +176,17 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
     { id: 'settings', label: 'الإعدادات', icon: Settings }
   ];
   const newOrders = orders.filter(o => o.status === 'new').length;
+  const pendingOrders = orders.filter(o => ['new','confirmed','preparing'].includes(o.status)).length;
+  const unavailableProducts = adminProducts.filter(p => p.is_available === false).length;
+  const publishedProducts = adminProducts.filter(p => p.status === 'published' && p.is_available).length;
   const revenue = orders.filter(o => o.status === 'completed').reduce((sum, o) => sum + Number(o.total || 0), 0);
+  const pipeline = [
+    { key: 'new', label: 'جديد', count: orders.filter(o=>o.status==='new').length, tone: 'new' },
+    { key: 'confirmed', label: 'مؤكد', count: orders.filter(o=>o.status==='confirmed').length, tone: 'confirmed' },
+    { key: 'preparing', label: 'قيد التجهيز', count: orders.filter(o=>o.status==='preparing').length, tone: 'preparing' },
+    { key: 'shipped', label: 'تم الشحن', count: orders.filter(o=>o.status==='shipped').length, tone: 'shipped' },
+    { key: 'completed', label: 'مكتمل', count: orders.filter(o=>o.status==='completed').length, tone: 'completed' }
+  ];
 
   return (
     <div className="admin-app" dir="rtl">
@@ -170,10 +215,14 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
         {section === 'overview' && <section className="admin-content">
           <div className="admin-welcome"><div><span className="admin-kicker">مساء الإبداع</span><h1>مرحباً بعودتك، هاديل <span>✦</span></h1><p>هذه نظرة سريعة على حركة متجرك اليوم.</p></div><button className="admin-primary" onClick={() => { resetForm(); setSection('products'); }}><Plus size={17}/> إضافة منتج</button></div>
           <div className="admin-metrics">
-            <article><span className="metric-icon sage"><Package/></span><small>كل المنتجات</small><b>{adminProducts.length}</b><em>منتجات محفوظة في المتجر</em></article>
-            <article><span className="metric-icon gold"><ShoppingCart/></span><small>كل الطلبات</small><b>{orders.length}</b><em>{newOrders} طلبات جديدة</em></article>
-            <article><span className="metric-icon rose"><Clock3/></span><small>بانتظار المتابعة</small><b>{newOrders}</b><em>تحتاج إلى مراجعة</em></article>
-            <article><span className="metric-icon dark"><CircleDollarSign/></span><small>مبيعات مكتملة</small><b>{money(revenue)}</b><em>من الطلبات المكتملة فقط</em></article>
+            <article className="metric-products"><span className="metric-icon sage"><Package/></span><small>المنتجات المنشورة</small><b>{publishedProducts}</b><em>{adminProducts.length} قطعة محفوظة بالمجموع</em></article>
+            <article className="metric-orders"><span className="metric-icon gold"><ShoppingCart/></span><small>كل الطلبات</small><b>{orders.length}</b><em>{newOrders} طلب جديد</em></article>
+            <article className="metric-pending"><span className="metric-icon rose"><Clock3/></span><small>تحتاج متابعة</small><b>{pendingOrders}</b><em>جديد أو مؤكد أو قيد التجهيز</em></article>
+            <article className="metric-sales"><span className="metric-icon dark"><CircleDollarSign/></span><small>مبيعات مكتملة</small><b>{money(revenue)}</b><em>من الطلبات المكتملة فقط</em></article>
+          </div>
+          <div className="admin-panel admin-pipeline">
+            <div className="admin-panel-head"><div><h2>مسار الطلبات</h2><p>عدد الطلبات الفعلي في كل مرحلة.</p></div><button className="admin-text-button" onClick={()=>setSection('orders')}>إدارة الطلبات ←</button></div>
+            <div className="pipeline-grid">{pipeline.map(item=><button className={`pipeline-step ${item.tone}`} key={item.key} onClick={()=>{setSection('orders');setMobileNav(false);}}><span>{item.label}</span><b>{item.count}</b><i style={{'--pipeline-value':orders.length?(`${item.count/orders.length*100}%`):'0%'}}/></button>)}</div>
           </div>
           <div className="admin-panel">
             <div className="admin-panel-head"><div><h2>أحدث الطلبات</h2><p>تابعي الطلبات الواردة من الزبائن.</p></div><button className="admin-text-button" onClick={() => setSection('orders')}>عرض الكل ←</button></div>
@@ -186,13 +235,26 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
           <div className="admin-page-title"><div><span className="admin-kicker">كتالوج قطرة فن</span><h1>إدارة المنتجات</h1><p>أضيفي القطع الفنية وعدّلي تفاصيلها وتوفّرها.</p></div></div>
           <form className="admin-panel admin-product-editor" onSubmit={saveProduct}>
             <div className="admin-panel-head"><div><h2>{editing ? 'تعديل بيانات المنتج' : 'إضافة قطعة جديدة'}</h2><p>الحقول الأساسية مطلوبة، ويمكن ترك الصورة فارغة.</p></div>{editing && <button type="button" className="admin-text-button" onClick={resetForm}>إلغاء التعديل</button>}</div>
-            <div className="admin-form-grid">
-              <label>اسم القطعة<input required value={form.name_ar} onChange={e => setForm({ ...form, name_ar: e.target.value })} placeholder="مثلاً: مزهرية ريزن يدوية"/></label>
+            <div className="admin-form-grid admin-modern-form-grid">
+              <label>اسم القطعة بالعربية<input required value={form.name_ar} onChange={e => setForm({ ...form, name_ar: e.target.value })} placeholder="اسم القطعة بالعربية"/></label>
+              <label>اسم القطعة بالإنجليزية<input dir="ltr" value={form.name_en} onChange={e => setForm({ ...form, name_en: e.target.value })} placeholder="Product name in English"/></label>
               <label>السعر بالدولار<input type="number" min="0" step="0.01" required value={form.price} onChange={e => setForm({ ...form, price: e.target.value })} placeholder="0.00"/></label>
+              <label>سعر العرض (اختياري)<input type="number" min="0" step="0.01" value={form.discount_price} onChange={e => setForm({ ...form, discount_price: e.target.value })} placeholder="—"/></label>
               <label>الكمية المتوفرة<input type="number" min="0" step="1" required value={form.stock_quantity} onChange={e => setForm({ ...form, stock_quantity: e.target.value })}/></label>
               <label>التصنيف<select value={form.category} onChange={e => setForm({ ...form, category: e.target.value })}>{(categories.length ? categories.map(c => c.name_ar) : categoriesFallback).map(c => <option key={c}>{c}</option>)}</select></label>
-              <label className="admin-full">رابط صورة المنتج<input type="url" value={form.image_url} onChange={e => setForm({ ...form, image_url: e.target.value })} placeholder="https://…"/></label>
-              <label className="admin-full">وصف القطعة<textarea rows="3" value={form.description_ar} onChange={e => setForm({ ...form, description_ar: e.target.value })} placeholder="اكتبي وصفاً قصيراً للقطعة…"/></label>
+              <label className="admin-full">وصف القطعة بالعربية<textarea rows="3" value={form.description_ar} onChange={e => setForm({ ...form, description_ar: e.target.value })} placeholder="احكي عن الخامة والتفاصيل وطريقة العناية…"/></label>
+              <label className="admin-full" dir="ltr">Product description<textarea rows="3" value={form.description_en} onChange={e => setForm({ ...form, description_en: e.target.value })} placeholder="Describe the materials, details and care…"/></label>
+              <label className="admin-full" dir="ltr">Image URL (optional)<input type="url" value={form.image_url} onChange={e => setForm({ ...form, image_url: e.target.value })} placeholder="https://…"/></label>
+            </div>
+            <div className="admin-upload-panel">
+              <div><b><ImagePlus size={17}/> صور القطعة</b><small>يمكن رفع عدة صور. JPEG أو PNG أو WebP، حتى 8MB لكل صورة.</small></div>
+              <label className="admin-upload-button"><Upload size={18}/> اختيار الصور<input type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={e=>setSelectedFiles(Array.from(e.target.files||[]))}/></label>
+              {editingImages.length>0&&<div className="admin-image-preview-grid">{editingImages.map(image=><div className="admin-image-preview" key={image.id}><img src={image.url} alt=""/><span>محفوظة</span></div>)}</div>}
+              {selectedFiles.length>0&&<div className="admin-image-preview-grid">{selectedFiles.map((file,index)=><div className="admin-image-preview" key={file.name+index}><img src={URL.createObjectURL(file)} alt=""/><button type="button" onClick={()=>setSelectedFiles(old=>old.filter((_,i)=>i!==index))}><X size={13}/></button></div>)}</div>}
+            </div>
+            <div className="admin-personalization-row">
+              <label className="admin-check"><input type="checkbox" checked={form.allow_personalization} onChange={e=>setForm({...form,allow_personalization:e.target.checked})}/> القطعة تقبل التخصيص</label>
+              {form.allow_personalization&&<input value={form.personalization_label} onChange={e=>setForm({...form,personalization_label:e.target.value})} placeholder="مثلاً: الاسم المطلوب على القطعة"/>}
             </div>
             <div className="admin-editor-footer"><label className="admin-check"><input type="checkbox" checked={form.is_available} onChange={e => setForm({ ...form, is_available: e.target.checked })}/> متوفر للطلب</label><label className="admin-check"><input type="checkbox" checked={form.status === 'published'} onChange={e => setForm({ ...form, status: e.target.checked ? 'published' : 'draft' })}/> نشر المنتج في المتجر</label><button className="admin-primary" disabled={busy}><Plus size={17}/>{busy ? 'جارٍ الحفظ…' : editing ? 'حفظ التعديلات' : 'حفظ المنتج'}</button></div>
           </form>
