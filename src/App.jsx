@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, ArrowUpLeft, Instagram, Menu, MessageCircle, Package, Search, ShoppingBag, Sparkles, X, LockKeyhole, LogOut, Plus, Trash2, Pencil, LayoutDashboard, ShoppingCart } from 'lucide-react';
 import { hasSupabaseConfig, supabase } from './lib/supabase';
 import AdminDashboard from './AdminDashboard';
