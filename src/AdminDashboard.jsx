@@ -19,6 +19,7 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
   const [orders, setOrders] = useState([]);
   const [categories, setCategories] = useState([]);
   const [whatsapp, setWhatsapp] = useState('+961 78 785 644');
+  const [deliveryFee, setDeliveryFee] = useState('0');
   const [instagramUrl, setInstagramUrl] = useState('');
   const [tiktokUrl, setTiktokUrl] = useState('');
   const [search, setSearch] = useState('');
@@ -47,6 +48,7 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
     if (!w.error) {
       const values = Object.fromEntries((w.data || []).map(row => [row.key, row.value]));
       if (values.whatsapp_number) setWhatsapp(values.whatsapp_number);
+      setDeliveryFee(String(Math.max(0, Number(values.delivery_fee) || 0)));
       setInstagramUrl(values.instagram_url || '');
       setTiktokUrl(values.tiktok_url || '');
     }
@@ -242,8 +244,11 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
 
   async function saveSettings(e) {
     e.preventDefault();
+    const fee = Number(deliveryFee);
+    if (!Number.isFinite(fee) || fee < 0) { setNotice('يرجى إدخال رسوم توصيل صحيحة، أو صفر للتوصيل المجاني.'); return; }
     const values = [
       { key: 'whatsapp_number', value: whatsapp.replace(/[^0-9+]/g, '').trim() },
+      { key: 'delivery_fee', value: String(Number(fee.toFixed(2))) },
       { key: 'instagram_url', value: instagramUrl.trim() },
       { key: 'tiktok_url', value: tiktokUrl.trim() }
     ];
@@ -400,6 +405,7 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
           <form className="admin-panel admin-settings-form" onSubmit={saveSettings}>
             <div className="admin-panel-head"><div><h2><MessageCircle size={19}/> قنوات التواصل</h2><p>تُستخدم هذه الروابط على واجهة المتجر وأزرار التواصل.</p></div></div>
             <label>رقم واتساب مع رمز البلد<input dir="ltr" value={whatsapp} onChange={e => setWhatsapp(e.target.value)} placeholder="+961 78 785 644"/></label>
+            <label>رسوم التوصيل بالدولار الأمريكي<input dir="ltr" type="number" min="0" step="0.25" value={deliveryFee} onChange={e=>setDeliveryFee(e.target.value)} placeholder="0"/><small>أدخلي 0 عند تقديم توصيل مجاني. ستُضاف الرسوم إلى إجمالي الطلب.</small></label>
             <label>رابط إنستغرام<input dir="ltr" type="url" value={instagramUrl} onChange={e=>setInstagramUrl(e.target.value)} placeholder="https://instagram.com/your-account"/></label>
             <label>رابط تيك توك<input dir="ltr" type="url" value={tiktokUrl} onChange={e=>setTiktokUrl(e.target.value)} placeholder="https://tiktok.com/@your-account"/></label>
             <button className="admin-primary" disabled={busy}>حفظ بيانات التواصل</button>
