@@ -21,7 +21,7 @@ export default function App(){
   const [customer,setCustomer]=useState({name:'',phone:'',city:'',address:'',notes:''});
   const [whatsapp,setWhatsapp]=useState(WA);
   const [menuOpen,setMenuOpen]=useState(false);
-  const [admin,setAdmin]=useState(location.pathname.startsWith(`${BASE_PATH}/admin`));
+  const [admin,setAdmin]=useState(location.hash==='#/admin'||location.pathname.startsWith(`${BASE_PATH}/admin`));
   const [session,setSession]=useState(null);
   const [isOwner,setIsOwner]=useState(false);
   const [email,setEmail]=useState('');
@@ -56,8 +56,8 @@ export default function App(){
   },[]);
   useEffect(()=>{loadProducts();loadSettings();},[]);
   useEffect(()=>{if(isOwner)loadOrders();},[isOwner]);
-  useEffect(()=>{const onPop=()=>setAdmin(location.pathname.startsWith(`${BASE_PATH}/admin`));addEventListener('popstate',onPop);return()=>removeEventListener('popstate',onPop)},[]);
-  function goAdmin(){history.pushState({},'', `${BASE_PATH}/admin`);setAdmin(true);setMenuOpen(false);window.scrollTo(0,0)}
+  useEffect(()=>{const syncRoute=()=>setAdmin(location.hash==='#/admin'||location.pathname.startsWith(`${BASE_PATH}/admin`));addEventListener('popstate',syncRoute);addEventListener('hashchange',syncRoute);return()=>{removeEventListener('popstate',syncRoute);removeEventListener('hashchange',syncRoute)}},[]);
+  function goAdmin(){history.pushState({},'', `${STORE_PATH}#/admin`);setAdmin(true);setMenuOpen(false);window.scrollTo(0,0)}
   function goStore(){history.pushState({},'', STORE_PATH);setAdmin(false);window.scrollTo(0,0)}
   async function signIn(e){e.preventDefault();if(!supabase){setNotice('إعدادات Supabase غير مكتملة على الموقع.');return;}if(!email.trim()){setNotice('اكتبي البريد الإلكتروني أولاً.');return;}setBusy(true);setNotice('');if(!otpSent){const {error}=await supabase.auth.signInWithOtp({email:email.trim().toLowerCase(),options:{shouldCreateUser:false}});setBusy(false);if(error){setNotice('تعذّر إرسال رمز الدخول: '+error.message);return;}setOtpSent(true);setNotice('أرسلنا رمز الدخول إلى بريدك الإلكتروني. أدخلي الرمز للمتابعة.');return;}const {error}=await supabase.auth.verifyOtp({email:email.trim().toLowerCase(),token:otp.trim(),type:'email'});setBusy(false);if(error){setNotice('الرمز غير صحيح أو انتهت صلاحيته. جرّبي مجدداً.');return;}setOtpSent(false);setOtp('');setNotice('تم التحقق من البريد الإلكتروني.');}
   async function signOut(){await supabase.auth.signOut();setIsOwner(false);setSession(null);goStore();}
