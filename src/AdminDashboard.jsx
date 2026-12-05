@@ -25,7 +25,7 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
   const [filter, setFilter] = useState('all');
   const [orderSearch, setOrderSearch] = useState('');
   const [orderFilter, setOrderFilter] = useState('all');
-  const [categoryDraft, setCategoryDraft] = useState({ id: null, name_ar: '', name_en: '', sort_order: '0' });
+  const [categoryDraft, setCategoryDraft] = useState({ id: null, name_ar: '', name_en: '', image_url: '', sort_order: '0' });
   const [editing, setEditing] = useState(null);
   const blankForm = () => ({ name_ar: '', name_en: '', description_ar: '', description_en: '', price: '', discount_price: '', stock_quantity: '0', category: categoriesFallback[0], image_url: '', allow_personalization: false, personalization_label: '', is_available: true, status: 'published' });
   const [form, setForm] = useState(blankForm);
@@ -77,12 +77,12 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
 
   function downloadCsv(filename, rows) {
     const quote = value => `"${String(value ?? '').replace(/"/g, '""')}"`;
-    const csv = '\\uFEFF' + rows.map(row => row.map(quote).join(',')).join('\\r\\n');
+    const csv = String.fromCharCode(0xFEFF) + rows.map(row => row.map(quote).join(',')).join(String.fromCharCode(13, 10));
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement('a');
-    anchor.href = url; anchor.download = filename; anchor.click();
-    URL.revokeObjectURL(url);
+    anchor.href = url; anchor.download = filename; document.body.appendChild(anchor); anchor.click(); anchor.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
   function exportOrders() {
@@ -112,6 +112,10 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
       if (stored.error) { setBusy(false); setNotice('تعذّر حذف ملف الصورة: ' + stored.error.message); return; }
     }
     const { error } = await supabase.from('product_images').delete().eq('id', image.id);
+    if (!error && image.is_main) {
+      const remaining = (adminProducts.find(product => product.id === image.product_id)?.product_images || []).filter(item => item.id !== image.id);
+      if (remaining[0]) await supabase.from('product_images').update({ is_main: true }).eq('id', remaining[0].id);
+    }
     setBusy(false);
     if (error) setNotice('تعذّر حذف الصورة: ' + error.message);
     else { setNotice('تم حذف الصورة.'); await refresh(); await loadProducts?.(); }
@@ -121,11 +125,11 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
     e.preventDefault();
     if (!categoryDraft.name_ar.trim()) { setNotice('يرجى إدخال اسم التصنيف باللغة العربية.'); return; }
     setBusy(true);
-    const payload = { name_ar: categoryDraft.name_ar.trim(), name_en: categoryDraft.name_en.trim() || null, sort_order: Number(categoryDraft.sort_order) || 0, is_active: true };
+    const payload = { name_ar: categoryDraft.name_ar.trim(), name_en: categoryDraft.name_en.trim() || null, image_url: categoryDraft.image_url.trim() || null, sort_order: Number(categoryDraft.sort_order) || 0, is_active: true };
     const result = categoryDraft.id ? await supabase.from('categories').update(payload).eq('id', categoryDraft.id) : await supabase.from('categories').insert(payload);
     setBusy(false);
     if (result.error) setNotice('تعذّر حفظ التصنيف: ' + result.error.message);
-    else { setNotice(categoryDraft.id ? 'تم تحديث التصنيف.' : 'تمت إضافة التصنيف.'); setCategoryDraft({ id: null, name_ar: '', name_en: '', sort_order: '0' }); await refresh(); }
+    else { setNotice(categoryDraft.id ? 'تم تحديث التصنيف.' : 'تمت إضافة التصنيف.'); setCategoryDraft({ id: null, name_ar: '', name_en: '', image_url: '', sort_order: '0' }); await refresh(); }
   }
 
   async function toggleCategory(category) {
@@ -136,7 +140,7 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
 
   function resetForm() {
     setEditing(null);
-    setForm({ ...blankForm(), category: categories[0]?.name_ar || categoriesFallback[0] });
+    setForm({ ...blankForm(), category: activeCategories[0]?.name_ar || categoriesFallback[0] });
     setSelectedFiles([]);setEditingImages([]);
   }
 
@@ -160,7 +164,8 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
     }
     setBusy(true);
     try {
-      const category = categories.find(c => c.name_ar === form.category);
+      if (form.discount_price && (Number(form.discount_price) < 0 || Number(form.discount_price) >= Number(form.price))) { setNotice('يجب أن يكون سعر العرض أقل من السعر الأساسي.'); return; }
+    const category = activeCategories.find(c => c.name_ar === form.category);
       const payload = {
         name_ar: form.name_ar.trim(),
         name_en: form.name_en.trim() || null,
@@ -216,8 +221,16 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
 
   async function deleteProduct(id) {
     if (!window.confirm('هل تريد حذف هذا المنتج نهائياً؟')) return;
+    setBusy(true);
+    const product = adminProducts.find(item => item.id === id);
+    const paths = (product?.product_images || []).map(image => image.storage_path).filter(Boolean);
+    if (paths.length) {
+      const stored = await supabase.storage.from('product-images').remove(paths);
+      if (stored.error) { setBusy(false); setNotice('تعذّر حذف صور المنتج: ' + stored.error.message); return; }
+    }
     const { error } = await supabase.from('products').delete().eq('id', id);
-    setNotice(error ? 'تعذّر حذف المنتج: ' + error.message : 'تم حذف المنتج.');
+    setBusy(false);
+    setNotice(error ? 'تعذّر حذف المنتج: ' + error.message : 'تم حذف المنتج وصوره.');
     if (!error) { await refresh(); await loadProducts?.(); }
   }
 
@@ -337,7 +350,7 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
               <label>السعر بالدولار<input type="number" min="0" step="0.01" required value={form.price} onChange={e => setForm({ ...form, price: e.target.value })} placeholder="0.00"/></label>
               <label>سعر العرض (اختياري)<input type="number" min="0" step="0.01" value={form.discount_price} onChange={e => setForm({ ...form, discount_price: e.target.value })} placeholder="—"/></label>
               <label>الكمية المتوفرة<input type="number" min="0" step="1" required value={form.stock_quantity} onChange={e => setForm({ ...form, stock_quantity: e.target.value })}/></label>
-              <label>التصنيف<select value={form.category} onChange={e => setForm({ ...form, category: e.target.value })}>{(categories.length ? categories.map(c => c.name_ar) : categoriesFallback).map(c => <option key={c}>{c}</option>)}</select></label>
+              <label>التصنيف<select value={form.category} onChange={e => setForm({ ...form, category: e.target.value })}>{(activeCategories.length ? activeCategories.map(c => c.name_ar) : categoriesFallback).map(c => <option key={c}>{c}</option>)}</select></label>
               <label className="admin-full">وصف القطعة بالعربية<textarea rows="3" value={form.description_ar} onChange={e => setForm({ ...form, description_ar: e.target.value })} placeholder="اكتبي وصفاً للخامات والتفاصيل وإرشادات العناية…"/></label>
               <label className="admin-full" dir="ltr">Product description<textarea rows="3" value={form.description_en} onChange={e => setForm({ ...form, description_en: e.target.value })} placeholder="Describe the materials, details and care…"/></label>
               <label className="admin-full" dir="ltr">Image URL (optional)<input type="url" value={form.image_url} onChange={e => setForm({ ...form, image_url: e.target.value })} placeholder="https://…"/></label>
@@ -366,7 +379,7 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
           <div className="admin-order-filters"><label className="admin-search"><Search size={17}/><input value={orderSearch} onChange={e=>setOrderSearch(e.target.value)} placeholder="رقم الطلب أو اسم العميل أو الهاتف…"/></label><select value={orderFilter} onChange={e=>setOrderFilter(e.target.value)}><option value="all">كل الحالات</option>{Object.entries(statusLabels).map(([value,label])=><option value={value} key={value}>{label}</option>)}</select><span>{filteredOrders.length} من {orders.length} طلب</span></div>
           <div className="admin-panel">
             <div className="admin-panel-head"><div><h2>جميع الطلبات <span className="admin-count">{filteredOrders.length}</span></h2></div></div>
-            {filteredOrders.length === 0 ? <div className="admin-empty"><ShoppingCart/><b>لا توجد طلبات بعد</b><span>الطلبات المسجلة ستظهر هنا.</span></div> : filteredOrders.map(o => <article className="admin-order-card" key={o.id}><div className="admin-order-card-head"><div><b>{o.customer_name || 'عميل'}</b><small>{o.order_number || o.id.slice(0, 8)} · {new Date(o.created_at).toLocaleString('ar-LB')}</small></div><strong>{money(o.total)}</strong></div><div className="admin-order-details"><a dir="ltr" href={`https://wa.me/${String(o.phone||'').replace(/\\D/g,'')}`} target="_blank" rel="noreferrer">{o.phone || 'رقم الهاتف غير متوفر'} <ExternalLink size={12}/></a><span>{[o.city,o.address].filter(Boolean).join(' · ') || 'العنوان غير متوفر'}</span></div>{o.notes&&<p className="admin-order-note">ملاحظات العميل: {o.notes}</p>}{Array.isArray(o.items)&&o.items.length>0&&<div className="admin-order-items">{o.items.map((item,index)=><span key={item.product_id||index}>{item.name||item.name_ar||'قطعة'} × {item.quantity||item.qty||1}</span>)}</div>}<div className="admin-order-bottom"><span className={'order-status status-' + o.status}>{statusLabels[o.status] || o.status}</span><select aria-label="تغيير حالة الطلب" value={o.status} onChange={e => updateOrder(o.id, e.target.value)}>{Object.entries(statusLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></div></article>)}
+            {filteredOrders.length === 0 ? <div className="admin-empty"><ShoppingCart/><b>لا توجد طلبات بعد</b><span>الطلبات المسجلة ستظهر هنا.</span></div> : filteredOrders.map(o => <article className="admin-order-card" key={o.id}><div className="admin-order-card-head"><div><b>{o.customer_name || 'عميل'}</b><small>{o.order_number || o.id.slice(0, 8)} · {new Date(o.created_at).toLocaleString('ar-LB')}</small></div><strong>{money(o.total)}</strong></div><div className="admin-order-details"><a dir="ltr" href={`https://wa.me/${String(o.phone||'').replaceAll('+','').replaceAll(' ','').replaceAll('-','').replaceAll('(','').replaceAll(')','')}`} target="_blank" rel="noreferrer">{o.phone || 'رقم الهاتف غير متوفر'} <ExternalLink size={12}/></a><span>{[o.city,o.address].filter(Boolean).join(' · ') || 'العنوان غير متوفر'}</span></div>{o.notes&&<p className="admin-order-note">ملاحظات العميل: {o.notes}</p>}{Array.isArray(o.items)&&o.items.length>0&&<div className="admin-order-items">{o.items.map((item,index)=><span key={item.product_id||index}>{item.name||item.name_ar||'قطعة'} × {item.quantity||item.qty||1}</span>)}</div>}<div className="admin-order-bottom"><span className={'order-status status-' + o.status}>{statusLabels[o.status] || o.status}</span><select aria-label="تغيير حالة الطلب" value={o.status} onChange={e => updateOrder(o.id, e.target.value)}>{Object.entries(statusLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></div></article>)}
           </div>
         </section>}
 
@@ -374,12 +387,12 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
         {section === 'categories' && <section className="admin-content">
           <div className="admin-page-title"><div><span className="admin-kicker">تنظيم الكتالوج</span><h1>إدارة التصنيفات</h1><p>أضيفي التصنيفات وعدّلي أسماءها أو أخفي التصنيفات غير المستخدمة.</p></div></div>
           <form className="admin-panel admin-category-form" onSubmit={saveCategory}>
-            <div className="admin-panel-head"><div><h2>{categoryDraft.id?'تعديل التصنيف':'إضافة تصنيف جديد'}</h2><p>اسم التصنيف بالعربية مطلوب، والإنجليزية اختيارية.</p></div>{categoryDraft.id&&<button type="button" className="admin-text-button" onClick={()=>setCategoryDraft({id:null,name_ar:'',name_en:'',sort_order:'0'})}>إلغاء التعديل</button>}</div>
-            <div className="admin-form-grid"><label>الاسم بالعربية<input required value={categoryDraft.name_ar} onChange={e=>setCategoryDraft({...categoryDraft,name_ar:e.target.value})}/></label><label>الاسم بالإنجليزية<input dir="ltr" value={categoryDraft.name_en} onChange={e=>setCategoryDraft({...categoryDraft,name_en:e.target.value})}/></label><label>ترتيب الظهور<input type="number" step="1" value={categoryDraft.sort_order} onChange={e=>setCategoryDraft({...categoryDraft,sort_order:e.target.value})}/></label></div>
+            <div className="admin-panel-head"><div><h2>{categoryDraft.id?'تعديل التصنيف':'إضافة تصنيف جديد'}</h2><p>اسم التصنيف بالعربية مطلوب، والإنجليزية اختيارية.</p></div>{categoryDraft.id&&<button type="button" className="admin-text-button" onClick={()=>setCategoryDraft({id:null,name_ar:'',name_en:'',image_url:'',sort_order:'0'})}>إلغاء التعديل</button>}</div>
+            <div className="admin-form-grid"><label>الاسم بالعربية<input required value={categoryDraft.name_ar} onChange={e=>setCategoryDraft({...categoryDraft,name_ar:e.target.value})}/></label><label>الاسم بالإنجليزية<input dir="ltr" value={categoryDraft.name_en} onChange={e=>setCategoryDraft({...categoryDraft,name_en:e.target.value})}/></label><label className="admin-full">رابط صورة التصنيف (اختياري)<input dir="ltr" type="url" value={categoryDraft.image_url} onChange={e=>setCategoryDraft({...categoryDraft,image_url:e.target.value})} placeholder="https://…"/></label><label>ترتيب الظهور<input type="number" step="1" value={categoryDraft.sort_order} onChange={e=>setCategoryDraft({...categoryDraft,sort_order:e.target.value})}/></label></div>
             <button className="admin-primary" disabled={busy}><Plus size={16}/>{categoryDraft.id?'حفظ التعديلات':'إضافة التصنيف'}</button>
           </form>
           <div className="admin-panel"><div className="admin-panel-head"><div><h2>التصنيفات الحالية <span className="admin-count">{categories.length}</span></h2><p>إخفاء التصنيف لا يحذف المنتجات المرتبطة به.</p></div></div>
-            {categories.map(category=><div className="admin-category-row" key={category.id}><div className="admin-category-symbol"><FolderOpen size={18}/></div><div className="admin-category-data"><b>{category.name_ar}</b><small dir="ltr">{category.name_en||'—'} · ترتيب العرض: {category.sort_order}</small></div><span className={category.is_active?'category-active':'category-hidden'}>{category.is_active?'ظاهر في المتجر':'مخفي'}</span><button className="admin-icon-button" onClick={()=>setCategoryDraft({id:category.id,name_ar:category.name_ar,name_en:category.name_en||'',sort_order:String(category.sort_order??0)})} aria-label="تعديل التصنيف"><Pencil size={16}/></button><button className="admin-text-button" onClick={()=>toggleCategory(category)}>{category.is_active?'إخفاء':'تفعيل'}</button></div>)}
+            {categories.map(category=><div className="admin-category-row" key={category.id}><div className="admin-category-symbol"><FolderOpen size={18}/></div><div className="admin-category-data"><b>{category.name_ar}</b><small dir="ltr">{category.name_en||'—'} · ترتيب العرض: {category.sort_order}</small></div><span className={category.is_active?'category-active':'category-hidden'}>{category.is_active?'ظاهر في المتجر':'مخفي'}</span><button className="admin-icon-button" onClick={()=>setCategoryDraft({id:category.id,name_ar:category.name_ar,name_en:category.name_en||'',image_url:category.image_url||'',sort_order:String(category.sort_order??0)})} aria-label="تعديل التصنيف"><Pencil size={16}/></button><button className="admin-text-button" onClick={()=>toggleCategory(category)}>{category.is_active?'إخفاء':'تفعيل'}</button></div>)}
           </div>
         </section>}
         {section === 'settings' && <section className="admin-content">
