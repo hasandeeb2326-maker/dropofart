@@ -9,8 +9,24 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  </head>
-  <body><div id="root"></div>
     <script src="%BASE_URL%config.js"></script>
-<script type="module" src="/src/main.jsx"></script></body>
+    <style>
+      html,body{margin:0;min-height:100%;background:#f8f5ef}
+      .boot-message{min-height:100vh;display:grid;place-content:center;text-align:center;padding:24px;box-sizing:border-box;color:#51483e;font-family:Arial,sans-serif}
+      .boot-message b{font-size:22px;margin-bottom:10px}
+      .boot-message p{font-size:14px;color:#82796d;line-height:1.8}
+    </style>
+  </head>
+  <body>
+    <div id="root"><div class="boot-message"><b>قطرة فن | DROP OF ART</b><p>جارٍ تحميل المتجر…</p></div></div>
+    <script type="module" src="/src/main.jsx"></script>
+    <script>
+      window.setTimeout(function(){
+        var root=document.getElementById('root');
+        if(root && root.querySelector('.boot-message')){
+          root.innerHTML='<div class="boot-message"><b>تعذّر تشغيل واجهة المتجر</b><p>وصلت الصفحة، لكن تطبيق المتجر لم يبدأ.<br>أعيدي تحميل الصفحة بعد قليل.</p><small style="direction:ltr">DROP OF ART · runtime startup check</small></div>';
+        }
+      },8000);
+    </script>
+  </body>
 </html>
