@@ -684,3 +684,12 @@ body,button,input,textarea,select,p,small,label,.nav,.chip,.product-copy,.admin-
 .cart-summary .cart-total{margin-top:6px;padding:14px 0 12px;border-top:1px solid #e4d9ca;font-size:14px}
 .cart-summary .cart-total b{font-size:18px;color:var(--doa-olive-dark)}
 .admin-settings-form>label small{display:block;margin-top:6px;color:#8e9687;font-size:10px;line-height:1.7;font-weight:400}
+
+.admin-insights{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin:0 0 17px}
+.admin-insights article{display:flex;align-items:center;gap:13px;min-width:0;padding:16px 18px;border:1px solid #e8e9e1;border-radius:15px;background:rgba(255,254,250,.92)}
+.admin-insights article>span{width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center;border-radius:12px;background:#eef1e9;color:#607257}
+.admin-insights article>div{display:grid;gap:3px;min-width:0}
+.admin-insights small{font-size:10px;color:#828a7f}
+.admin-insights b{font-size:17px;color:#3a483b;overflow-wrap:anywhere}
+.admin-insights em{font-style:normal;font-size:9px;color:#a0a69a}
+@media(max-width:760px){.admin-insights{grid-template-columns:1fr;gap:8px}.admin-insights article{padding:12px 14px}.admin-insights article>span{width:34px;height:34px;flex-basis:34px}}
