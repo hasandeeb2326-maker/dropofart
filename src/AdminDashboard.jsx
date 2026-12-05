@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   LayoutDashboard, Package, ShoppingCart, Settings, LogOut, Plus, Search,
   Pencil, Trash2, X, Menu, Image as ImageIcon, MessageCircle, RefreshCw,
-  CheckCircle2, Clock3, Truck, CircleDollarSign, LockKeyhole, Eye, EyeOff, Upload, ImagePlus, XCircle, PackageCheck, BadgePercent, Tag, AlertTriangle, Star, FileDown, ExternalLink, FolderOpen
+  CheckCircle2, Clock3, Truck, CircleDollarSign, LockKeyhole, Eye, EyeOff, Upload, ImagePlus, XCircle, PackageCheck, BadgePercent, Tag, AlertTriangle, Star, FileDown, ExternalLink, FolderOpen, CalendarDays, ChartNoAxesCombined
 } from 'lucide-react';
 
 const money = value => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 2 }).format(Number(value || 0));
@@ -292,6 +292,18 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
   const unavailableProducts = adminProducts.filter(p => p.is_available === false).length;
   const publishedProducts = adminProducts.filter(p => p.status === 'published' && p.is_available).length;
   const revenue = orders.filter(o => o.status === 'completed').reduce((sum, o) => sum + Number(o.total || 0), 0);
+  const now = new Date();
+  const todayOrders = orders.filter(order => {
+    const date = new Date(order.created_at);
+    return date.getFullYear() === now.getFullYear() && date.getMonth() === now.getMonth() && date.getDate() === now.getDate();
+  }).length;
+  const monthCompleted = orders.filter(order => {
+    const date = new Date(order.created_at);
+    return order.status === 'completed' && date.getFullYear() === now.getFullYear() && date.getMonth() === now.getMonth();
+  });
+  const monthRevenue = monthCompleted.reduce((sum, order) => sum + Number(order.total || 0), 0);
+  const averageOrderValue = monthCompleted.length ? monthRevenue / monthCompleted.length : 0;
+
   const pipeline = [
     { key: 'new', label: 'جديد', count: orders.filter(o=>o.status==='new').length, tone: 'new' },
     { key: 'confirmed', label: 'مؤكد', count: orders.filter(o=>o.status==='confirmed').length, tone: 'confirmed' },
@@ -331,6 +343,11 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
             <article className="metric-orders"><span className="metric-icon gold"><ShoppingCart/></span><small>كل الطلبات</small><b>{orders.length}</b><em>{newOrders} طلب جديد</em></article>
             <article className="metric-pending"><span className="metric-icon rose"><Clock3/></span><small>تحتاج متابعة</small><b>{pendingOrders}</b><em>جديد أو مؤكد أو قيد التجهيز</em></article>
             <article className="metric-sales"><span className="metric-icon dark"><CircleDollarSign/></span><small>مبيعات مكتملة</small><b>{money(revenue)}</b><em>من الطلبات المكتملة فقط</em></article>
+          </div>
+          <div className="admin-insights">
+            <article><span><CalendarDays size={17}/></span><div><small>طلبات اليوم</small><b>{todayOrders}</b><em>وفق تاريخ تسجيل الطلب</em></div></article>
+            <article><span><ChartNoAxesCombined size={17}/></span><div><small>مبيعات الشهر</small><b>{money(monthRevenue)}</b><em>{monthCompleted.length} طلباً مكتملًا هذا الشهر</em></div></article>
+            <article><span><CircleDollarSign size={17}/></span><div><small>متوسط الطلب المكتمل</small><b>{money(averageOrderValue)}</b><em>هذا الشهر، من الطلبات المكتملة فقط</em></div></article>
           </div>
           <div className="admin-panel admin-pipeline">
             <div className="admin-panel-head"><div><h2>مسار الطلبات</h2><p>عدد الطلبات الفعلي في كل مرحلة.</p></div><button className="admin-text-button" onClick={()=>setSection('orders')}>إدارة الطلبات ←</button></div>
