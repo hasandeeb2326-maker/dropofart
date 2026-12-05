@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   LayoutDashboard, Package, ShoppingCart, Settings, LogOut, Plus, Search,
   Pencil, Trash2, X, Menu, Image as ImageIcon, MessageCircle, RefreshCw,
-  CheckCircle2, Clock3, Truck, CircleDollarSign, LockKeyhole, Eye, EyeOff, Upload, ImagePlus, XCircle, PackageCheck, BadgePercent
+  CheckCircle2, Clock3, Truck, CircleDollarSign, LockKeyhole, Eye, EyeOff, Upload, ImagePlus, XCircle, PackageCheck, BadgePercent, Tag, AlertTriangle, Star, FileDown, ExternalLink, FolderOpen
 } from 'lucide-react';
 
 const money = value => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 2 }).format(Number(value || 0));
