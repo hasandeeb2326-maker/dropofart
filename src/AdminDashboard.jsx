@@ -118,7 +118,7 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
     <main className="admin-login-page">
       <div className="admin-login-card">
         <a className="admin-login-back" href={storePath}>← العودة إلى المتجر</a>
-        <div className="admin-logo">ق</div>
+        <img className="admin-logo-image" src="/dropofart/drop-of-art-logo.webp" alt="قطرة فن DROP OF ART"/>
         <span className="admin-kicker">DROP OF ART · PRIVATE SPACE</span>
         <h1>أهلاً هاديل</h1>
         <p className="admin-login-intro">سجّلي الدخول إلى مساحة إدارة قطرة فن عبر رابط آمن يُرسل إلى بريد المالكة.</p>
@@ -146,7 +146,7 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
   return (
     <div className="admin-app" dir="rtl">
       <aside className={'admin-sidebar ' + (mobileNav ? 'is-open' : '')}>
-        <div className="admin-side-brand"><span className="admin-side-mark">ق</span><div><b>قطرة فن</b><small>DROP OF ART</small></div></div>
+        <div className="admin-side-brand"><img className="admin-side-mark admin-side-logo" src="/dropofart/drop-of-art-logo.webp" alt="قطرة فن"/><div><b>قطرة فن</b><small>DROP OF ART</small></div></div>
         <div className="admin-side-label">مساحة الإدارة</div>
         <nav className="admin-side-nav">
           {nav.map(item => <button key={item.id} className={section === item.id ? 'active' : ''} onClick={() => { setSection(item.id); setMobileNav(false); }}><item.icon size={18}/><span>{item.label}</span>{item.id === 'orders' && newOrders > 0 && <i>{newOrders}</i>}</button>)}
