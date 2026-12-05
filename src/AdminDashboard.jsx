@@ -9,7 +9,7 @@ const money = value => new Intl.NumberFormat('en-US', { style: 'currency', curre
 const categoriesFallback = ['فن الجفصين','عالم الريزن','إبداعات الكونكريت','الشموع الفنية','ديكورات المنزل','الهدايا المخصصة','توزيعات الأعراس والخطوبة','تنسيقات وتجفيف الورد','ديكورات ولوحات جدارية','بوكسات الأنشطة والإبداع'];
 const statusLabels = { new: 'جديد', confirmed: 'تم التأكيد', preparing: 'قيد التجهيز', shipped: 'تم الشحن', completed: 'مكتمل', cancelled: 'ملغي' };
 
-export default function AdminDashboard({ supabase, session, isOwner, email, setEmail, otpSent, otp, setOtp, resetLogin, notice, setNotice, busy, setBusy, signIn, signOut, loadProducts, storePath = '/' }) {
+export default function AdminDashboard({ supabase, session, isOwner, email, setEmail, otpSent, resetLogin, notice, setNotice, busy, setBusy, signIn, signOut, loadProducts, storePath = '/' }) {
   const [section, setSection] = useState('overview');
   const [mobileNav, setMobileNav] = useState(false);
   const [adminProducts, setAdminProducts] = useState([]);
@@ -121,11 +121,11 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
         <div className="admin-logo">ق</div>
         <span className="admin-kicker">DROP OF ART · PRIVATE SPACE</span>
         <h1>أهلاً هاديل</h1>
-        <p className="admin-login-intro">سجّلي الدخول إلى مساحة إدارة قطرة فن عبر رمز يُرسل إلى بريد المالكة.</p>
+        <p className="admin-login-intro">سجّلي الدخول إلى مساحة إدارة قطرة فن عبر رابط آمن يُرسل إلى بريد المالكة.</p>
         <form onSubmit={signIn}>
           <label>البريد الإلكتروني<input type="email" autoComplete="email" required placeholder="name@example.com" value={email} readOnly={otpSent} onChange={e => setEmail(e.target.value)} /></label>
-          {otpSent && <label>رمز التحقق المرسل إلى بريدك<input type="text" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required placeholder="000000" value={otp} onChange={e => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))} /></label>}
-          <button className="admin-primary admin-login-submit" disabled={busy}>{busy ? 'جارٍ التحقق…' : otpSent ? 'تأكيد الرمز والدخول' : 'إرسال رمز الدخول'}</button>
+          {otpSent && <p className="admin-link-sent" role="status">تم إرسال رابط الدخول. افتحيه من بريدك على هذا الجهاز للانتقال مباشرة إلى لوحة التحكم.</p>}
+          <button className="admin-primary admin-login-submit" disabled={busy}>{busy ? 'جارٍ إرسال الرابط…' : otpSent ? 'إعادة إرسال رابط الدخول' : 'إرسال رابط الدخول'}</button>
         </form>
         {otpSent && <button className="admin-forgot" type="button" onClick={resetLogin} disabled={busy}>تغيير البريد الإلكتروني</button>}
         {notice && <p className="admin-notice" role="status">{notice}</p>}
