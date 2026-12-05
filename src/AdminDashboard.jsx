@@ -25,7 +25,7 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
   const [filter, setFilter] = useState('all');
   const [orderSearch, setOrderSearch] = useState('');
   const [orderFilter, setOrderFilter] = useState('all');
-  const [categoryDraft, setCategoryDraft] = useState({ id: null, name_ar: '', name_en: '', image_url: '', sort_order: '0' });
+  const [categoryDraft, setCategoryDraft] = useState({ id: null, name_ar: '', name_en: '', image_url: '', sort_order: '0', is_active: true });
   const [editing, setEditing] = useState(null);
   const blankForm = () => ({ name_ar: '', name_en: '', description_ar: '', description_en: '', price: '', discount_price: '', stock_quantity: '0', category: categoriesFallback[0], image_url: '', allow_personalization: false, personalization_label: '', is_available: true, status: 'published' });
   const [form, setForm] = useState(blankForm);
@@ -125,11 +125,11 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
     e.preventDefault();
     if (!categoryDraft.name_ar.trim()) { setNotice('يرجى إدخال اسم التصنيف باللغة العربية.'); return; }
     setBusy(true);
-    const payload = { name_ar: categoryDraft.name_ar.trim(), name_en: categoryDraft.name_en.trim() || null, image_url: categoryDraft.image_url.trim() || null, sort_order: Number(categoryDraft.sort_order) || 0, is_active: true };
+    const payload = { name_ar: categoryDraft.name_ar.trim(), name_en: categoryDraft.name_en.trim() || null, image_url: categoryDraft.image_url.trim() || null, sort_order: Number(categoryDraft.sort_order) || 0, is_active: Boolean(categoryDraft.is_active) };
     const result = categoryDraft.id ? await supabase.from('categories').update(payload).eq('id', categoryDraft.id) : await supabase.from('categories').insert(payload);
     setBusy(false);
     if (result.error) setNotice('تعذّر حفظ التصنيف: ' + result.error.message);
-    else { setNotice(categoryDraft.id ? 'تم تحديث التصنيف.' : 'تمت إضافة التصنيف.'); setCategoryDraft({ id: null, name_ar: '', name_en: '', image_url: '', sort_order: '0' }); await refresh(); }
+    else { setNotice(categoryDraft.id ? 'تم تحديث التصنيف.' : 'تمت إضافة التصنيف.'); setCategoryDraft({ id: null, name_ar: '', name_en: '', image_url: '', sort_order: '0', is_active: true }); await refresh(); }
   }
 
   async function toggleCategory(category) {
@@ -387,12 +387,12 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
         {section === 'categories' && <section className="admin-content">
           <div className="admin-page-title"><div><span className="admin-kicker">تنظيم الكتالوج</span><h1>إدارة التصنيفات</h1><p>أضيفي التصنيفات وعدّلي أسماءها أو أخفي التصنيفات غير المستخدمة.</p></div></div>
           <form className="admin-panel admin-category-form" onSubmit={saveCategory}>
-            <div className="admin-panel-head"><div><h2>{categoryDraft.id?'تعديل التصنيف':'إضافة تصنيف جديد'}</h2><p>اسم التصنيف بالعربية مطلوب، والإنجليزية اختيارية.</p></div>{categoryDraft.id&&<button type="button" className="admin-text-button" onClick={()=>setCategoryDraft({id:null,name_ar:'',name_en:'',image_url:'',sort_order:'0'})}>إلغاء التعديل</button>}</div>
-            <div className="admin-form-grid"><label>الاسم بالعربية<input required value={categoryDraft.name_ar} onChange={e=>setCategoryDraft({...categoryDraft,name_ar:e.target.value})}/></label><label>الاسم بالإنجليزية<input dir="ltr" value={categoryDraft.name_en} onChange={e=>setCategoryDraft({...categoryDraft,name_en:e.target.value})}/></label><label className="admin-full">رابط صورة التصنيف (اختياري)<input dir="ltr" type="url" value={categoryDraft.image_url} onChange={e=>setCategoryDraft({...categoryDraft,image_url:e.target.value})} placeholder="https://…"/></label><label>ترتيب الظهور<input type="number" step="1" value={categoryDraft.sort_order} onChange={e=>setCategoryDraft({...categoryDraft,sort_order:e.target.value})}/></label></div>
+            <div className="admin-panel-head"><div><h2>{categoryDraft.id?'تعديل التصنيف':'إضافة تصنيف جديد'}</h2><p>اسم التصنيف بالعربية مطلوب، والإنجليزية اختيارية.</p></div>{categoryDraft.id&&<button type="button" className="admin-text-button" onClick={()=>setCategoryDraft({id:null,name_ar:'',name_en:'',image_url:'',sort_order:'0',is_active:true})}>إلغاء التعديل</button>}</div>
+            <div className="admin-form-grid"><label>الاسم بالعربية<input required value={categoryDraft.name_ar} onChange={e=>setCategoryDraft({...categoryDraft,name_ar:e.target.value})}/></label><label>الاسم بالإنجليزية<input dir="ltr" value={categoryDraft.name_en} onChange={e=>setCategoryDraft({...categoryDraft,name_en:e.target.value})}/></label><label className="admin-full">رابط صورة التصنيف (اختياري)<input dir="ltr" type="url" value={categoryDraft.image_url} onChange={e=>setCategoryDraft({...categoryDraft,image_url:e.target.value})} placeholder="https://…"/></label><label>ترتيب الظهور<input type="number" step="1" value={categoryDraft.sort_order} onChange={e=>setCategoryDraft({...categoryDraft,sort_order:e.target.value})}/></label><label className="admin-check"><input type="checkbox" checked={categoryDraft.is_active} onChange={e=>setCategoryDraft({...categoryDraft,is_active:e.target.checked})}/> ظاهر في المتجر</label></div>
             <button className="admin-primary" disabled={busy}><Plus size={16}/>{categoryDraft.id?'حفظ التعديلات':'إضافة التصنيف'}</button>
           </form>
           <div className="admin-panel"><div className="admin-panel-head"><div><h2>التصنيفات الحالية <span className="admin-count">{categories.length}</span></h2><p>إخفاء التصنيف لا يحذف المنتجات المرتبطة به.</p></div></div>
-            {categories.map(category=><div className="admin-category-row" key={category.id}><div className="admin-category-symbol">{category.image_url?<img src={category.image_url} alt=""/>:<FolderOpen size={18}/>}</div><div className="admin-category-data"><b>{category.name_ar}</b><small dir="ltr">{category.name_en||'—'} · ترتيب العرض: {category.sort_order}</small></div><span className={category.is_active?'category-active':'category-hidden'}>{category.is_active?'ظاهر في المتجر':'مخفي'}</span><button className="admin-icon-button" onClick={()=>setCategoryDraft({id:category.id,name_ar:category.name_ar,name_en:category.name_en||'',image_url:category.image_url||'',sort_order:String(category.sort_order??0)})} aria-label="تعديل التصنيف"><Pencil size={16}/></button><button className="admin-text-button" onClick={()=>toggleCategory(category)}>{category.is_active?'إخفاء':'تفعيل'}</button></div>)}
+            {categories.map(category=><div className="admin-category-row" key={category.id}><div className="admin-category-symbol">{category.image_url?<img src={category.image_url} alt=""/>:<FolderOpen size={18}/>}</div><div className="admin-category-data"><b>{category.name_ar}</b><small dir="ltr">{category.name_en||'—'} · ترتيب العرض: {category.sort_order}</small></div><span className={category.is_active?'category-active':'category-hidden'}>{category.is_active?'ظاهر في المتجر':'مخفي'}</span><button className="admin-icon-button" onClick={()=>setCategoryDraft({id:category.id,name_ar:category.name_ar,name_en:category.name_en||'',image_url:category.image_url||'',sort_order:String(category.sort_order??0),is_active:category.is_active})} aria-label="تعديل التصنيف"><Pencil size={16}/></button><button className="admin-text-button" onClick={()=>toggleCategory(category)}>{category.is_active?'إخفاء':'تفعيل'}</button></div>)}
           </div>
         </section>}
         {section === 'settings' && <section className="admin-content">
