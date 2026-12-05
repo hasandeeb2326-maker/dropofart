@@ -14,6 +14,7 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
   const [mobileNav, setMobileNav] = useState(false);
   const [adminProducts, setAdminProducts] = useState([]);
   const [selectedFiles, setSelectedFiles] = useState([]);
+  const [filePreviews, setFilePreviews] = useState([]);
   const [editingImages, setEditingImages] = useState([]);
   const [orders, setOrders] = useState([]);
   const [categories, setCategories] = useState([]);
@@ -43,6 +44,11 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
   }
 
   useEffect(() => { refresh(); }, [isOwner]);
+  useEffect(() => {
+    const urls = selectedFiles.map(file => URL.createObjectURL(file));
+    setFilePreviews(urls);
+    return () => urls.forEach(url => URL.revokeObjectURL(url));
+  }, [selectedFiles]);
 
   const visibleProducts = useMemo(() => adminProducts.filter(p => {
     const matches = (p.name_ar || '').toLowerCase().includes(search.toLowerCase());
@@ -250,7 +256,7 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
               <div><b><ImagePlus size={17}/> صور القطعة</b><small>يمكن رفع عدة صور. JPEG أو PNG أو WebP، حتى 8MB لكل صورة.</small></div>
               <label className="admin-upload-button"><Upload size={18}/> اختيار الصور<input type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={e=>setSelectedFiles(Array.from(e.target.files||[]))}/></label>
               {editingImages.length>0&&<div className="admin-image-preview-grid">{editingImages.map(image=><div className="admin-image-preview" key={image.id}><img src={image.url} alt=""/><span>محفوظة</span></div>)}</div>}
-              {selectedFiles.length>0&&<div className="admin-image-preview-grid">{selectedFiles.map((file,index)=><div className="admin-image-preview" key={file.name+index}><img src={URL.createObjectURL(file)} alt=""/><button type="button" onClick={()=>setSelectedFiles(old=>old.filter((_,i)=>i!==index))}><X size={13}/></button></div>)}</div>}
+              {selectedFiles.length>0&&<div className="admin-image-preview-grid">{selectedFiles.map((file,index)=><div className="admin-image-preview" key={file.name+index}><img src={filePreviews[index]} alt=""/><button type="button" onClick={()=>setSelectedFiles(old=>old.filter((_,i)=>i!==index))}><X size={13}/></button></div>)}</div>}
             </div>
             <div className="admin-personalization-row">
               <label className="admin-check"><input type="checkbox" checked={form.allow_personalization} onChange={e=>setForm({...form,allow_personalization:e.target.checked})}/> القطعة تقبل التخصيص</label>
