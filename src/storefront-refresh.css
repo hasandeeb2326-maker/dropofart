@@ -146,3 +146,8 @@ footer>p{font:20px var(--doa-display);color:#e5d9c9}
 @media(prefers-reduced-motion:reduce){
  .hero-art-frame,.whatsapp-float,.language-toggle,.product-card{animation:none!important;transition:none!important}
 }
+
+.admin-logo-image{display:block;width:min(100%,180px);height:118px;object-fit:contain;margin:0 auto 12px;border-radius:18px;mix-blend-mode:multiply}
+.admin-side-logo{display:block;width:64px;height:48px;object-fit:contain;border-radius:9px;background:#f8f5ef;padding:2px}
+.admin-side-brand{gap:10px}
+@media(max-width:760px){.admin-logo-image{height:100px}.admin-side-logo{width:54px;height:42px}}
