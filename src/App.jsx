@@ -1,5 +1,5 @@
 import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, ArrowUpLeft, ArrowRight, ChevronLeft, ChevronRight, Instagram, Music2, Menu, MessageCircle, Package, Search, ShoppingBag, Sparkles, X, LogOut, Plus, Trash2, Pencil, LayoutDashboard, ShoppingCart, SlidersHorizontal, Music2, Image as ImageIcon } from 'lucide-react';
+import { ArrowLeft, ArrowUpLeft, ArrowRight, ChevronLeft, ChevronRight, Instagram, Music2, Menu, MessageCircle, Package, Search, ShoppingBag, Sparkles, X, LogOut, Plus, Trash2, Pencil, LayoutDashboard, ShoppingCart, SlidersHorizontal, Image as ImageIcon } from 'lucide-react';
 import { hasSupabaseConfig, supabase } from './lib/supabase';
 const AdminDashboard = lazy(() => import('./AdminDashboard.jsx'));
 
