@@ -581,3 +581,59 @@ footer::before{content:"";position:absolute;width:380px;aspect-ratio:1;border:1p
 @keyframes doa-footer-breathe{0%,100%{filter:drop-shadow(0 6px 12px rgba(0,0,0,.10))}50%{filter:drop-shadow(0 9px 19px rgba(198,173,122,.22))}}
 @media(max-width:760px){.hero-art-frame{min-height:250px}.hero-art-frame>img{max-height:205px;max-width:76%}.hero-art-frame::after{width:68%}.hero-logo-art::before{top:10%;left:13%}.hero-logo-art::after{right:10%;bottom:17%}}
 @media(prefers-reduced-motion:reduce){.hero-art-frame>img,.hero-art-frame::after,.hero-logo-art::before,.hero-logo-art::after,.hero-art-frame .frame-line,.footer-logo{animation:none!important}.story-logo-wrap,.story-logo-wrap::after,.story-logo-wrap img{transition:none!important}.story-logo-wrap:hover{transform:none}.story-logo-wrap:hover img{transform:none}}
+
+
+/* DROP OF ART · Refined botanical palette */
+:root{
+ --doa-ivory:#fbf8f2;
+ --doa-paper:#f3eee5;
+ --doa-sand:#e8ddce;
+ --doa-sage:#a3ad98;
+ --doa-olive:#68745b;
+ --doa-forest:#465342;
+ --doa-gold:#c6ad7a;
+ --doa-ink:#51483e;
+ --doa-muted:#877d70;
+ --doa-rose:#b98778;
+ --doa-line:rgba(104,116,91,.16);
+}
+body{background:var(--doa-ivory);color:var(--doa-ink)}
+.site{background:radial-gradient(ellipse at 12% 8%,rgba(198,173,122,.13),transparent 34rem),radial-gradient(ellipse at 90% 42%,rgba(163,173,152,.15),transparent 38rem),var(--doa-ivory)}
+.announcement{background:linear-gradient(100deg,var(--doa-forest),var(--doa-olive),#78836a)}
+.header{background:rgba(251,248,242,.9);border-color:rgba(198,173,122,.3)}
+.hero-modern{background:radial-gradient(ellipse at 76% 38%,rgba(198,173,122,.18),transparent 42%),linear-gradient(125deg,#fbf8f2 0%,#f2eee5 58%,#e9e6dc 100%)}
+.hero-modern::before{border-color:rgba(198,173,122,.34)}
+.hero-copy .eyebrow{color:var(--doa-olive);background:rgba(255,255,255,.56)}
+.hero-copy h1 em{color:var(--doa-olive)}
+.hero-art-frame{background:linear-gradient(145deg,rgba(255,255,255,.72),rgba(232,221,206,.5));border-color:rgba(198,173,122,.48)}
+.trust-strip{background:linear-gradient(90deg,#eee8dc,#f6f1e8 50%,#e9ede5);color:#6d705e;border-color:rgba(198,173,122,.28)}
+.section-heading .eyebrow,.story .eyebrow{color:#8a927e}
+.section-heading h2,.story h2{color:var(--doa-ink)}
+.chip{background:rgba(255,255,255,.56);border-color:rgba(163,173,152,.45);color:#69715e}
+.chip.active,.chip:hover{background:var(--doa-olive);border-color:var(--doa-olive);color:#fff}
+.product-card{background:linear-gradient(160deg,#fffefa,#f5f0e7);border-color:rgba(198,173,122,.27)}
+.product-visual{background:linear-gradient(145deg,#f0e9de,#e5e9df)}
+.product-meta p{color:#928777}
+.product-meta>b{color:var(--doa-forest)}
+.primary,.hero-cta,.whatsapp-head{background:linear-gradient(110deg,#68745b,#4e5c48);border-color:#68745b;box-shadow:0 9px 24px rgba(70,83,66,.18)}
+.primary:hover,.whatsapp-head:hover{background:linear-gradient(110deg,#51483e,#3f493b);border-color:#51483e}
+.story{background:linear-gradient(120deg,#eee6d9 0%,#f3eee5 54%,#e7ebe2 100%);border-color:rgba(198,173,122,.34)}
+.story-logo-wrap{background:rgba(251,248,242,.8)}
+footer{background:linear-gradient(135deg,#465342 0%,#59654e 52%,#51483e 100%);color:#fbf8f2}
+footer>p{color:#e8ddce}
+.footer-brand b{color:#fbf8f2}
+.footer-brand small{color:#d7c49a}
+.footer-links a{border-color:rgba(232,221,206,.25);color:#f3eee5}
+.footer-links a:hover{background:rgba(255,255,255,.1);border-color:var(--doa-gold)}
+.social-rail-link,.back-to-top{background:rgba(251,248,242,.94);border-color:rgba(198,173,122,.52);color:var(--doa-forest)}
+.social-rail-link:hover,.back-to-top:hover{background:var(--doa-olive);border-color:var(--doa-olive);color:#fff}
+.admin-shell{background:linear-gradient(135deg,#f7f3eb,#eef0e9 58%,#f5eee5)}
+.admin-sidebar,.admin-side{background:linear-gradient(180deg,#465342,#59654e);color:#fbf8f2}
+.admin-top{background:linear-gradient(100deg,#465342,#68745b)}
+.admin-panel,.admin-card,.admin-stat,.admin-content-card{border-color:rgba(198,173,122,.25)}
+.admin-primary,.admin-button-primary{background:linear-gradient(110deg,#68745b,#4e5c48)}
+::selection{background:rgba(198,173,122,.38);color:#3e4639}
+@media(max-width:760px){
+ .hero-modern{background:radial-gradient(ellipse at 50% 16%,rgba(198,173,122,.2),transparent 24rem),linear-gradient(160deg,#fbf8f2,#eeeae0)}
+ .trust-strip{background:linear-gradient(90deg,#eee8dc,#e9ede5)}
+}
