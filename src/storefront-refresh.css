@@ -890,3 +890,16 @@ body,button,input,textarea,select,p,small,label,.nav,.chip,.product-copy,.admin-
 }
 @media(max-width:390px){.brand-line-caption{display:none}.brand-line-signature{grid-template-columns:1fr auto}.brand-line-index{grid-column:1;grid-row:1;justify-self:start}.brand-line-name{grid-column:2}}
 @media(prefers-reduced-motion:reduce){.brand-line-rule,.brand-line-rule::after,.brand-line-name{animation:none}}
+
+
+/* Header identity: one clean circular logo, no square tile or extra frame. */
+.header .brand{width:74px;height:74px;min-width:74px;max-width:74px;display:flex;align-items:center;justify-content:center;overflow:visible}
+.header .brand-logo{
+ width:68px;height:68px;max-width:68px;object-fit:cover;object-position:center;
+ aspect-ratio:1/1;border-radius:50%;padding:0;border:0;background:transparent;
+ box-shadow:none;mix-blend-mode:multiply;filter:none
+}
+@media(max-width:760px){
+ .header .brand{width:60px;height:60px;min-width:60px;max-width:60px}
+ .header .brand-logo{width:56px;height:56px;max-width:56px}
+}
