@@ -1,5 +1,5 @@
 import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, ArrowUpLeft, ArrowRight, ChevronLeft, ChevronRight, Instagram, Music2, Menu, MessageCircle, Package, Search, ShoppingBag, Sparkles, X, LogOut, Plus, Trash2, Pencil, LayoutDashboard, ShoppingCart, SlidersHorizontal, Image as ImageIcon } from 'lucide-react';
+import { ArrowUp, ArrowLeft, ArrowUpLeft, ArrowRight, ChevronLeft, ChevronRight, Instagram, Music2, Menu, MessageCircle, Package, Search, ShoppingBag, Sparkles, X, LogOut, Plus, Trash2, Pencil, LayoutDashboard, ShoppingCart, SlidersHorizontal, Image as ImageIcon } from 'lucide-react';
 import { hasSupabaseConfig, supabase } from './lib/supabase';
 const AdminDashboard = lazy(() => import('./AdminDashboard.jsx'));
 
@@ -51,6 +51,7 @@ export default function App(){
   const [instagramUrl,setInstagramUrl]=useState('');
   const [tiktokUrl,setTiktokUrl]=useState('');
   const [menuOpen,setMenuOpen]=useState(false);
+  const [showTop,setShowTop]=useState(false);
   const [admin,setAdmin]=useState(location.hash==='#/admin'||location.pathname.startsWith(`${BASE_PATH}/admin`)||new URLSearchParams(location.search).get('admin')==='1');
   const [session,setSession]=useState(null);
   const [isOwner,setIsOwner]=useState(false);
@@ -97,6 +98,7 @@ export default function App(){
         const root=document.documentElement;
         const max=root.scrollHeight-window.innerHeight;
         root.style.setProperty('--page-progress',max>0?String(window.scrollY/max):'0');
+        setShowTop(window.scrollY>520);
         frame=0;
       });
     };
@@ -305,6 +307,8 @@ export default function App(){
       <div className="footer-links"><a href={`https://wa.me/${whatsapp}`} target="_blank" rel="noreferrer"><MessageCircle/> {copy.whatsapp}</a>{instagramUrl&&<a href={instagramUrl} target="_blank" rel="noreferrer"><Instagram/> {copy.instagram}</a>}{tiktokUrl&&<a href={tiktokUrl} target="_blank" rel="noreferrer"><Music2/> TikTok</a>}</div>
       <small className="copyright">© 2026 DROP OF ART · MADE WITH LOVE IN LEBANON</small>
     </footer>
+
+    <button className={`back-to-top${showTop?" is-visible":""}`} onClick={()=>window.scrollTo({top:0,behavior:"smooth"})} aria-label={lang==="ar"?"العودة إلى الأعلى":"Back to top"} tabIndex={showTop?0:-1}><ArrowUp size={19}/></button>
 
     {(instagramUrl||tiktokUrl)&&<div className="social-rail" aria-label={lang==='ar'?'تابعينا على مواقع التواصل':'Follow us'}>
       {instagramUrl&&<a className="social-rail-link instagram-social" href={instagramUrl} target="_blank" rel="noreferrer" aria-label="Instagram" title="Instagram"><Instagram size={19}/><span>Instagram</span></a>}
