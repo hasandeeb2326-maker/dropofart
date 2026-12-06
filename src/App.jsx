@@ -52,6 +52,8 @@ export default function App(){
   const [tiktokUrl,setTiktokUrl]=useState('');
   const [menuOpen,setMenuOpen]=useState(false);
   const [showTop,setShowTop]=useState(false);
+  const [headerScrolled,setHeaderScrolled]=useState(false);
+  const [introVisible,setIntroVisible]=useState(()=>!sessionStorage.getItem('doa-intro-seen') && location.hash!=='#/admin' && !new URLSearchParams(location.search).has('admin'));
   const [admin,setAdmin]=useState(location.hash==='#/admin'||location.pathname.startsWith(`${BASE_PATH}/admin`)||new URLSearchParams(location.search).get('admin')==='1');
   const [session,setSession]=useState(null);
   const [isOwner,setIsOwner]=useState(false);
@@ -88,6 +90,7 @@ export default function App(){
   useEffect(()=>{loadProducts();loadSettings();loadCategories();},[]);
   useEffect(()=>{if(isOwner)loadOrders();},[isOwner]);
   useEffect(()=>{const syncRoute=()=>setAdmin(location.hash==='#/admin'||location.pathname.startsWith(`${BASE_PATH}/admin`)||new URLSearchParams(location.search).get('admin')==='1');addEventListener('popstate',syncRoute);addEventListener('hashchange',syncRoute);return()=>{removeEventListener('popstate',syncRoute);removeEventListener('hashchange',syncRoute)}},[]);
+  useEffect(()=>{if(!introVisible)return;const timer=window.setTimeout(()=>{setIntroVisible(false);sessionStorage.setItem('doa-intro-seen','1');},1250);return()=>window.clearTimeout(timer);},[introVisible]);
   useEffect(()=>{document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';document.documentElement.dataset.motion='editorial';localStorage.setItem('doa-language',lang);},[lang]);
   useEffect(()=>{const nodes=document.querySelectorAll('[data-reveal]');if(!('IntersectionObserver' in window)){nodes.forEach(node=>node.classList.add('is-visible'));return;}const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('is-visible');observer.unobserve(entry.target);}}),{threshold:0.12,rootMargin:'0px 0px -36px 0px'});nodes.forEach(node=>observer.observe(node));return()=>observer.disconnect();},[products.length,categories.length,category,query]);
   useEffect(()=>{
@@ -99,6 +102,7 @@ export default function App(){
         const max=root.scrollHeight-window.innerHeight;
         root.style.setProperty('--page-progress',max>0?String(window.scrollY/max):'0');
         setShowTop(window.scrollY>520);
+        setHeaderScrolled(window.scrollY>28);
         frame=0;
       });
     };
@@ -125,6 +129,20 @@ export default function App(){
     };
   },[]);
 
+  useEffect(()=>{
+    const fine=window.matchMedia('(hover:hover) and (pointer:fine)').matches;
+    const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if(!fine||reduce)return;
+    const cursor=document.querySelector('.doa-cursor');
+    if(!cursor)return;
+    let raf=0;
+    const move=e=>{if(raf)return;raf=requestAnimationFrame(()=>{cursor.style.transform=`translate3d(${e.clientX}px,${e.clientY}px,0)`;raf=0;});};
+    const active=()=>cursor.classList.add('is-active');
+    const inactive=()=>cursor.classList.remove('is-active');
+    document.addEventListener('pointermove',move,{passive:true});
+    document.querySelectorAll('a,button,input,textarea,select').forEach(el=>{el.addEventListener('pointerenter',active);el.addEventListener('pointerleave',inactive);});
+    return()=>{document.removeEventListener('pointermove',move);if(raf)cancelAnimationFrame(raf);document.querySelectorAll('a,button,input,textarea,select').forEach(el=>{el.removeEventListener('pointerenter',active);el.removeEventListener('pointerleave',inactive);});};
+  },[]);
   useEffect(()=>{let meta=document.querySelector('meta[name="robots"]');if(admin){if(!meta){meta=document.createElement('meta');meta.name='robots';document.head.appendChild(meta);}meta.content='noindex,nofollow';}else if(meta){meta.remove();}},[admin]);
   function goStore(){history.pushState({},'', STORE_PATH);setAdmin(false);window.scrollTo(0,0)}
   async function signInWithGoogle(){
@@ -282,9 +300,11 @@ export default function App(){
   }
   if(admin)return <Suspense fallback={<main className="admin-login-page"><div className="admin-login-card"><span className="admin-kicker">DROP OF ART</span><h1>جارٍ فتح مساحة المالكة…</h1></div></main>}><AdminDashboard supabase={supabase} session={session} isOwner={isOwner} email={email} setEmail={setEmail} otpSent={otpSent} resetLogin={()=>{setOtpSent(false);setNotice('')}} notice={notice} setNotice={setNotice} busy={busy} setBusy={setBusy} signInWithGoogle={signInWithGoogle} signInWithEmail={signInWithEmail} signInWithPassword={signInWithPassword} setOwnerPassword={setOwnerPassword} needsPasswordSetup={Boolean(session?.user && session.user.user_metadata?.password_login_enabled !== true)} signOut={signOut} loadProducts={loadProducts} storePath={STORE_PATH}/></Suspense>;
   return <div className="site" dir={direction} lang={lang}>
+    {introVisible&&<div className="doa-intro-loader" role="status" aria-label="DROP OF ART"><img src={BASE_PATH + '/drop-of-art-logo-v2.webp'} alt=""/><span>DROP OF ART</span><i/></div>}
+    <span className="doa-cursor" aria-hidden="true"/>
     <a className="skip-link" href="#shop">{lang==='ar'?'تخطي إلى المتجر':'Skip to shop'}</a>
     <div className="announcement"><span>{copy.top}</span><i>✦</i><span>{copy.top2}</span></div>
-    <header className="header">
+    <header className={headerScrolled?"header is-scrolled":"header"}>
       <button className="icon-btn mobile-menu" onClick={()=>setMenuOpen(!menuOpen)} aria-label={copy.menu} aria-expanded={menuOpen}>{menuOpen?<X size={20}/>:<img className="mobile-menu-logo" src={BASE_PATH + '/drop-of-art-logo-v2.webp'} alt="" aria-hidden="true"/>}</button>
       <a className="brand" href={STORE_PATH} onClick={e=>{e.preventDefault();goStore()}} aria-label="Drop of Art">
         <img className="brand-logo" src={BASE_PATH + '/drop-of-art-logo-v2.webp'} alt="قطرة فن DROP OF ART by Hadeel"/>
@@ -308,9 +328,10 @@ export default function App(){
     </div>
 
     <section className="hero hero-modern luxury-hero">
+      <div className="hero-atmosphere" aria-hidden="true"><i/><i/><i/><i/><i/></div>
       <div className="hero-copy">
         <span className="eyebrow" data-reveal style={{"--reveal-delay":"100ms"}}><span className="eyebrow-rule"></span>{lang==='ar'?'فنّ يدوي، بروح لبنانية':'HANDCRAFTED IN LEBANON'}</span>
-        <h1 data-reveal style={{"--reveal-delay":"200ms"}}>{lang==='ar'?<>كل قطعة إلها حكاية،<br/><em>وكل تفصيل فيه فن.</em></>:<>Every piece<br/><em>tells a story.</em></>}</h1>
+        <h1 data-reveal style={{"--reveal-delay":"200ms"}}>{lang==='ar'?<><span className="hero-word">كل قطعة إلها حكاية،</span><br/><em className="hero-word">وكل تفصيل فيه فن.</em></>:<><span className="hero-word">Every piece</span><br/><em className="hero-word">tells a story.</em></>}</h1>
         <p data-reveal style={{"--reveal-delay":"300ms"}}>{lang==='ar'?'قطع جبس وريزن وهدايا مصنوعة يدوياً، بتفاصيل مدروسة ولمسة شخصية تبقى معك.':'Handmade gypsum, resin art and thoughtful gifts, shaped with care and made to become part of your story.'}</p>
         <div className="hero-actions" data-reveal style={{"--reveal-delay":"400ms"}}>
           <a className="primary hero-cta" href="#shop">{lang==='ar'?'اكتشفي القطع':'Shop vases'}<ArrowLeft size={17}/></a>
@@ -327,7 +348,7 @@ export default function App(){
       </div>
       <span className="hero-scroll-hint"><i></i>{lang==='ar'?'اكتشفي الحكاية':'SCROLL TO DISCOVER'}</span>
     </section>
-    <section className="craft-marquee" aria-label="Our collections"><div className="craft-marquee-track">{Array.from({length:2}).map((_,i)=><span className="craft-marquee-set" key={i}>{['Gypsum Vases','Resin Art','Decorative Trays','Handmade Gifts'].map((item,j)=><b key={item}>{lang==='ar'?['مزهريات الجبس','فن الريزن','صواني ديكورية','هدايا يدوية'][j]:item}<i>✦</i></b>)}</span>)}</div></section>
+    <section className="craft-marquee" aria-label="Our collections" data-reveal><div className="craft-marquee-track">{Array.from({length:2}).map((_,i)=><span className="craft-marquee-set" key={i}>{['Gypsum Vases','Resin Art','Decorative Trays','Handmade Gifts'].map((item,j)=><b key={item}>{lang==='ar'?['مزهريات الجبس','فن الريزن','صواني ديكورية','هدايا يدوية'][j]:item}<i>✦</i></b>)}</span>)}</div></section>
     <section className="featured-vases" id="vases" data-reveal>
       <div className="featured-vases-heading"><div><span className="eyebrow">{lang==='ar'?'المجموعة الأولى':'THE SIGNATURE COLLECTION'}</span><h2>{lang==='ar'?'مزهريات الجبس':'Gypsum Vases'}</h2><p>{lang==='ar'?'أشكال فنية هادئة، صُنعت لتضيف لمسة دافئة إلى مساحتك.':'Sculptural forms and quiet details, made to bring warmth to your space.'}</p></div><a href="#shop">{lang==='ar'?'تصفّحي المجموعة':'Explore the collection'}<ArrowLeft size={16}/></a></div>
       {featuredVases.length===0?<div className="featured-empty"><span>01</span><div><b>{lang==='ar'?'قطع جديدة قريباً':'New pieces coming soon'}</b><p>{lang==='ar'?'نحضّر المجموعة بعناية. ستظهر هنا القطع الحقيقية فور توفرها.':'We are preparing this collection with care. Real pieces will appear here as soon as they are available.'}</p></div></div>:<div className="product-grid featured-vases-grid">{featuredVases.map((p,index)=><article className="product-card" data-reveal style={{'--reveal-delay':`${index*100}ms`}} key={p.id}><button className="product-visual" onClick={()=>openProduct(p)} aria-label={copy.details}>{p.image_url?<img loading="lazy" src={p.image_url} alt={lang==='en'?(p.name_en||p.name_ar):p.name_ar}/>:<div className="placeholder-art"><Sparkles/></div>}<span className="product-view-label">{copy.details}<ArrowUpLeft size={15}/></span></button><div className="product-meta"><div className="product-copy"><span className="product-category">{lang==='en'?(p.category_en||'Gypsum Art'):(p.category||'فن الجفصين')}</span><button className="product-title" onClick={()=>openProduct(p)}>{lang==='en'?(p.name_en||p.name_ar):p.name_ar}</button></div><div className="product-price"><b>{money(priceFor(p))}</b></div><button className="quick-add" onClick={()=>addToCart(p)}><Plus size={16}/>{copy.add}</button></div></article>)}</div>}
