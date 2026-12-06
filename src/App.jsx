@@ -92,12 +92,37 @@ export default function App(){
   useEffect(()=>{let meta=document.querySelector('meta[name="robots"]');if(admin){if(!meta){meta=document.createElement('meta');meta.name='robots';document.head.appendChild(meta);}meta.content='noindex,nofollow';}else if(meta){meta.remove();}},[admin]);
   function goStore(){history.pushState({},'', STORE_PATH);setAdmin(false);window.scrollTo(0,0)}
   async function signInWithGoogle(){
-    if(!supabase){setNotice('إعدادات Supabase غير مكتملة على الموقع.');return;}
+    if(!supabase){setNotice('إعدادات قاعدة البيانات غير مكتملة على الموقع.');return;}
     setBusy(true);setNotice('');
     try{
-      const {error}=await supabase.auth.signInWithOAuth({provider:'google',options:{redirectTo:ADMIN_REDIRECT_URL,queryParams:{prompt:'select_account'}}});
-      if(error){setBusy(false);setNotice(/provider is not enabled|unsupported provider/i.test(error.message||'')?'تسجيل Google لم يُفعّل بعد في إعدادات Supabase. يلزم تفعيل Google وإضافة بيانات OAuth أول مرة.':'تعذّر بدء تسجيل Google: '+error.message);}
-    }catch(error){setBusy(false);setNotice('تعذّر بدء تسجيل Google. '+(error?.message||''));}
+      // Check provider status before starting OAuth; otherwise Supabase redirects
+      // to a raw 400 JSON page when Google is disabled.
+      const settingsResponse=await fetch(`${supabase.supabaseUrl}/auth/v1/settings`,{
+        method:'GET',
+        headers:{
+          apikey:supabase.supabaseKey,
+          Authorization:`Bearer ${supabase.supabaseKey}`
+        }
+      });
+      if(!settingsResponse.ok)throw new Error('تعذّر التحقق من إعدادات تسجيل الدخول.');
+      const authSettings=await settingsResponse.json();
+      if(authSettings?.external?.google!==true){
+        setBusy(false);
+        setNotice('تسجيل Google غير مفعّل بعد في Supabase. يجب إضافة Google Web Client ID وClient Secret في Authentication ثم Providers ثم Google، وبعدها تفعيل المزوّد. بقيت الصفحة هنا ولن يتم تحويلك إلى شاشة خطأ.');
+        return;
+      }
+      const {error}=await supabase.auth.signInWithOAuth({
+        provider:'google',
+        options:{redirectTo:ADMIN_REDIRECT_URL,queryParams:{prompt:'select_account'}}
+      });
+      if(error){
+        setBusy(false);
+        setNotice('تعذّر بدء تسجيل Google: '+(error.message||'يرجى مراجعة إعدادات OAuth.'));
+      }
+    }catch(error){
+      setBusy(false);
+      setNotice(error?.message||'تعذّر التحقق من إعدادات تسجيل Google. حاولي مجدداً.');
+    }
   }
   async function signOut(){await supabase.auth.signOut();setIsOwner(false);setSession(null);goStore();}
   const priceFor = product => Number(product.discount_price || product.price || 0);
