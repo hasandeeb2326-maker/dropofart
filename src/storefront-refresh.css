@@ -1084,3 +1084,20 @@ body,button,input,textarea,select,p,small,label,.nav,.chip,.product-copy,.admin-
 .craft-values-grid h3{margin:13px 0 9px;color:#51483e;font:500 clamp(19px,2vw,24px)/1.35 var(--doa-display)}
 .craft-values-grid p{max-width:330px;margin:0;color:#897e70;font-size:12px;line-height:2}
 @media(max-width:760px){.craft-values-grid{grid-template-columns:1fr}.craft-values-grid article{padding:25px 20px 28px}.craft-values-grid article+article{border-inline-start:0;border-top:1px solid #e7dfd3}.craft-value-icon{margin-bottom:15px}}
+
+
+/* Empty catalogue — intentional pre-launch state, with a useful next step */
+.empty-catalog{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;align-items:center;min-height:310px;padding:clamp(48px,7vw,78px) 20px;background:radial-gradient(ellipse at 50% 0%,rgba(198,173,122,.13),transparent 56%),linear-gradient(135deg,#fffdf9 0%,#f6f0e7 100%)}
+.empty-catalog:before,.empty-catalog:after{content:"";position:absolute;z-index:-1;width:210px;height:210px;border:1px solid rgba(198,173,122,.16);border-radius:50%;pointer-events:none}
+.empty-catalog:before{inset-inline-start:-115px;top:-115px}
+.empty-catalog:after{inset-inline-end:-115px;bottom:-135px}
+.empty-catalog-ornament{box-shadow:0 8px 24px rgba(120,95,58,.07)}
+.empty-catalog-kicker{margin:0 0 9px;color:#a28b67;font-size:9px;font-weight:700;letter-spacing:.19em}
+.empty-catalog h3{max-width:620px;margin:0 0 8px;text-align:center}
+.empty-catalog p{max-width:500px;margin:0 auto 10px;text-align:center;line-height:1.9}
+.empty-catalog-details{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px 14px;margin:22px 0 20px;color:#8b7d69;font-size:9px;font-weight:700;letter-spacing:.08em}
+.empty-catalog-details i{color:#c6ad7a;font-style:normal}
+.empty-catalog-cta{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:44px;padding:0 19px;border:1px solid #9ca58f;border-radius:999px;background:#68745b;color:#fff;font-size:11px;font-weight:700;text-decoration:none;transition:transform .2s,box-shadow .2s,background .2s}
+.empty-catalog-cta:hover{transform:translateY(-2px);background:#59664d;box-shadow:0 10px 25px rgba(72,86,62,.18)}
+@media(max-width:520px){.empty-catalog{min-height:280px;padding:42px 16px}.empty-catalog-details{gap:8px 10px;font-size:8px}.empty-catalog-cta{min-height:46px;width:min(100%,280px)}}
+@media(prefers-reduced-motion:reduce){.empty-catalog-cta{transition:none}}
