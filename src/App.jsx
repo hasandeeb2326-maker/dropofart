@@ -201,7 +201,7 @@ export default function App(){
     <header className="header">
       <button className="icon-btn mobile-menu" onClick={()=>setMenuOpen(!menuOpen)} aria-label={copy.menu}>{menuOpen?<X/>:<Menu/>}</button>
       <a className="brand" href={STORE_PATH} onClick={e=>{e.preventDefault();goStore()}} aria-label="Drop of Art">
-        <img className="brand-logo" src={BASE_PATH + '/drop-of-art-logo.webp'} alt="قطرة فن DROP OF ART by Hadeel"/>
+        <img className="brand-logo" src={BASE_PATH + '/drop-of-art-logo-v2.webp'} alt="قطرة فن DROP OF ART by Hadeel"/>
       </a>
       <nav className={menuOpen?'nav open':'nav'}>
         <a href="#shop" onClick={()=>setMenuOpen(false)}>{copy.shop}</a>
@@ -223,7 +223,7 @@ export default function App(){
         <div className="hero-note">{copy.heroNote}</div>
       </div>
       <div className="hero-art hero-logo-art" data-reveal>
-        <div className="hero-art-frame"><span className="frame-line frame-a"></span><span className="frame-line frame-b"></span><img src={BASE_PATH + '/drop-of-art-logo.webp'} alt="Drop of Art by Hadeel"/></div>
+        <div className="hero-art-frame"><span className="frame-line frame-a"></span><span className="frame-line frame-b"></span><img src={BASE_PATH + '/drop-of-art-logo-v2.webp'} alt="Drop of Art by Hadeel"/></div>
         <span className="art-caption">{copy.handmade} <i>✦</i> {copy.heartmade}</span>
       </div>
       <span className="hero-watermark" aria-hidden="true">DROP OF ART</span>
@@ -244,12 +244,12 @@ export default function App(){
     </section>
 
     <section className="story" id="story" data-reveal>
-      <div className="story-logo-wrap"><img src={BASE_PATH + '/drop-of-art-logo.webp'} alt="Drop of Art"/></div>
+      <div className="story-logo-wrap"><img src={BASE_PATH + '/drop-of-art-logo-v2.webp'} alt="Drop of Art"/></div>
       <div><span className="eyebrow">{copy.ourStory}</span><h2>{copy.storyTitle}</h2><p>{copy.storyBody}</p></div>
     </section>
 
     <footer id="contact">
-      <img className="footer-logo" src={BASE_PATH + '/drop-of-art-logo.webp'} alt="Drop of Art by Hadeel"/>
+      <img className="footer-logo" src={BASE_PATH + '/drop-of-art-logo-v2.webp'} alt="Drop of Art by Hadeel"/>
       <p>{copy.slogan}</p>
       <div className="footer-links"><a href={`https://wa.me/${whatsapp}`} target="_blank" rel="noreferrer"><MessageCircle/> {copy.whatsapp}</a>{instagramUrl&&<a href={instagramUrl} target="_blank" rel="noreferrer"><Instagram/> {copy.instagram}</a>}{tiktokUrl&&<a href={tiktokUrl} target="_blank" rel="noreferrer"><Music2/> TikTok</a>}</div>
       <small className="copyright">© 2026 DROP OF ART · MADE WITH LOVE IN LEBANON</small>
