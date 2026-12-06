@@ -36,6 +36,8 @@ jobs:
           grep -q 'id="root"' dist/index.html
           grep -q '/dropofart/assets/index-' dist/index.html
           test -s dist/config.js
+          test -s dist/drop-of-art-logo.webp
+          grep -R -q '/auth/v1/settings' dist/assets
       - name: SPA fallback
         run: cp dist/index.html dist/404.html
       - name: Configure Pages
