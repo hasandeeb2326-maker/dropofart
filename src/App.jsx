@@ -402,7 +402,7 @@ export default function App(){
         <h1 data-reveal style={{"--reveal-delay":"200ms"}}>{lang==='ar'?<><span className="hero-word">كل قطعة إلها حكاية،</span><br/><em className="hero-word">وكل تفصيل فيه فن.</em></>:<><span className="hero-word">Every piece</span><br/><em className="hero-word">tells a story.</em></>}</h1>
         <p data-reveal style={{"--reveal-delay":"300ms"}}>{lang==='ar'?'قطع جبس وريزن وهدايا مصنوعة يدوياً، بتفاصيل مدروسة ولمسة شخصية تبقى معك.':'Handmade gypsum, resin art and thoughtful gifts, shaped with care and made to become part of your story.'}</p>
         <div className="hero-actions" data-reveal style={{"--reveal-delay":"400ms"}}>
-          <a className="primary hero-cta" href="#shop">{lang==='ar'?'اكتشفي القطع':'Shop vases'}<ArrowLeft size={17}/></a>
+          <a className="primary hero-cta" href="#shop">{lang==='ar'?'اكتشفي المتجر':'Explore the collection'}<ArrowLeft size={17}/></a>
           <a className="hero-whatsapp-cta" href={`https://wa.me/${whatsapp}?text=${encodeURIComponent(lang==='ar'?'مرحباً، أود الاستفسار عن قطع قطرة فن.':'Hello, I would love to know more about Drop of Art pieces.')}`} target="_blank" rel="noreferrer"><MessageCircle size={17}/>{lang==='ar'?'اطلبي عبر واتساب':'Order on WhatsApp'}</a>
         </div>
         <div className="hero-note" data-reveal style={{"--reveal-delay":"500ms"}}>{lang==='ar'?'مصنوعة على مهل، لتبقى طويلاً.':'Thoughtfully made. Beautifully kept.'}</div>
