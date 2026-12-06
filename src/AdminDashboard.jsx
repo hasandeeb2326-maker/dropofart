@@ -10,14 +10,24 @@ const categoriesFallback = ['فن الجفصين','عالم الريزن','إب�
 const statusLabels = { new: 'جديد', confirmed: 'تم التأكيد', preparing: 'قيد التجهيز', shipped: 'تم الشحن', completed: 'مكتمل', cancelled: 'ملغي' };
 
 function readableAdminNotice(value) {
-  if (typeof value === 'string') return value.trim();
+  const fallback = 'حدث خطأ غير متوقع. تحققي من الاتصال وحاولي مرة أخرى.';
+  if (typeof value === 'string') {
+    const message = value.trim();
+    if (!message) return '';
+    if (message === '{}' || message === '[]' || message === '[object Object]') return fallback;
+    if (message.startsWith('{') || message.startsWith('[')) {
+      try { return readableAdminNotice(JSON.parse(message)); } catch { return message; }
+    }
+    return message;
+  }
   if (value instanceof Error && value.message) return value.message;
   if (value && typeof value === 'object') {
     const candidate = value.message || value.error_description || value.msg || value.details || value.hint;
     if (typeof candidate === 'string' && candidate.trim()) return candidate.trim();
     if (typeof value.error === 'string' && value.error.trim()) return value.error.trim();
+    return fallback;
   }
-  return value ? 'حدث خطأ غير متوقع. تحققي من الاتصال وحاولي مرة أخرى.' : '';
+  return value ? fallback : '';
 }
 
 
@@ -54,33 +64,38 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
   async function refresh() {
     if (!supabase || !isOwner) return;
     setBusy(true);
-    const [p, o, c, w, m, q] = await Promise.all([
-      supabase.from('products').select('*, product_images(id,url,storage_path,is_main,sort_order), categories(name_ar,name_en)').order('created_at', { ascending: false }),
-      supabase.from('orders').select('*').order('created_at', { ascending: false }).limit(100),
-      supabase.from('categories').select('id,name_ar,name_en,image_url,sort_order,is_active').order('sort_order'),
-      supabase.from('store_settings').select('key,value'),
-      supabase.from('customer_messages').select('*').order('created_at',{ascending:false}).limit(200),
-      supabase.from('custom_requests').select('*').order('created_at',{ascending:false}).limit(200)
-    ]);
-    if (p.error) setNotice('تعذّر تحميل المنتجات: ' + p.error.message);
-    else setAdminProducts((p.data || []).map(x => ({ ...x, product_images: [...(x.product_images || [])].sort((a,b)=>(a.sort_order||0)-(b.sort_order||0)), image_url: x.product_images?.find(i => i.is_main)?.url || x.product_images?.[0]?.url || '', category: x.categories?.name_ar || '', category_en: x.categories?.name_en || '' })));
-    if (o.error) setNotice('تعذّر تحميل الطلبات: ' + o.error.message);
-    else setOrders(o.data || []);
-    if (!c.error) setCategories(c.data || []);
-    if (!w.error) {
-      const values = Object.fromEntries((w.data || []).map(row => [row.key, row.value]));
-      if (values.whatsapp_number) setWhatsapp(values.whatsapp_number);
-      setDeliveryFee(String(Math.max(0, Number(values.delivery_fee) || 0)));
-      setInstagramUrl(values.instagram_url || '');
-      setTiktokUrl(values.tiktok_url || '');
-      setWorkingHours(values.working_hours || '');
-      setDeliveryPolicy(values.delivery_policy || '');
-      setPaymentPolicy(values.payment_policy || '');
-      setReturnsPolicy(values.returns_policy || '');
+    try {
+      const [p, o, c, w, m, q] = await Promise.all([
+        supabase.from('products').select('*, product_images(id,url,storage_path,is_main,sort_order), categories(name_ar,name_en)').order('created_at', { ascending: false }),
+        supabase.from('orders').select('*').order('created_at', { ascending: false }).limit(100),
+        supabase.from('categories').select('id,name_ar,name_en,image_url,sort_order,is_active').order('sort_order'),
+        supabase.from('store_settings').select('key,value'),
+        supabase.from('customer_messages').select('*').order('created_at',{ascending:false}).limit(200),
+        supabase.from('custom_requests').select('*').order('created_at',{ascending:false}).limit(200)
+      ]);
+      if (p.error) setNotice('تعذّر تحميل المنتجات: ' + p.error.message);
+      else setAdminProducts((p.data || []).map(x => ({ ...x, product_images: [...(x.product_images || [])].sort((a,b)=>(a.sort_order||0)-(b.sort_order||0)), image_url: x.product_images?.find(i => i.is_main)?.url || x.product_images?.[0]?.url || '', category: x.categories?.name_ar || '', category_en: x.categories?.name_en || '' })));
+      if (o.error) setNotice('تعذّر تحميل الطلبات: ' + o.error.message);
+      else setOrders(o.data || []);
+      if (!c.error) setCategories(c.data || []);
+      if (!w.error) {
+        const values = Object.fromEntries((w.data || []).map(row => [row.key, row.value]));
+        if (values.whatsapp_number) setWhatsapp(values.whatsapp_number);
+        setDeliveryFee(String(Math.max(0, Number(values.delivery_fee) || 0)));
+        setInstagramUrl(values.instagram_url || '');
+        setTiktokUrl(values.tiktok_url || '');
+        setWorkingHours(values.working_hours || '');
+        setDeliveryPolicy(values.delivery_policy || '');
+        setPaymentPolicy(values.payment_policy || '');
+        setReturnsPolicy(values.returns_policy || '');
+      }
+      if (m.error) setNotice('تعذّر تحميل الرسائل: '+m.error.message); else setMessages(m.data||[]);
+      if (q.error) setNotice('تعذّر تحميل الطلبات المخصصة: '+q.error.message); else setCustomRequests(q.data||[]);
+    } catch (error) {
+      setNotice('تعذّر تحديث لوحة التحكم. تحققي من الاتصال ثم حاولي مجدداً.');
+    } finally {
+      setBusy(false);
     }
-    if (m.error) setNotice('تعذّر تحميل الرسائل: '+m.error.message); else setMessages(m.data||[]);
-    if (q.error) setNotice('تعذّر تحميل الطلبات المخصصة: '+q.error.message); else setCustomRequests(q.data||[]);
-    setBusy(false);
   }
 
   async function setCustomerMessageStatus(message,status){
