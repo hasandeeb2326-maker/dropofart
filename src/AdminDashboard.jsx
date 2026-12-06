@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   LayoutDashboard, Package, ShoppingCart, Settings, LogOut, Plus, Search,
   Pencil, Trash2, X, Menu, Image as ImageIcon, MessageCircle, RefreshCw,
-  CheckCircle2, Clock3, Truck, CircleDollarSign, LockKeyhole, Eye, EyeOff, Upload, ImagePlus, XCircle, PackageCheck, BadgePercent, Tag, AlertTriangle, Star, FileDown, ExternalLink, FolderOpen, CalendarDays, ChartNoAxesCombined
+  CheckCircle2, Clock3, Truck, CircleDollarSign, LockKeyhole, Eye, EyeOff, Upload, ImagePlus, XCircle, PackageCheck, BadgePercent, Tag, AlertTriangle, Star, FileDown, ExternalLink, FolderOpen, CalendarDays, ChartNoAxesCombined, Mail, ClipboardList
 } from 'lucide-react';
 
 const money = value => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 2 }).format(Number(value || 0));
@@ -17,6 +17,10 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
   const [filePreviews, setFilePreviews] = useState([]);
   const [editingImages, setEditingImages] = useState([]);
   const [orders, setOrders] = useState([]);
+  const [messages, setMessages] = useState([]);
+  const [customRequests, setCustomRequests] = useState([]);
+  const [messageSearch, setMessageSearch] = useState('');
+  const [requestSearch, setRequestSearch] = useState('');
   const [categories, setCategories] = useState([]);
   const [whatsapp, setWhatsapp] = useState('+961 78 785 644');
   const [deliveryFee, setDeliveryFee] = useState('0');
@@ -34,11 +38,13 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
   async function refresh() {
     if (!supabase || !isOwner) return;
     setBusy(true);
-    const [p, o, c, w] = await Promise.all([
+    const [p, o, c, w, m, q] = await Promise.all([
       supabase.from('products').select('*, product_images(id,url,storage_path,is_main,sort_order), categories(name_ar,name_en)').order('created_at', { ascending: false }),
       supabase.from('orders').select('*').order('created_at', { ascending: false }).limit(100),
       supabase.from('categories').select('id,name_ar,name_en,image_url,sort_order,is_active').order('sort_order'),
-      supabase.from('store_settings').select('key,value')
+      supabase.from('store_settings').select('key,value'),
+      supabase.from('customer_messages').select('*').order('created_at',{ascending:false}).limit(200),
+      supabase.from('custom_requests').select('*').order('created_at',{ascending:false}).limit(200)
     ]);
     if (p.error) setNotice('تعذّر تحميل المنتجات: ' + p.error.message);
     else setAdminProducts((p.data || []).map(x => ({ ...x, product_images: [...(x.product_images || [])].sort((a,b)=>(a.sort_order||0)-(b.sort_order||0)), image_url: x.product_images?.find(i => i.is_main)?.url || x.product_images?.[0]?.url || '', category: x.categories?.name_ar || '', category_en: x.categories?.name_en || '' })));
@@ -52,9 +58,32 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
       setInstagramUrl(values.instagram_url || '');
       setTiktokUrl(values.tiktok_url || '');
     }
+    if (m.error) setNotice('تعذّر تحميل الرسائل: '+m.error.message); else setMessages(m.data||[]);
+    if (q.error) setNotice('تعذّر تحميل الطلبات المخصصة: '+q.error.message); else setCustomRequests(q.data||[]);
     setBusy(false);
   }
 
+  async function setCustomerMessageStatus(message,status){
+    const {error}=await supabase.from('customer_messages').update({status}).eq('id',message.id);
+    if(error){setNotice('تعذّر تحديث حالة الرسالة: '+error.message);return;}
+    setMessages(rows=>rows.map(row=>row.id===message.id?{...row,status}:row));
+  }
+  async function setCustomRequestStatus(request,status){
+    const {error}=await supabase.from('custom_requests').update({status}).eq('id',request.id);
+    if(error){setNotice('تعذّر تحديث حالة الطلب: '+error.message);return;}
+    setCustomRequests(rows=>rows.map(row=>row.id===request.id?{...row,status}:row));
+  }
+  function replyCustomer(phone,message){
+    const digits=String(phone||'').replace(/\\D/g,'');
+    if(!digits){setNotice('لا يوجد رقم هاتف صالح لهذه الرسالة.');return;}
+    window.open('https://wa.me/'+digits+'?text='+encodeURIComponent(message),'_blank','noopener,noreferrer');
+  }
+  async function openCustomerAttachment(path){
+    if(!path)return;
+    const {data,error}=await supabase.storage.from('customer-attachments').createSignedUrl(path,300);
+    if(error||!data?.signedUrl){setNotice('تعذّر فتح الصورة المرفقة.');return;}
+    window.open(data.signedUrl,'_blank','noopener,noreferrer');
+  }
   useEffect(() => { refresh(); }, [isOwner]);
   useEffect(() => {
     const urls = selectedFiles.map(file => URL.createObjectURL(file));
@@ -315,10 +344,14 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
     { id: 'overview', label: 'الرئيسية', icon: LayoutDashboard },
     { id: 'products', label: 'المنتجات', icon: Package },
     { id: 'orders', label: 'الطلبات', icon: ShoppingCart },
+    { id: 'messages', label: 'رسائل الزبائن', icon: Mail },
+    { id: 'custom', label: 'الطلبات المخصصة', icon: ClipboardList },
     { id: 'categories', label: 'التصنيفات', icon: Tag },
     { id: 'settings', label: 'الإعدادات', icon: Settings }
   ];
   const newOrders = orders.filter(o => o.status === 'new').length;
+  const unreadMessages = messages.filter(m => m.status === 'unread').length;
+  const newCustomRequests = customRequests.filter(r => r.status === 'new').length;
   const pendingOrders = orders.filter(o => ['new','confirmed','preparing'].includes(o.status)).length;
   const unavailableProducts = adminProducts.filter(p => p.is_available === false).length;
   const publishedProducts = adminProducts.filter(p => p.status === 'published' && p.is_available).length;
@@ -349,7 +382,7 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
         <div className="admin-side-brand"><img className="admin-side-mark admin-side-logo" src={`${import.meta.env.BASE_URL}drop-of-art-logo-v2.webp`} alt="قطرة فن"/><div><b>قطرة فن</b><small>DROP OF ART</small></div></div>
         <div className="admin-side-label">مساحة الإدارة</div>
         <nav className="admin-side-nav">
-          {nav.map(item => <button key={item.id} className={section === item.id ? 'active' : ''} onClick={() => { setSection(item.id); setMobileNav(false); }}><item.icon size={18}/><span>{item.label}</span>{item.id === 'orders' && newOrders > 0 && <i>{newOrders}</i>}</button>)}
+          {nav.map(item => <button key={item.id} className={section === item.id ? 'active' : ''} onClick={() => { setSection(item.id); setMobileNav(false); }}><item.icon size={18}/><span>{item.label}</span>{item.id === 'orders' && newOrders > 0 && <i>{newOrders}</i>}{item.id === 'messages' && unreadMessages > 0 && <i>{unreadMessages}</i>}{item.id === 'custom' && newCustomRequests > 0 && <i>{newCustomRequests}</i>}</button>)}
         </nav>
         <div className="admin-side-bottom">
           <div className="admin-owner"><span>هـ</span><div><b>المالكة</b><small>{session.user?.email}</small></div></div>
@@ -456,6 +489,31 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
           </form>
           <div className="admin-panel"><div className="admin-panel-head"><div><h2>التصنيفات الحالية <span className="admin-count">{categories.length}</span></h2><p>إخفاء التصنيف لا يحذف المنتجات المرتبطة به.</p></div></div>
             {categories.map(category=><div className="admin-category-row" key={category.id}><div className="admin-category-symbol">{category.image_url?<img src={category.image_url} alt=""/>:<FolderOpen size={18}/>}</div><div className="admin-category-data"><b>{category.name_ar}</b><small dir="ltr">{category.name_en||'—'} · ترتيب العرض: {category.sort_order}</small></div><span className={category.is_active?'category-active':'category-hidden'}>{category.is_active?'ظاهر في المتجر':'مخفي'}</span><button className="admin-icon-button" onClick={()=>setCategoryDraft({id:category.id,name_ar:category.name_ar,name_en:category.name_en||'',image_url:category.image_url||'',sort_order:String(category.sort_order??0),is_active:category.is_active})} aria-label="تعديل التصنيف"><Pencil size={16}/></button><button className="admin-text-button" onClick={()=>toggleCategory(category)}>{category.is_active?'إخفاء':'تفعيل'}</button></div>)}
+          </div>
+        </section>}
+        {section === 'messages' && <section className="admin-content">
+          <div className="admin-page-title"><div><span className="admin-kicker">تواصل العملاء</span><h1>رسائل الزبائن</h1><p>الرسائل الحقيقية المرسلة من نموذج التواصل في المتجر.</p></div><span className="admin-count">{unreadMessages} غير مقروءة</span></div>
+          <label className="admin-search inbox-search"><Search size={17}/><input value={messageSearch} onChange={e=>setMessageSearch(e.target.value)} placeholder="ابحثي بالاسم أو الهاتف أو الموضوع…"/></label>
+          <div className="customer-inbox-list">
+            {messages.filter(m=>[m.customer_name,m.phone,m.email,m.subject,m.message].some(v=>String(v||'').toLowerCase().includes(messageSearch.toLowerCase()))).map(message=><article className={'customer-inbox-card '+(message.status==='unread'?'is-unread':'')} key={message.id}>
+              <div className="customer-inbox-top"><div><b>{message.subject}</b><small>{message.customer_name} · {message.phone}{message.email?' · '+message.email:''}</small></div><span className="inbox-status">{message.status==='unread'?'غير مقروءة':'مقروءة'}</span></div>
+              <p>{message.message}</p><small className="inbox-date">{new Date(message.created_at).toLocaleString('ar-LB')}</small>
+              <div className="customer-inbox-actions">{message.attachment_path&&<button className="admin-text-button" onClick={()=>openCustomerAttachment(message.attachment_path)}><ImageIcon size={15}/> عرض الصورة</button>}<button className="admin-text-button" onClick={()=>setCustomerMessageStatus(message,message.status==='unread'?'read':'unread')}>{message.status==='unread'?'تحديد كمقروءة':'إعادة كغير مقروءة'}</button><button className="admin-primary" onClick={()=>replyCustomer(message.phone,'مرحباً '+message.customer_name+'، شكراً لتواصلك مع قطرة فن بخصوص: '+message.subject)}>الرد عبر واتساب <MessageCircle size={15}/></button></div>
+            </article>)}
+            {messages.length===0&&<div className="admin-empty-state"><Mail/><b>لا توجد رسائل بعد</b><p>ستظهر هنا رسائل العملاء عند إرسالها من الموقع.</p></div>}
+          </div>
+        </section>}
+        {section === 'custom' && <section className="admin-content">
+          <div className="admin-page-title"><div><span className="admin-kicker">تصاميم حسب الطلب</span><h1>الطلبات المخصصة</h1><p>راجعي أفكار الزبائن وتابعي حالة كل طلب.</p></div><span className="admin-count">{newCustomRequests} جديدة</span></div>
+          <label className="admin-search inbox-search"><Search size={17}/><input value={requestSearch} onChange={e=>setRequestSearch(e.target.value)} placeholder="ابحثي بالاسم أو الهاتف أو الفكرة…"/></label>
+          <div className="customer-inbox-list">
+            {customRequests.filter(r=>[r.customer_name,r.phone,r.email,r.idea,r.size,r.colors].some(v=>String(v||'').toLowerCase().includes(requestSearch.toLowerCase()))).map(request=><article className="customer-inbox-card" key={request.id}>
+              <div className="customer-inbox-top"><div><b>{request.customer_name}</b><small>{request.phone}{request.email?' · '+request.email:''}</small></div><span className="inbox-status">{({new:'جديد',in_progress:'قيد المتابعة',completed:'مكتمل',cancelled:'ملغي'})[request.status]||request.status}</span></div>
+              <p>{request.idea}</p><div className="custom-request-details">{request.size&&<span>المقاس: {request.size}</span>}{request.colors&&<span>الألوان: {request.colors}</span>}{request.budget&&<span>الميزانية: {request.budget}</span>}</div>
+              <small className="inbox-date">{new Date(request.created_at).toLocaleString('ar-LB')}</small>
+              <div className="customer-inbox-actions">{request.reference_path&&<button className="admin-text-button" onClick={()=>openCustomerAttachment(request.reference_path)}><ImageIcon size={15}/> عرض الصورة المرجعية</button>}<select aria-label="حالة الطلب المخصص" value={request.status} onChange={e=>setCustomRequestStatus(request,e.target.value)}><option value="new">جديد</option><option value="in_progress">قيد المتابعة</option><option value="completed">مكتمل</option><option value="cancelled">ملغي</option></select><button className="admin-primary" onClick={()=>replyCustomer(request.phone,'مرحباً '+request.customer_name+'، شكراً لطلبك المخصص من قطرة فن. نود متابعة تفاصيل فكرتك.')}>متابعة عبر واتساب <MessageCircle size={15}/></button></div>
+            </article>)}
+            {customRequests.length===0&&<div className="admin-empty-state"><ClipboardList/><b>لا توجد طلبات مخصصة بعد</b><p>ستظهر الطلبات هنا فور إرسالها من المتجر.</p></div>}
           </div>
         </section>}
         {section === 'settings' && <section className="admin-content">
