@@ -281,10 +281,10 @@ export default function App(){
         <div className="hero-note" data-reveal style={{"--reveal-delay":"500ms"}}>{lang==='ar'?'مصنوعة على مهل، لتبقى طويلاً.':'Thoughtfully made. Beautifully kept.'}</div>
       </div>
       <div className="hero-vase-stage" data-reveal aria-label={lang==='ar'?'مزهرية فنية من الجبس':'Handmade gypsum vase composition'}>
-        <div className="vase-arch"></div><span className="vase-stage-index">COLLECTION Nº 01 <i>—</i> HANDMADE OBJECTS</span>
-        <figure className="vase-photo vase-photo-back"><img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1578749556568-bc2c40e68b61?auto=format&fit=crop&w=650&q=78" alt="Sculptural handmade ceramic vase"/></figure>
-        <figure className="vase-photo vase-photo-left"><img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1578500494198-246f612d3b3d?auto=format&fit=crop&w=520&q=78" alt="Minimal handmade decorative vase"/></figure>
-        <figure className="vase-photo vase-photo-front"><img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1612196808214-b7e1d6145a8c?auto=format&fit=crop&w=560&q=78" alt="Artisan pottery vase"/></figure>
+        <div className="vase-arch"></div><span className="vase-stage-index">DISCOVER <i>—</i> GYPSUM ART</span>
+        <figure className="vase-photo vase-photo-back"><img loading="lazy" decoding="async" src="https://images.pexels.com/photos/28287677/pexels-photo-28287677.jpeg?auto=compress&cs=tinysrgb&w=900" alt="Handmade gypsum flower ornaments"/></figure>
+        <figure className="vase-photo vase-photo-left"><img loading="lazy" decoding="async" src="https://images.pexels.com/photos/15752282/pexels-photo-15752282.jpeg?auto=compress&cs=tinysrgb&w=800" alt="Hand-decorated artisan vases"/></figure>
+        <figure className="vase-photo vase-photo-front"><img loading="lazy" decoding="async" src="https://images.pexels.com/photos/7302773/pexels-photo-7302773.jpeg?auto=compress&cs=tinysrgb&w=800" alt="Minimal handmade vase with botanical styling"/></figure>
         <span className="vase-caption">{lang==='ar'?'فنّ يسكن التفاصيل':'ART IN EVERY DETAIL'}</span>
       </div>
       <span className="hero-scroll-hint"><i></i>{lang==='ar'?'اكتشفي الحكاية':'SCROLL TO DISCOVER'}</span>
