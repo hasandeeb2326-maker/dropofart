@@ -1023,3 +1023,45 @@ body,button,input,textarea,select,p,small,label,.nav,.chip,.product-copy,.admin-
 @keyframes doa-skeleton-shimmer{to{background-position-x:-220%}}
 @media(max-width:760px){.product-skeleton-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
 @media(prefers-reduced-motion:reduce){.product-skeleton i,.product-skeleton b,.product-skeleton span{animation:none;background:#eee8df}}
+
+
+/* PHASE 3 — real customer contact and custom commission experience */
+.contact-experience{position:relative;padding:clamp(64px,9vw,124px) clamp(18px,6vw,88px);background:linear-gradient(180deg,#f7f3ec 0%,#f2ede4 100%);color:#51483e;overflow:hidden}
+.contact-heading{max-width:780px;margin:0 auto 42px;text-align:center}
+.contact-heading h2{margin:12px 0;color:#51483e;font:500 clamp(30px,5vw,56px)/1.2 var(--doa-display);letter-spacing:-.035em}
+.contact-heading p{max-width:590px;margin:0 auto;color:#84796b;font-size:14px;line-height:1.9}
+.contact-layout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,2.5vw,30px);max-width:1240px;margin:0 auto}
+.customer-form{position:relative;padding:clamp(20px,3vw,34px);border:1px solid rgba(174,151,116,.25);border-radius:22px;background:rgba(255,253,249,.88);box-shadow:0 16px 48px rgba(87,69,48,.055);backdrop-filter:blur(10px)}
+.form-section-title{display:flex;align-items:center;gap:13px;margin-bottom:25px}
+.form-section-title>span{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#eee7db;color:#a17e4b;font:600 12px var(--doa-body)}
+.form-section-title b{display:block;color:#51483e;font:500 21px var(--doa-display)}
+.form-section-title small{display:block;margin-top:4px;color:#9a8e7e;font-size:11px}
+.customer-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.customer-form-grid label{display:flex;flex-direction:column;gap:7px;color:#75695b;font-size:11px;font-weight:600}
+.customer-form-grid .form-wide{grid-column:1/-1}
+.customer-form input,.customer-form textarea{width:100%;min-width:0;border:1px solid #e8dfd2;border-radius:10px;background:#fffefa;padding:12px 13px;color:#51483e;font:400 13px var(--doa-body);outline:none;transition:border-color .2s ease,box-shadow .2s ease}
+.customer-form input:focus,.customer-form textarea:focus{border-color:#b99b6a;box-shadow:0 0 0 3px rgba(185,155,106,.12)}
+.customer-form textarea{resize:vertical;line-height:1.7}
+.customer-form .file-field input{padding:9px;background:#faf7f1;font-size:11px}
+.customer-submit{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:46px;margin-top:20px;padding:0 22px}
+.customer-submit:disabled{opacity:.55;cursor:wait}
+.form-feedback{margin:13px 0 0;color:#68745b;font-size:12px;line-height:1.7}
+.website-trap{position:absolute!important;inset-inline-start:-10000px!important;top:auto!important;width:1px!important;height:1px!important;overflow:hidden!important;opacity:0!important;pointer-events:none!important}
+.faq-block{display:grid;grid-template-columns:.7fr 1.3fr;gap:clamp(25px,6vw,90px);max-width:1120px;margin:clamp(58px,8vw,100px) auto 0;padding-top:38px;border-top:1px solid rgba(160,139,108,.25)}
+.faq-block h3{margin:12px 0;color:#51483e;font:500 clamp(24px,3vw,34px) var(--doa-display)}
+.faq-list{border-top:1px solid #e1d8ca}
+.faq-item{border-bottom:1px solid #e1d8ca}
+.faq-item>button{display:flex;align-items:center;justify-content:space-between;gap:15px;width:100%;padding:18px 2px;border:0;background:transparent;color:#5f554a;text-align:start;font:600 13px var(--doa-body)}
+.faq-item>button i{display:grid;place-items:center;flex:0 0 26px;height:26px;border:1px solid #dfd3c1;border-radius:50%;color:#a17e4b;font:400 17px var(--doa-body);font-style:normal;transition:transform .25s ease,background .25s ease}
+.faq-item.is-open>button i{background:#e9e1d4;transform:rotate(180deg)}
+.faq-item p{margin:0;padding:0 36px 18px 2px;color:#8a7e70;font-size:12px;line-height:1.9}
+.newsletter-form{width:min(100%,390px);margin:24px auto 10px;text-align:center}
+.newsletter-form>label{display:block;margin-bottom:10px;color:#a99a87;font-size:11px}
+.newsletter-form>div{display:flex;gap:7px;padding:4px;border:1px solid rgba(198,173,122,.35);border-radius:999px;background:rgba(255,255,255,.06)}
+.newsletter-form input{flex:1;min-width:0;border:0;background:transparent;padding:9px 12px;color:inherit;font:inherit;font-size:11px;outline:none}
+.newsletter-form button{border:0;border-radius:999px;background:#c6ad7a;color:#fff;padding:0 17px;font:600 10px var(--doa-body)}
+.newsletter-form button:disabled{opacity:.5}
+.newsletter-form>small{display:block;margin-top:8px;color:#c6ad7a;font-size:10px}
+@media(max-width:850px){.contact-layout{grid-template-columns:1fr;max-width:650px}.faq-block{grid-template-columns:1fr;gap:14px;max-width:650px}}
+@media(max-width:520px){.contact-experience{padding-inline:15px}.customer-form{padding:20px 15px;border-radius:16px}.customer-form-grid{grid-template-columns:1fr;gap:13px}.customer-form-grid .form-wide{grid-column:auto}.form-section-title b{font-size:19px}.faq-item>button{font-size:12px}.newsletter-form{margin-top:20px}}
+@media(prefers-reduced-motion:reduce){.customer-form input,.customer-form textarea,.faq-item>button i{transition:none!important}}
