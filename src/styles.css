@@ -1222,3 +1222,59 @@ footer>p{color:#E2D2B9;font:italic 20px 'Cormorant Garamond','Tajawal',serif}
 .admin-login-foot{line-height:1.8}
 @media(max-width:520px){.admin-login-page{padding:18px 12px}.admin-login-card{padding:25px 19px;border-radius:24px}.admin-login-card h1{font-size:31px}.admin-login-intro{margin-bottom:22px}.admin-login-card input{height:56px}}
 @media(prefers-reduced-motion:reduce){.admin-login-card form button.admin-google-login{transition:none}}
+
+
+/* Owner workspace — cohesive, quiet premium control room */
+.admin-app{background:#f4f2ec;color:#3c3028}
+.admin-sidebar{background:linear-gradient(180deg,#344033 0%,#263126 100%);box-shadow:12px 0 44px rgba(35,47,34,.09)}
+.admin-side-brand{padding:25px 18px 22px;border-bottom:1px solid rgba(255,255,255,.1)}
+.admin-side-brand b{font-size:16px;letter-spacing:.02em}
+.admin-side-brand small{letter-spacing:.2em;font-size:8px;color:#c9b98f}
+.admin-side-label{margin:22px 17px 12px;color:#b8b9a8;font-size:9px;letter-spacing:.15em}
+.admin-side-nav{gap:5px;padding-inline:11px}
+.admin-side-nav button{height:46px;border-radius:9px;font-size:12px;color:#e2e4dc;transition:background .2s ease,color .2s ease,transform .2s ease}
+.admin-side-nav button.active{background:rgba(255,255,255,.12);box-shadow:inset -2px 0 #c6ad7a;color:#fff}
+.admin-side-nav button:hover{transform:translateX(-2px);background:rgba(255,255,255,.08)}
+.admin-owner{border-color:rgba(255,255,255,.12)}
+.admin-logout,.admin-view-store{border-radius:8px}
+.admin-main{background:#f4f2ec}
+.admin-toolbar{height:76px;padding-inline:clamp(18px,3vw,42px);background:rgba(250,248,243,.92);border-bottom:1px solid rgba(81,72,62,.09)}
+.admin-toolbar>div span{font-size:8px;letter-spacing:.2em;color:#9a8e7d}
+.admin-toolbar>div b{font-size:15px;color:#3c3028}
+.admin-refresh{min-height:39px;border-radius:8px;border:1px solid rgba(104,116,91,.2);background:#fffdf9;color:#5d6952;font-size:10px}
+.admin-content{max-width:1480px;margin-inline:auto;padding:clamp(25px,3vw,44px) clamp(18px,3vw,46px) 70px}
+.admin-welcome{padding:clamp(24px,3vw,38px);border:1px solid rgba(198,173,122,.24);border-radius:14px;background:linear-gradient(120deg,#fffdf9,#f1ede4);box-shadow:0 14px 42px rgba(81,72,62,.045)}
+.admin-welcome h1{font-size:clamp(25px,3vw,34px)}
+.admin-welcome p{font-size:11px;color:#8b8175}
+.admin-kicker{font-size:9px;letter-spacing:.14em;color:#8b805f}
+.admin-metrics{gap:13px;margin-top:20px}
+.admin-metrics article{border:1px solid rgba(81,72,62,.09);border-radius:12px;background:#fffdf9;box-shadow:0 8px 24px rgba(81,72,62,.035);padding:20px}
+.admin-metrics article small{font-size:10px;color:#81786e}
+.admin-metrics article b{font-size:27px;color:#3c3028}
+.admin-metrics article em{font-size:9px;color:#a0978b}
+.admin-insights{gap:12px;margin-top:14px}
+.admin-insights article{border:1px solid rgba(81,72,62,.09);border-radius:10px;background:#fbfaf6;padding:16px}
+.admin-panel{border:1px solid rgba(81,72,62,.09);border-radius:12px;background:#fffdf9;box-shadow:0 8px 30px rgba(81,72,62,.035)}
+.admin-panel-head{padding:22px 23px 16px}
+.admin-panel-head h2{font-size:16px}
+.admin-panel-head p{font-size:10px;color:#968b7d}
+.admin-page-title{margin-bottom:24px}
+.admin-page-title h1{font-size:clamp(25px,3vw,34px)}
+.admin-page-title p{font-size:11px;color:#8d8377}
+.admin-primary{min-height:43px;border-radius:8px;font-size:11px}
+.admin-search{border-radius:8px;background:#fffdf9}
+.admin-search input{font-size:11px}
+.admin-product-row,.admin-order-card,.admin-category-row{border-radius:9px;background:#fffdf9}
+.admin-banner{border-radius:9px;font-size:11px}
+.admin-empty,.admin-empty-state{padding:45px 20px}
+@media(max-width:760px){
+ .admin-content{padding:18px 13px 48px}
+ .admin-toolbar{height:64px;padding-inline:12px}
+ .admin-welcome{padding:20px 17px;border-radius:11px}
+ .admin-metrics{gap:9px}
+ .admin-metrics article{border-radius:9px;padding:13px 11px}
+ .admin-metrics article b{font-size:22px}
+ .admin-insights{grid-template-columns:1fr;gap:8px}
+ .admin-panel{border-radius:10px}
+ .admin-panel-head{padding:16px 14px}
+}
