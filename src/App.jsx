@@ -218,17 +218,21 @@ export default function App(){
       setNotice(error?.message||'تعذّر إرسال رابط التفعيل. تحققي من إعدادات البريد في Supabase.');
     }finally{setBusy(false);}
   }
-  async function signInWithPassword(password){
+  async function signInWithPassword(password, emailOverride=''){
     if(!supabase){setNotice('إعدادات قاعدة البيانات غير مكتملة.');return;}
-    const address=(localStorage.getItem('doa-owner-email')||email).trim().toLowerCase();
-    if(!address){setNotice('يلزم تفعيل الحساب مرة واحدة عبر رابط البريد أولاً.');return;}
+    const address=String(emailOverride||email||localStorage.getItem('doa-owner-email')||'').trim().toLowerCase();
+    if(!address){setNotice('أدخلي البريد الإلكتروني لحساب المالكة.');return;}
     setBusy(true);setNotice('');
     try{
+      localStorage.setItem('doa-owner-email',address);
       const {error}=await supabase.auth.signInWithPassword({email:address,password});
       if(error)throw error;
       setNotice('');
     }catch(error){
-      setNotice('تعذّر الدخول. تأكدي من كلمة المرور أو استخدمي رابط التفعيل الأول.');
+      const message=String(error?.message||'');
+      if(/invalid login credentials/i.test(message)) setNotice('بيانات الدخول غير مطابقة. تأكدي من البريد الظاهر، وإذا لم تُنشئي كلمة مرور بعد استخدمي تفعيل الحساب عبر البريد.');
+      else if(/email not confirmed/i.test(message)) setNotice('البريد الإلكتروني غير مؤكّد بعد. استخدمي تفعيل الحساب عبر البريد أولاً.');
+      else setNotice('تعذّر تسجيل الدخول: '+(message||'تحققي من الاتصال وحاولي مجدداً.'));
     }finally{setBusy(false);}
   }
   async function setOwnerPassword(password){
