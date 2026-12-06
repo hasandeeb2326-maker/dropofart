@@ -700,3 +700,91 @@ body{font-kerning:normal;-webkit-font-smoothing:antialiased}
  .icon-btn,.language-toggle,.cart-trigger,.product-card,.product-visual img,.quick-add,.admin-metrics>*,.admin-panel,.admin-order-card,.admin-product-row,.admin-category-row{transition:none!important}
  .admin-metrics>*:hover,.admin-panel:hover,.admin-product-row:hover,.admin-order-card:hover,.admin-category-row:hover,.quick-add:hover{transform:none}
 }
+
+
+/* Complete component styling pass — catalogue, product detail, cart and contact */
+:root{
+ --doa-ivory:#fbf8f2;--doa-paper:#f3eee5;--doa-sand:#e8ddce;
+ --doa-sage:#a3ad98;--doa-olive:#68745b;--doa-forest:#465342;
+ --doa-gold:#c6ad7a;--doa-ink:#51483e;--doa-muted:#877d70;
+ --doa-line:rgba(104,116,91,.18)
+}
+button,a,input,textarea,select{-webkit-tap-highlight-color:transparent}
+button{font:inherit}
+:focus-visible{outline:3px solid rgba(198,173,122,.8);outline-offset:3px}
+a{color:inherit}
+.catalog-result-count{font-size:11px;color:var(--doa-muted);white-space:nowrap}
+.empty-catalog{max-width:520px;margin:30px auto 10px;padding:42px 24px;border:1px solid var(--doa-line);border-radius:22px;background:rgba(255,253,249,.72)}
+.empty-ornament{width:68px;height:68px;margin:0 auto 15px;border:1px solid rgba(198,173,122,.55);border-radius:50%;display:grid;place-items:center;color:var(--doa-olive);background:linear-gradient(145deg,#f7f1e7,#e9eee5)}
+.product-copy{min-width:0;flex:1}
+.product-category{display:block;color:var(--doa-olive);font-size:10px;letter-spacing:.04em;margin-bottom:5px}
+.product-title{display:block;border:0;background:transparent;padding:0;text-align:inherit;color:var(--doa-ink);font:700 21px/1.45 Amiri,serif;cursor:pointer}
+.product-title:hover{color:var(--doa-olive)}
+.product-copy p{font-size:11px;line-height:1.8;color:var(--doa-muted);margin:5px 0 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.product-price{display:flex;align-items:center;gap:9px;white-space:nowrap;color:var(--doa-forest);font-size:13px}
+.product-price del,.product-modal-price del{font-size:11px;color:#a69b8d}
+.product-card{background:rgba(255,253,249,.7);border:1px solid rgba(198,173,122,.2);border-radius:17px;padding:9px;overflow:hidden;transition:transform .45s var(--doa-ease),box-shadow .45s ease,border-color .3s ease}
+.product-card:hover{transform:translateY(-5px);border-color:rgba(198,173,122,.55);box-shadow:0 20px 45px rgba(81,72,62,.1)}
+.product-visual{height:300px;border-radius:11px;background:linear-gradient(145deg,#f0e9dd,#e8ece4);position:relative;display:grid;place-items:center}
+.product-visual img{width:100%;height:100%;object-fit:cover}
+.product-view-label{position:absolute;top:12px;right:12px;background:rgba(251,248,242,.9);color:var(--doa-forest);padding:6px 10px;border-radius:30px;font-size:9px;backdrop-filter:blur(8px)}
+.product-meta{display:flex;align-items:center;gap:12px;padding:15px 7px 7px}
+.quick-add{position:static;margin:0 5px 5px auto;padding:10px 15px;background:var(--doa-paper);color:var(--doa-forest);border:1px solid rgba(198,173,122,.28);font-size:11px}
+.product-card .product-meta{min-height:74px}
+.instagram-social{color:#875c69}
+.tiktok-social{color:var(--doa-ink)}
+.whatsapp-float{position:fixed;z-index:24;right:22px;bottom:22px;display:flex;align-items:center;gap:10px;padding:13px 18px;border-radius:999px;background:#52684d;color:#fff;text-decoration:none;box-shadow:0 12px 32px rgba(48,67,43,.24);font-size:12px;font-weight:700;transition:transform .3s var(--doa-ease),box-shadow .3s ease,background .3s ease}
+.whatsapp-float:hover{transform:translateY(-4px);background:#40543d;box-shadow:0 17px 38px rgba(48,67,43,.3)}
+.product-modal-backdrop{position:fixed;inset:0;z-index:60;background:rgba(35,31,26,.68);backdrop-filter:blur(8px);display:grid;place-items:center;padding:22px;overflow-y:auto}
+.product-modal{position:relative;width:min(960px,100%);max-height:min(88vh,820px);overflow:auto;display:grid;grid-template-columns:1.05fr .95fr;gap:34px;padding:34px;background:var(--doa-ivory);border-radius:24px}
+.product-modal-close{position:absolute;top:14px;left:14px;z-index:2;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--doa-line);background:rgba(255,253,249,.92);color:var(--doa-ink)}
+.product-modal-gallery{min-width:0}
+.product-modal-main{height:440px;border-radius:16px;overflow:hidden;background:var(--doa-paper);display:grid;place-items:center}
+.product-modal-main img{width:100%;height:100%;object-fit:cover}
+.product-thumbs{display:flex;gap:10px;margin-top:12px;overflow-x:auto;padding:2px}
+.product-thumbs button{width:68px;height:68px;flex:0 0 68px;padding:3px;border:1px solid transparent;border-radius:12px;background:transparent;overflow:hidden}
+.product-thumbs button.active{border-color:var(--doa-gold)}
+.product-thumbs img{width:100%;height:100%;object-fit:cover}
+.product-modal-info{align-self:center;padding:20px 5px}
+.product-modal-info h2{font:700 clamp(28px,4vw,42px)/1.35 Amiri,serif;color:var(--doa-ink);margin:12px 0}
+.product-modal-price{display:flex;align-items:center;gap:12px;color:var(--doa-forest);font-size:20px;margin:12px 0 20px}
+.product-modal-description{font-size:13px;line-height:2.1;color:var(--doa-muted)}
+.product-availability{display:flex;align-items:center;gap:9px;font-size:11px;color:var(--doa-olive);margin:22px 0}
+.availability-dot{width:8px;height:8px;border-radius:50%;background:#829575;box-shadow:0 0 0 4px rgba(130,149,117,.14)}
+.personalization-field{display:block;font-size:12px;color:var(--doa-ink);margin:20px 0}
+.personalization-field textarea{display:block;width:100%;box-sizing:border-box;margin-top:8px;padding:12px;border:1px solid var(--doa-line);border-radius:12px;background:#fffdf9;color:var(--doa-ink);resize:vertical}
+.product-modal-add{min-height:49px;border-radius:12px}
+.product-modal-note{font-size:10px;color:#9b907f;text-align:center;margin-top:15px}
+.cart-summary{padding:14px 0 4px;border-top:1px solid var(--doa-line)}
+.cart-summary-line,.cart-total{display:flex;justify-content:space-between;align-items:center;padding:8px 0;font-size:12px;color:var(--doa-muted)}
+.cart-summary-line b{color:var(--doa-ink)}
+.cart-total{font-size:15px;color:var(--doa-forest);border-top:1px solid var(--doa-line);margin-top:8px;padding-top:15px}
+.checkout-form{display:grid;gap:10px;padding-top:12px}
+.checkout-form h3{font:700 21px Amiri;margin:0 0 4px}
+.checkout-form label{display:block;font-size:11px;color:var(--doa-muted)}
+.checkout-form input,.checkout-form textarea{box-sizing:border-box;width:100%;margin-top:6px;padding:12px;border:1px solid var(--doa-line);border-radius:10px;background:#fffdf9;color:var(--doa-ink);font:inherit;font-size:12px}
+.checkout-form .outline{justify-content:center;border-radius:11px}
+.back-to-top{position:fixed;left:22px;bottom:24px;z-index:22;width:43px;height:43px;border:1px solid var(--doa-line);border-radius:50%;background:rgba(251,248,242,.95);color:var(--doa-forest);display:grid;place-items:center;opacity:0;pointer-events:none;transform:translateY(10px);transition:opacity .3s ease,transform .3s var(--doa-ease)}
+.back-to-top.is-visible{opacity:1;pointer-events:auto;transform:translateY(0)}
+@media(max-width:760px){
+ .product-visual{height:245px}
+ .product-meta{align-items:flex-start;flex-direction:column;gap:5px;min-height:0}
+ .product-title{font-size:18px}
+ .product-price{padding:0 7px 8px}
+ .quick-add{margin:0 5px 6px;padding:9px 12px}
+ .product-modal-backdrop{padding:10px;align-items:start}
+ .product-modal{grid-template-columns:1fr;gap:15px;padding:18px;margin:auto;max-height:calc(100dvh - 20px);border-radius:19px}
+ .product-modal-main{height:min(48vh,360px)}
+ .product-modal-info{padding:8px 3px}
+ .product-modal-info h2{font-size:30px}
+ .product-modal-price{margin:8px 0 12px}
+ .product-modal-description{font-size:12px}
+ .whatsapp-float{right:14px;bottom:14px;padding:12px 14px}
+ .whatsapp-float span{display:none}
+ .back-to-top{left:14px;bottom:15px;width:40px;height:40px}
+ .empty-catalog{padding:30px 17px}
+}
+@media(prefers-reduced-motion:reduce){
+ .product-card,.product-visual img,.whatsapp-float,.back-to-top{transition:none!important}
+ .product-card:hover,.whatsapp-float:hover{transform:none}
+}
