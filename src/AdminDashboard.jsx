@@ -74,7 +74,7 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
     setCustomRequests(rows=>rows.map(row=>row.id===request.id?{...row,status}:row));
   }
   function replyCustomer(phone,message){
-    const digits=String(phone||'').replace(/\\D/g,'');
+    const digits=String(phone||'').replace(/\D/g,'');
     if(!digits){setNotice('لا يوجد رقم هاتف صالح لهذه الرسالة.');return;}
     window.open('https://wa.me/'+digits+'?text='+encodeURIComponent(message),'_blank','noopener,noreferrer');
   }
