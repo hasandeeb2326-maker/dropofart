@@ -300,6 +300,12 @@ export default function App(){
       </div>
     </header>
 
+    <div className="brand-motion-strip" aria-label="DROP OF ART" role="img">
+      <div className="brand-motion-track">
+        {Array.from({length:6},(_,i)=><span className="brand-motion-unit" key={i}><i>✦</i><b>DROP OF ART</b><em>HANDMADE WITH ART</em><i>✦</i></span>)}
+      </div>
+    </div>
+
     <section className="hero hero-modern luxury-hero">
       <div className="hero-copy">
         <span className="eyebrow" data-reveal style={{"--reveal-delay":"100ms"}}><span className="eyebrow-rule"></span>{lang==='ar'?'فنّ يدوي، بروح لبنانية':'HANDCRAFTED IN LEBANON'}</span>
