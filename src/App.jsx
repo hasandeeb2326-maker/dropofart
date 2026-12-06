@@ -251,6 +251,7 @@ export default function App(){
   }
   if(admin)return <Suspense fallback={<main className="admin-login-page"><div className="admin-login-card"><span className="admin-kicker">DROP OF ART</span><h1>جارٍ فتح مساحة المالكة…</h1></div></main>}><AdminDashboard supabase={supabase} session={session} isOwner={isOwner} email={email} setEmail={setEmail} otpSent={otpSent} resetLogin={()=>{setOtpSent(false);setNotice('')}} notice={notice} setNotice={setNotice} busy={busy} setBusy={setBusy} signInWithGoogle={signInWithGoogle} signInWithEmail={signInWithEmail} signOut={signOut} loadProducts={loadProducts} storePath={STORE_PATH}/></Suspense>;
   return <div className="site" dir={direction} lang={lang}>
+    <a className="skip-link" href="#shop">{lang==='ar'?'تخطي إلى المتجر':'Skip to shop'}</a>
     <div className="announcement"><span>{copy.top}</span><i>✦</i><span>{copy.top2}</span></div>
     <header className="header">
       <button className="icon-btn mobile-menu" onClick={()=>setMenuOpen(!menuOpen)} aria-label={copy.menu}>{menuOpen?<X/>:<Menu/>}</button>
@@ -264,7 +265,7 @@ export default function App(){
       </nav>
       <div className="head-actions">
         <button className="language-toggle" onClick={()=>setLang(lang==='ar'?'en':'ar')} aria-label={copy.switchLanguage}>{lang==='ar'?'EN':'عربي'}</button>
-        <button className="icon-btn cart-trigger" onClick={()=>setCartOpen(true)} aria-label={copy.cart}><ShoppingBag/><i>{cart.reduce((n,p)=>n+p.qty,0)}</i></button>
+        <button className="icon-btn cart-trigger" onClick={()=>setCartOpen(true)} aria-label={copy.cart + ' (' + cart.reduce((n,p)=>n+p.qty,0) + ')'}><ShoppingBag/><i aria-live="polite" aria-atomic="true">{cart.reduce((n,p)=>n+p.qty,0)}</i></button>
       </div>
     </header>
 
