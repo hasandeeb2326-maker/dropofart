@@ -124,6 +124,23 @@ export default function App(){
       setNotice(error?.message||'تعذّر التحقق من إعدادات تسجيل Google. حاولي مجدداً.');
     }
   }
+  async function signInWithEmail(){
+    if(!supabase){setNotice('إعدادات قاعدة البيانات غير مكتملة.');return;}
+    const address=email.trim().toLowerCase();
+    if(!address){setNotice('أدخلي بريد المالكة الإلكتروني.');return;}
+    setBusy(true);setNotice('');
+    try{
+      const {error}=await supabase.auth.signInWithOtp({
+        email:address,
+        options:{emailRedirectTo:ADMIN_REDIRECT_URL,shouldCreateUser:false}
+      });
+      if(error)throw error;
+      setOtpSent(true);
+      setNotice('تم إرسال رابط دخول آمن إلى بريد المالكة. افتحي الرسالة من الجهاز نفسه للعودة إلى لوحة التحكم.');
+    }catch(error){
+      setNotice(error?.message||'تعذّر إرسال رابط الدخول. تحققي من البريد وإعدادات البريد في Supabase.');
+    }finally{setBusy(false);}
+  }
   async function signOut(){await supabase.auth.signOut();setIsOwner(false);setSession(null);goStore();}
   const priceFor = product => Number(product.discount_price || product.price || 0);
   function addToCart(p, customText=''){
@@ -195,7 +212,7 @@ export default function App(){
       setPlacingOrder(false);
     }
   }
-  if(admin)return <Suspense fallback={<main className="admin-login-page"><div className="admin-login-card"><span className="admin-kicker">DROP OF ART</span><h1>جارٍ فتح مساحة المالكة…</h1></div></main>}><AdminDashboard supabase={supabase} session={session} isOwner={isOwner} email={email} setEmail={setEmail} otpSent={otpSent} resetLogin={()=>{setOtpSent(false);setNotice('')}} notice={notice} setNotice={setNotice} busy={busy} setBusy={setBusy} signInWithGoogle={signInWithGoogle} signOut={signOut} loadProducts={loadProducts} storePath={STORE_PATH}/></Suspense>;
+  if(admin)return <Suspense fallback={<main className="admin-login-page"><div className="admin-login-card"><span className="admin-kicker">DROP OF ART</span><h1>جارٍ فتح مساحة المالكة…</h1></div></main>}><AdminDashboard supabase={supabase} session={session} isOwner={isOwner} email={email} setEmail={setEmail} otpSent={otpSent} resetLogin={()=>{setOtpSent(false);setNotice('')}} notice={notice} setNotice={setNotice} busy={busy} setBusy={setBusy} signInWithGoogle={signInWithGoogle} signInWithEmail={signInWithEmail} signOut={signOut} loadProducts={loadProducts} storePath={STORE_PATH}/></Suspense>;
   return <div className="site" dir={direction} lang={lang}>
     <div className="announcement"><span>{copy.top}</span><i>✦</i><span>{copy.top2}</span></div>
     <header className="header">
