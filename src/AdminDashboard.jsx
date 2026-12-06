@@ -328,7 +328,7 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
   return (
     <div className="admin-app" dir="rtl">
       <aside className={'admin-sidebar ' + (mobileNav ? 'is-open' : '')}>
-        <div className="admin-side-brand"><img className="admin-side-mark admin-side-logo" src="/dropofart/drop-of-art-logo.webp" alt="قطرة فن"/><div><b>قطرة فن</b><small>DROP OF ART</small></div></div>
+        <div className="admin-side-brand"><img className="admin-side-mark admin-side-logo" src={`${import.meta.env.BASE_URL}drop-of-art-logo-v2.webp`} alt="قطرة فن"/><div><b>قطرة فن</b><small>DROP OF ART</small></div></div>
         <div className="admin-side-label">مساحة الإدارة</div>
         <nav className="admin-side-nav">
           {nav.map(item => <button key={item.id} className={section === item.id ? 'active' : ''} onClick={() => { setSection(item.id); setMobileNav(false); }}><item.icon size={18}/><span>{item.label}</span>{item.id === 'orders' && newOrders > 0 && <i>{newOrders}</i>}</button>)}
