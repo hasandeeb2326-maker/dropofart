@@ -1051,3 +1051,10 @@ footer>p{color:#E2D2B9;font:italic 20px 'Cormorant Garamond','Tajawal',serif}
 }
 @media(max-width:380px){.product-grid,.featured-vases-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.product-visual{height:190px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+/* Phase 1 finishing touches */
+.brand-intro{background:#FAF5EC}
+.brand-intro:after{color:rgba(201,164,92,.07)}
+.story-cta{display:inline-flex;align-items:center;gap:11px;margin-top:12px;padding:12px 17px;border:1px solid rgba(201,164,92,.7);color:#F7EBD5;font-size:11px;transition:background .3s,gap .3s}
+.story-cta:hover{background:rgba(201,164,92,.12);gap:17px}
+@media(prefers-reduced-motion:reduce){.craft-marquee-track{animation:none}.vase-photo{animation:none}.luxury-hero h1 em{animation:none}}
