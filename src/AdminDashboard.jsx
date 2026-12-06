@@ -9,7 +9,7 @@ const money = value => new Intl.NumberFormat('en-US', { style: 'currency', curre
 const categoriesFallback = ['فن الجفصين','عالم الريزن','إبداعات الكونكريت','الشموع الفنية','ديكورات المنزل','الهدايا المخصصة','توزيعات الأعراس والخطوبة','تنسيقات وتجفيف الورد','ديكورات ولوحات جدارية','بوكسات الأنشطة والإبداع'];
 const statusLabels = { new: 'جديد', confirmed: 'تم التأكيد', preparing: 'قيد التجهيز', shipped: 'تم الشحن', completed: 'مكتمل', cancelled: 'ملغي' };
 
-export default function AdminDashboard({ supabase, session, isOwner, email, setEmail, otpSent, resetLogin, notice, setNotice, busy, setBusy, signIn, signOut, loadProducts, storePath = '/' }) {
+export default function AdminDashboard({ supabase, session, isOwner, email, setEmail, otpSent, resetLogin, notice, setNotice, busy, setBusy, signInWithGoogle, signOut, loadProducts, storePath = '/' }) {
   const [section, setSection] = useState('overview');
   const [mobileNav, setMobileNav] = useState(false);
   const [adminProducts, setAdminProducts] = useState([]);
@@ -267,15 +267,13 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
         <img className="admin-logo-image" src="/dropofart/drop-of-art-logo.webp" alt="قطرة فن DROP OF ART"/>
         <span className="admin-kicker">DROP OF ART · PRIVATE SPACE</span>
         <h1>مرحباً هاديل</h1>
-        <p className="admin-login-intro">سجّلي الدخول إلى مساحة إدارة قطرة فن عبر رابط آمن يُرسل إلى بريد المالكة.</p>
-        <form onSubmit={signIn}>
-          <label>البريد الإلكتروني<input type="email" autoComplete="email" required placeholder="name@example.com" value={email} readOnly={otpSent} onChange={e => setEmail(e.target.value)} /></label>
-          {otpSent && <p className="admin-link-sent" role="status">تم إرسال رابط الدخول. افتحيه من بريدك على هذا الجهاز للانتقال مباشرة إلى لوحة التحكم.</p>}
-          <button className="admin-primary admin-login-submit" disabled={busy}>{busy ? 'جارٍ إرسال الرابط…' : otpSent ? 'إعادة إرسال رابط الدخول' : 'إرسال رابط الدخول'}</button>
-        </form>
-        {otpSent && <button className="admin-forgot" type="button" onClick={resetLogin} disabled={busy}>تغيير البريد الإلكتروني</button>}
+        <p className="admin-login-intro">ادخلي إلى لوحة إدارة قطرة فن باستخدام حساب Google الخاص بالمالكة.</p>
+        <button className="admin-google-login" type="button" onClick={signInWithGoogle} disabled={busy}>
+          <span className="admin-google-mark" aria-hidden="true">G</span>
+          <span>{busy ? 'جارٍ تحويلك إلى Google…' : 'المتابعة باستخدام Google'}</span>
+        </button>
         {notice && <p className="admin-notice" role="status">{notice}</p>}
-        <small className="admin-login-foot"><LockKeyhole size={13}/> دخول خاص بالمالكة فقط · لا يوجد تسجيل عام</small>
+        <small className="admin-login-foot"><LockKeyhole size={13}/> دخول خاص بحساب المالكة فقط · الحسابات الأخرى لا تملك صلاحية الإدارة</small>
       </div>
     </main>
   );
