@@ -325,7 +325,11 @@ export default function App(){
     <footer id="contact">
       <img className="footer-logo" src={BASE_PATH + '/drop-of-art-logo-v2.webp'} alt="Drop of Art by Hadeel"/>
       <p>{copy.slogan}</p>
-      <div className="footer-social-icons" aria-label={lang==="ar"?"مواقع التواصل الاجتماعي":"Social media"}><span aria-label="Instagram" title="Instagram"><Instagram/></span><span aria-label="TikTok" title="TikTok"><Music2/></span><span aria-label="WhatsApp" title="WhatsApp"><MessageCircle/></span></div>
+      <div className="footer-social-icons" aria-label={lang==="ar"?"مواقع التواصل الاجتماعي":"Social media"}>
+        <span aria-label="Instagram" title="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" strokeWidth="1.8"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" strokeWidth="1.8"/><circle cx="17.5" cy="6.8" r="1.1" fill="currentColor"/></svg></span>
+        <span aria-label="TikTok" title="TikTok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3v11.2a4.1 4.1 0 1 1-3.2-4V13a1.7 1.7 0 1 0 1.3 1.7V3h3.1c.3 2.2 1.7 3.8 4 4.2v3.1A8 8 0 0 1 14 8.2" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/></svg></span>
+        <span aria-label="WhatsApp" title="WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 11.7a8.2 8.2 0 0 1-12.1 7.2L3 20l1.2-4.8a8.2 8.2 0 1 1 16-3.5Z" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round"/><path d="M8.2 7.9c.3-.5.6-.5.9-.5h.5c.2 0 .4.1.5.4l.8 1.8c.1.2.1.4-.1.6l-.6.7c-.2.2-.2.4 0 .7.6 1 1.4 1.7 2.4 2.2.3.1.5.1.7-.1l.8-1c.2-.2.4-.3.7-.2l1.8.9c.3.1.4.3.4.5 0 .4-.2 1.2-.7 1.6-.5.5-1.2.8-2 .7-1.1-.1-2.5-.7-4-2-1.3-1.2-2.3-2.8-2.5-3.8-.2-.9.1-1.8.5-2.5Z" fill="currentColor"/></svg></span>
+      </div>
       <small className="copyright">© 2026 DROP OF ART · MADE WITH LOVE IN LEBANON</small>
     </footer>
 
