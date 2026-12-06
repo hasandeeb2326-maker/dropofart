@@ -9,7 +9,7 @@ const money = value => new Intl.NumberFormat('en-US', { style: 'currency', curre
 const categoriesFallback = ['فن الجفصين','عالم الريزن','إبداعات الكونكريت','الشموع الفنية','ديكورات المنزل','الهدايا المخصصة','توزيعات الأعراس والخطوبة','تنسيقات وتجفيف الورد','ديكورات ولوحات جدارية','بوكسات الأنشطة والإبداع'];
 const statusLabels = { new: 'جديد', confirmed: 'تم التأكيد', preparing: 'قيد التجهيز', shipped: 'تم الشحن', completed: 'مكتمل', cancelled: 'ملغي' };
 
-export default function AdminDashboard({ supabase, session, isOwner, email, setEmail, otpSent, resetLogin, notice, setNotice, busy, setBusy, signInWithGoogle, signInWithEmail, signOut, loadProducts, storePath = '/' }) {
+export default function AdminDashboard({ supabase, session, isOwner, email, setEmail, otpSent, resetLogin, notice, setNotice, busy, setBusy, signInWithGoogle, signInWithEmail, signInWithPassword, setOwnerPassword, needsPasswordSetup, signOut, loadProducts, storePath = '/' }) {
   const [section, setSection] = useState('overview');
   const [mobileNav, setMobileNav] = useState(false);
   const [adminProducts, setAdminProducts] = useState([]);
@@ -260,43 +260,43 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
     setNotice(error ? 'تعذّر حفظ الإعدادات: ' + error.message : 'تم حفظ بيانات التواصل.');
   }
 
-  if (!session || !isOwner) return (
+  if (!session || !isOwner || needsPasswordSetup) return (
     <main className="admin-login-page">
       <div className="admin-login-card">
         <a className="admin-login-back" href={storePath}>← العودة إلى المتجر</a>
-        <img
-          className="admin-logo-image"
-          src={`${import.meta.env.BASE_URL}drop-of-art-logo-v2.webp`}
-          alt="شعار قطرة فن DROP OF ART by Hadeel"
-          fetchPriority="high"
-          loading="eager"
-          decoding="async"
-          onError={(event)=>{event.currentTarget.hidden=true;const fallback=event.currentTarget.nextElementSibling;if(fallback)fallback.hidden=false;}}
-        />
-        <div className="admin-logo-fallback" hidden aria-label="قطرة فن DROP OF ART">
-          <strong>قطرة فن</strong><span>DROP OF ART</span><small>by Hadeel</small>
-        </div>
+        <img className="admin-logo-image" src={`${import.meta.env.BASE_URL}drop-of-art-logo-v2.webp`} alt="شعار قطرة فن DROP OF ART by Hadeel" fetchPriority="high" loading="eager" decoding="async" onError={(event)=>{event.currentTarget.hidden=true;const fallback=event.currentTarget.nextElementSibling;if(fallback)fallback.hidden=false;}} />
+        <div className="admin-logo-fallback" hidden aria-label="قطرة فن DROP OF ART"><strong>قطرة فن</strong><span>DROP OF ART</span><small>by Hadeel</small></div>
         <span className="admin-kicker">DROP OF ART · PRIVATE SPACE</span>
-        <h1>مرحباً هاديل</h1>
-        <p className="admin-login-intro">ادخلي إلى لوحة إدارة قطرة فن باستخدام حساب Google الخاص بالمالكة.</p>
-        <form className="admin-email-login" onSubmit={e=>{e.preventDefault();signInWithEmail();}}>
-          <label htmlFor="owner-email">البريد الإلكتروني للمالكة</label>
-          <input id="owner-email" type="email" autoComplete="email" inputMode="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="name@example.com" required />
-          <button className="admin-google-login" type="submit" disabled={busy}>
-            <span>{busy ? 'جارٍ إرسال رابط الدخول…' : 'إرسال رابط دخول آمن إلى البريد'}</span>
-          </button>
-        </form>
-        <div className="admin-login-divider"><span>أو</span></div>
-        <button className="admin-google-login" type="button" onClick={signInWithGoogle} disabled={busy}>
-          <span className="admin-google-mark" aria-hidden="true">G</span>
-          <span>المتابعة باستخدام Google</span>
-        </button>
-        {notice && <div className="admin-auth-guidance" role="status" aria-live="polite">
-          <p className="admin-notice">{notice}</p>
-          <a href="https://supabase.com/dashboard/project/syyuzmoqoetprkrjvxmg/auth/providers" target="_blank" rel="noopener noreferrer">فتح إعدادات Google في Supabase</a>
-          <small>Google Callback URL: https://syyuzmoqoetprkrjvxmg.supabase.co/auth/v1/callback</small>
-        </div>}
-        <small className="admin-login-foot"><LockKeyhole size={13}/> دخول خاص بحساب المالكة فقط · الحسابات الأخرى لا تملك صلاحية الإدارة</small>
+        {needsPasswordSetup && session && isOwner ? (
+          <>
+            <h1>أنشئي كلمة مرورك</h1>
+            <p className="admin-login-intro">هذه خطوة لمرة واحدة. بعد حفظها، ستدخلين إلى لوحة التحكم بكلمة المرور فقط.</p>
+            <form className="admin-email-login" onSubmit={e=>{e.preventDefault();setOwnerPassword(e.currentTarget.password.value);}}>
+              <label htmlFor="owner-new-password">كلمة المرور الجديدة</label>
+              <input id="owner-new-password" name="password" type="password" autoComplete="new-password" minLength={10} placeholder="10 أحرف أو أكثر" required />
+              <button className="admin-google-login" type="submit" disabled={busy}><span>{busy?'جارٍ حفظ كلمة المرور…':'حفظ كلمة المرور وفتح اللوحة'}</span></button>
+            </form>
+          </>
+        ) : (
+          <>
+            <h1>مرحباً هاديل</h1>
+            <p className="admin-login-intro">أدخلي كلمة مرور المالكة لفتح لوحة التحكم.</p>
+            <form className="admin-email-login" onSubmit={e=>{e.preventDefault();signInWithPassword(e.currentTarget.password.value);}}>
+              <label htmlFor="owner-password">كلمة المرور</label>
+              <input id="owner-password" name="password" type="password" autoComplete="current-password" placeholder="كلمة المرور" required />
+              <button className="admin-google-login" type="submit" disabled={busy}><span>{busy?'جارٍ تسجيل الدخول…':'دخول إلى لوحة التحكم'}</span></button>
+            </form>
+            {!localStorage.getItem('doa-owner-email') && (
+              <form className="admin-email-login" onSubmit={e=>{e.preventDefault();signInWithEmail();}}>
+                <label htmlFor="owner-email">تفعيل أول مرة فقط — بريد المالكة</label>
+                <input id="owner-email" type="email" autoComplete="email" inputMode="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="البريد الإلكتروني" required />
+                <button className="admin-google-login" type="submit" disabled={busy}><span>إرسال رابط التفعيل الأول</span></button>
+              </form>
+            )}
+          </>
+        )}
+        {notice && <div className="admin-auth-guidance" role="status" aria-live="polite"><p className="admin-notice">{notice}</p></div>}
+        <small className="admin-login-foot"><LockKeyhole size={13}/> دخول خاص بحساب المالكة فقط · لا يمكن للحسابات الأخرى إدارة المتجر</small>
       </div>
     </main>
   );
