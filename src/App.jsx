@@ -49,6 +49,19 @@ export default function App(){
   const [checkoutOpen,setCheckoutOpen]=useState(false);
   const [placingOrder,setPlacingOrder]=useState(false);
   const [customer,setCustomer]=useState({name:'',phone:'',city:'',address:'',notes:''});
+  const [messageForm,setMessageForm]=useState({name:'',phone:'',email:'',subject:'',message:''});
+  const [customForm,setCustomForm]=useState({name:'',phone:'',email:'',idea:'',size:'',colors:'',budget:''});
+  const [contactFile,setContactFile]=useState(null);
+  const [customFile,setCustomFile]=useState(null);
+  const [contactBusy,setContactBusy]=useState(false);
+  const [customBusy,setCustomBusy]=useState(false);
+  const [newsletterBusy,setNewsletterBusy]=useState(false);
+  const [contactNotice,setContactNotice]=useState('');
+  const [customNotice,setCustomNotice]=useState('');
+  const [newsletterNotice,setNewsletterNotice]=useState('');
+  const [newsletterEmail,setNewsletterEmail]=useState('');
+  const [faqOpen,setFaqOpen]=useState(0);
+  const [websiteTrap,setWebsiteTrap]=useState('');
   const [whatsapp,setWhatsapp]=useState(WA);
   const [deliveryFee,setDeliveryFee]=useState(0);
   const [instagramUrl,setInstagramUrl]=useState('');
@@ -257,6 +270,50 @@ export default function App(){
   const copy = COPY[lang];
   const direction = lang === 'ar' ? 'rtl' : 'ltr';
   const categoryText = value => (lang === 'en' ? (CATEGORY_EN[value] || value) : value);
+  async function encodeCustomerFile(file){
+    if(!file)return null;
+    if(!['image/jpeg','image/png','image/webp'].includes(file.type))throw new Error(lang==='ar'?'اختاري صورة بصيغة JPG أو PNG أو WebP.':'Choose a JPG, PNG or WebP image.');
+    if(file.size>5*1024*1024)throw new Error(lang==='ar'?'حجم الصورة يجب ألا يتجاوز 5MB.':'Image size must be 5MB or less.');
+    return await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve({name:file.name,type:file.type,data:reader.result});reader.onerror=()=>reject(new Error('تعذّرت قراءة الصورة.'));reader.readAsDataURL(file);});
+  }
+  async function sendCustomerSubmission(kind,payload,file){
+    if(!supabase)throw new Error(lang==='ar'?'الخدمة غير متصلة حالياً.':'The service is not connected.');
+    const {data,error}=await supabase.functions.invoke('customer-submissions',{body:{kind,payload,file:await encodeCustomerFile(file),website:websiteTrap}});
+    if(error)throw error;
+    if(data?.error)throw new Error(data.error);
+    if(!data?.ok)throw new Error(lang==='ar'?'تعذّر حفظ الطلب.':'Could not save your request.');
+  }
+  async function submitMessage(e){
+    e.preventDefault();if(contactBusy)return;setContactBusy(true);setContactNotice('');
+    try{await sendCustomerSubmission('message',messageForm,contactFile);setMessageForm({name:'',phone:'',email:'',subject:'',message:''});setContactFile(null);setWebsiteTrap('');setContactNotice(lang==='ar'?'وصلتنا رسالتك بنجاح. سنتواصل معك قريباً.':'Your message was received. We will get back to you soon.');}
+    catch(error){setContactNotice(error.message|| (lang==='ar'?'تعذّر إرسال الرسالة. حاولي مجدداً.':'Could not send the message. Please try again.'));}
+    finally{setContactBusy(false);}
+  }
+  async function submitCustomRequest(e){
+    e.preventDefault();if(customBusy)return;setCustomBusy(true);setCustomNotice('');
+    try{await sendCustomerSubmission('custom_request',customForm,customFile);setCustomForm({name:'',phone:'',email:'',idea:'',size:'',colors:'',budget:''});setCustomFile(null);setWebsiteTrap('');setCustomNotice(lang==='ar'?'تم استلام طلبك المخصص. سنتواصل معك لمناقشة التفاصيل.':'Your custom request was received. We will contact you to discuss the details.');}
+    catch(error){setCustomNotice(error.message|| (lang==='ar'?'تعذّر إرسال الطلب. حاولي مجدداً.':'Could not send the request. Please try again.'));}
+    finally{setCustomBusy(false);}
+  }
+  async function subscribeNewsletter(e){
+    e.preventDefault();if(newsletterBusy)return;setNewsletterBusy(true);setNewsletterNotice('');
+    try{await sendCustomerSubmission('newsletter',{email:newsletterEmail},null);setNewsletterEmail('');setNewsletterNotice(lang==='ar'?'تم تسجيل بريدك الإلكتروني بنجاح.':'You are subscribed successfully.');}
+    catch(error){setNewsletterNotice(error.message|| (lang==='ar'?'تعذّر التسجيل حالياً.':'Could not subscribe right now.'));}
+    finally{setNewsletterBusy(false);}
+  }
+  const faqItems=lang==='ar'?[
+    ['كيف يتم تأكيد الطلب والتوصيل؟','بعد إرسال الطلب، نتابع معك عبر واتساب لتأكيد القطع والعنوان وتفاصيل التوصيل قبل التجهيز.'],
+    ['ما طرق الدفع المتاحة؟','طريقة الدفع المعروضة حالياً هي الدفع عند الاستلام.'],
+    ['هل يمكن طلب قطعة بتصميم خاص؟','نعم، أرسلي فكرة القطعة والمقاس والألوان والميزانية التقريبية من نموذج الطلب المخصص.'],
+    ['كيف أعتني بقطع الجبس والريزن؟','تختلف العناية حسب الخامة والتشطيب؛ راجعي تعليمات العناية الموجودة في تفاصيل كل قطعة أو اسألي فريق قطرة فن.'],
+    ['ماذا لو أردت تعديل أو إلغاء طلب؟','تواصلي معنا عبر واتساب بأسرع وقت، وسنراجع حالة الطلب وإمكانية التعديل.']
+  ]:[
+    ['How are orders and delivery confirmed?','After you submit an order, we follow up on WhatsApp to confirm the pieces, address and delivery details before preparation.'],
+    ['Which payment methods are available?','Cash on delivery is currently the payment method shown at checkout.'],
+    ['Can I request a custom piece?','Yes. Share your idea, size, colors and approximate budget through the custom request form.'],
+    ['How should I care for gypsum and resin pieces?','Care depends on the material and finish. Check each product’s care notes or contact us for guidance.'],
+    ['Can I change or cancel an order?','Contact us on WhatsApp as soon as possible and we will review the order status and available options.']
+  ];
   async function checkout(e){
     e.preventDefault();
     if(!supabase){setNotice(lang==='en'?'The store is not connected to the database.':'المتجر غير متصل بقاعدة البيانات حالياً.');return;}
@@ -388,7 +445,44 @@ export default function App(){
       <div><span className="eyebrow">{copy.ourStory}</span><h2>{copy.storyTitle}</h2><p>{copy.storyBody}</p><a className="story-cta" href="#brand-intro">{lang==='ar'?'اكتشفي قصتنا':'Our story'}<ArrowLeft size={16}/></a></div>
     </section>
 
-    <footer id="contact">
+    <section className="contact-experience" id="contact" data-reveal>
+      <div className="contact-heading"><span className="eyebrow">{lang==='ar'?'نحن هنا لمساعدتك':'WE ARE HERE TO HELP'}</span><h2>{lang==='ar'?'خلّينا نحكي عن فكرتك':'Let’s talk about your idea'}</h2><p>{lang==='ar'?'للاستفسارات أو لطلب قطعة مصمّمة خصيصاً لك، يسعدنا أن نسمع منك.':'For questions or a piece made especially for you, we would love to hear from you.'}</p></div>
+      <div className="contact-layout">
+        <form className="customer-form contact-form" onSubmit={submitMessage}>
+          <div className="form-section-title"><span>01</span><div><b>{lang==='ar'?'أرسلي رسالة':'Send a message'}</b><small>{lang==='ar'?'سنراجع رسالتك ونتواصل معك.':'We will review your message and get back to you.'}</small></div></div>
+          <div className="customer-form-grid">
+            <label>{lang==='ar'?'الاسم':'Name'}<input required maxLength={100} value={messageForm.name} onChange={e=>setMessageForm({...messageForm,name:e.target.value})}/></label>
+            <label>{lang==='ar'?'رقم الهاتف':'Phone'}<input required type="tel" inputMode="tel" maxLength={40} value={messageForm.phone} onChange={e=>setMessageForm({...messageForm,phone:e.target.value})}/></label>
+            <label className="form-wide">{lang==='ar'?'البريد الإلكتروني (اختياري)':'Email (optional)'}<input type="email" maxLength={180} value={messageForm.email} onChange={e=>setMessageForm({...messageForm,email:e.target.value})}/></label>
+            <label className="form-wide">{lang==='ar'?'الموضوع':'Subject'}<input required maxLength={140} value={messageForm.subject} onChange={e=>setMessageForm({...messageForm,subject:e.target.value})}/></label>
+            <label className="form-wide">{lang==='ar'?'رسالتك':'Your message'}<textarea required rows="4" maxLength={3000} value={messageForm.message} onChange={e=>setMessageForm({...messageForm,message:e.target.value})}/></label>
+            <label className="form-wide file-field">{lang==='ar'?'صورة مرفقة (اختياري، حتى 5MB)':'Attach a photo (optional, up to 5MB)'}<input type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>setContactFile(e.target.files?.[0]||null)}/></label>
+          </div>
+          <label className="website-trap" aria-hidden="true">Website<input tabIndex="-1" autoComplete="off" value={websiteTrap} onChange={e=>setWebsiteTrap(e.target.value)}/></label>
+          <button className="primary customer-submit" disabled={contactBusy}>{contactBusy?(lang==='ar'?'جارٍ الإرسال…':'Sending…'):(lang==='ar'?'إرسال الرسالة':'Send message')}<ArrowLeft size={16}/></button>
+          {contactNotice&&<p className="form-feedback" role="status">{contactNotice}</p>}
+        </form>
+        <form className="customer-form custom-request-form" onSubmit={submitCustomRequest}>
+          <div className="form-section-title"><span>02</span><div><b>{lang==='ar'?'اطلبي قطعة خاصة':'Request a custom piece'}</b><small>{lang==='ar'?'حوّلي فكرتك إلى قطعة فنية.':'Let’s turn your idea into a handmade piece.'}</small></div></div>
+          <div className="customer-form-grid">
+            <label>{lang==='ar'?'الاسم':'Name'}<input required maxLength={100} value={customForm.name} onChange={e=>setCustomForm({...customForm,name:e.target.value})}/></label>
+            <label>{lang==='ar'?'رقم الهاتف':'Phone'}<input required type="tel" inputMode="tel" maxLength={40} value={customForm.phone} onChange={e=>setCustomForm({...customForm,phone:e.target.value})}/></label>
+            <label className="form-wide">{lang==='ar'?'البريد الإلكتروني (اختياري)':'Email (optional)'}<input type="email" maxLength={180} value={customForm.email} onChange={e=>setCustomForm({...customForm,email:e.target.value})}/></label>
+            <label className="form-wide">{lang==='ar'?'احكي لنا عن فكرتك':'Tell us about your idea'}<textarea required rows="4" maxLength={2500} value={customForm.idea} onChange={e=>setCustomForm({...customForm,idea:e.target.value})} placeholder={lang==='ar'?'ما القطعة التي تتخيلينها؟':'What would you like us to create?'}/></label>
+            <label>{lang==='ar'?'المقاس':'Size'}<input maxLength={160} value={customForm.size} onChange={e=>setCustomForm({...customForm,size:e.target.value})}/></label>
+            <label>{lang==='ar'?'الألوان':'Colors'}<input maxLength={180} value={customForm.colors} onChange={e=>setCustomForm({...customForm,colors:e.target.value})}/></label>
+            <label className="form-wide">{lang==='ar'?'الميزانية التقريبية (اختياري)':'Approximate budget (optional)'}<input maxLength={100} value={customForm.budget} onChange={e=>setCustomForm({...customForm,budget:e.target.value})}/></label>
+            <label className="form-wide file-field">{lang==='ar'?'صورة مرجعية (اختياري، حتى 5MB)':'Reference photo (optional, up to 5MB)'}<input type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>setCustomFile(e.target.files?.[0]||null)}/></label>
+          </div>
+          <label className="website-trap" aria-hidden="true">Website<input tabIndex="-1" autoComplete="off" value={websiteTrap} onChange={e=>setWebsiteTrap(e.target.value)}/></label>
+          <button className="primary customer-submit" disabled={customBusy}>{customBusy?(lang==='ar'?'جارٍ الإرسال…':'Sending…'):(lang==='ar'?'إرسال طلب خاص':'Send custom request')}<ArrowLeft size={16}/></button>
+          {customNotice&&<p className="form-feedback" role="status">{customNotice}</p>}
+        </form>
+      </div>
+      <div className="faq-block"><div><span className="eyebrow">{lang==='ar'?'معلومات تهمك':'HELP & DETAILS'}</span><h3>{lang==='ar'?'أسئلة متكررة':'Frequently asked questions'}</h3></div><div className="faq-list">{faqItems.map(([question,answer],index)=><article className={faqOpen===index?'faq-item is-open':'faq-item'} key={question}><button type="button" onClick={()=>setFaqOpen(faqOpen===index?-1:index)} aria-expanded={faqOpen===index}><span>{question}</span><i>{faqOpen===index?'−':'+'}</i></button>{faqOpen===index&&<p>{answer}</p>}</article>)}</div></div>
+    </section>
+
+    <footer>
       <img className="footer-logo" src={BASE_PATH + '/drop-of-art-logo-v2.webp'} alt="Drop of Art by Hadeel"/>
       <p>{copy.slogan}</p>
       <div className="footer-social-icons" aria-label={lang==="ar"?"مواقع التواصل الاجتماعي":"Social media"}>
@@ -396,6 +490,7 @@ export default function App(){
         {tiktokUrl&&<a href={tiktokUrl} target="_blank" rel="noreferrer" aria-label="TikTok" title="TikTok"><Music2/></a>}
         <a href={`https://wa.me/${whatsapp}`} target="_blank" rel="noreferrer" aria-label="WhatsApp" title="WhatsApp"><MessageCircle/></a>
       </div>
+      <form className="newsletter-form" onSubmit={subscribeNewsletter}><label htmlFor="newsletter-email">{lang==='ar'?'رسائل خفيفة عن القطع الجديدة':'A little note when new pieces arrive'}</label><div><input id="newsletter-email" required type="email" maxLength={180} value={newsletterEmail} onChange={e=>setNewsletterEmail(e.target.value)} placeholder={lang==='ar'?'بريدك الإلكتروني':'Your email address'}/><button disabled={newsletterBusy}>{newsletterBusy?(lang==='ar'?'…':'…'):(lang==='ar'?'اشتركي':'Subscribe')}</button></div>{newsletterNotice&&<small role="status">{newsletterNotice}</small>}</form>
       <div className="footer-signature" dir="ltr">By Hadeel Deeb</div>
       <small className="copyright">© 2026 DROP OF ART · MADE WITH LOVE IN LEBANON</small>
     </footer>
