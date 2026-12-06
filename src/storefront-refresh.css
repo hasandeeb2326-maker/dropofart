@@ -1268,3 +1268,8 @@ body{background:#faf8f3}
  .hero-modern:before{animation:none}
  .craft-marquee-track{animation:none}
 }
+
+
+/* Fixed chat access: keep above content, drawers and mobile safe-area */
+.whatsapp-float{z-index:120;position:fixed;right:max(14px,env(safe-area-inset-right));bottom:max(14px,calc(env(safe-area-inset-bottom) + 12px));visibility:visible;opacity:1;pointer-events:auto;isolation:isolate}
+@media(max-width:760px){.whatsapp-float{z-index:120;right:14px;bottom:calc(env(safe-area-inset-bottom) + 16px);min-height:48px;box-shadow:0 10px 28px rgba(48,67,43,.3)}}
