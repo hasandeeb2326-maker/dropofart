@@ -269,15 +269,15 @@ export default function App(){
     </header>
 
     <section className="hero hero-modern luxury-hero">
-      <div className="hero-copy" data-reveal>
-        <span className="eyebrow"><span className="eyebrow-rule"></span>{lang==='ar'?'فنّ يدوي، بروح لبنانية':'HANDCRAFTED IN LEBANON'}</span>
-        <h1>{lang==='ar'?<>كل قطعة إلها حكاية،<br/><em>وكل تفصيل فيه فن.</em></>:<>Every piece<br/><em>tells a story.</em></>}</h1>
-        <p>{lang==='ar'?'قطع جبس وريزن وهدايا مصنوعة يدوياً، بتفاصيل مدروسة ولمسة شخصية تبقى معك.':'Handmade gypsum, resin art and thoughtful gifts, shaped with care and made to become part of your story.'}</p>
-        <div className="hero-actions">
+      <div className="hero-copy">
+        <span className="eyebrow" data-reveal style={{"--reveal-delay":"100ms"}}><span className="eyebrow-rule"></span>{lang==='ar'?'فنّ يدوي، بروح لبنانية':'HANDCRAFTED IN LEBANON'}</span>
+        <h1 data-reveal style={{"--reveal-delay":"200ms"}}>{lang==='ar'?<>كل قطعة إلها حكاية،<br/><em>وكل تفصيل فيه فن.</em></>:<>Every piece<br/><em>tells a story.</em></>}</h1>
+        <p data-reveal style={{"--reveal-delay":"300ms"}}>{lang==='ar'?'قطع جبس وريزن وهدايا مصنوعة يدوياً، بتفاصيل مدروسة ولمسة شخصية تبقى معك.':'Handmade gypsum, resin art and thoughtful gifts, shaped with care and made to become part of your story.'}</p>
+        <div className="hero-actions" data-reveal style={{"--reveal-delay":"400ms"}}>
           <a className="primary hero-cta" href="#shop">{lang==='ar'?'اكتشفي القطع':'Shop vases'}<ArrowLeft size={17}/></a>
           <a className="hero-whatsapp-cta" href={`https://wa.me/${whatsapp}?text=${encodeURIComponent(lang==='ar'?'مرحباً، أود الاستفسار عن قطع قطرة فن.':'Hello, I would love to know more about Drop of Art pieces.')}`} target="_blank" rel="noreferrer"><MessageCircle size={17}/>{lang==='ar'?'اطلبي عبر واتساب':'Order on WhatsApp'}</a>
         </div>
-        <div className="hero-note">{lang==='ar'?'مصنوعة على مهل، لتبقى طويلاً.':'Thoughtfully made. Beautifully kept.'}</div>
+        <div className="hero-note" data-reveal style={{"--reveal-delay":"500ms"}}>{lang==='ar'?'مصنوعة على مهل، لتبقى طويلاً.':'Thoughtfully made. Beautifully kept.'}</div>
       </div>
       <div className="hero-vase-stage" data-reveal aria-label={lang==='ar'?'مزهرية فنية من الجبس':'Handmade gypsum vase composition'}>
         <div className="vase-arch"></div><span className="vase-stage-index">COLLECTION Nº 01 <i>—</i> HANDMADE OBJECTS</span>
@@ -293,7 +293,7 @@ export default function App(){
       <div className="featured-vases-heading"><div><span className="eyebrow">{lang==='ar'?'المجموعة الأولى':'THE SIGNATURE COLLECTION'}</span><h2>{lang==='ar'?'مزهريات الجبس':'Gypsum Vases'}</h2><p>{lang==='ar'?'أشكال فنية هادئة، صُنعت لتضيف لمسة دافئة إلى مساحتك.':'Sculptural forms and quiet details, made to bring warmth to your space.'}</p></div><a href="#shop">{lang==='ar'?'تصفّحي المجموعة':'Explore the collection'}<ArrowLeft size={16}/></a></div>
       {featuredVases.length===0?<div className="featured-empty"><span>01</span><div><b>{lang==='ar'?'قطع جديدة قريباً':'New pieces coming soon'}</b><p>{lang==='ar'?'نحضّر المجموعة بعناية. ستظهر هنا القطع الحقيقية فور توفرها.':'We are preparing this collection with care. Real pieces will appear here as soon as they are available.'}</p></div></div>:<div className="product-grid featured-vases-grid">{featuredVases.map((p,index)=><article className="product-card" data-reveal style={{'--reveal-delay':`${index*100}ms`}} key={p.id}><button className="product-visual" onClick={()=>openProduct(p)} aria-label={copy.details}>{p.image_url?<img loading="lazy" src={p.image_url} alt={lang==='en'?(p.name_en||p.name_ar):p.name_ar}/>:<div className="placeholder-art"><Sparkles/></div>}<span className="product-view-label">{copy.details}<ArrowUpLeft size={15}/></span></button><div className="product-meta"><div className="product-copy"><span className="product-category">{lang==='en'?(p.category_en||'Gypsum Art'):(p.category||'فن الجفصين')}</span><button className="product-title" onClick={()=>openProduct(p)}>{lang==='en'?(p.name_en||p.name_ar):p.name_ar}</button></div><div className="product-price"><b>{money(priceFor(p))}</b></div><button className="quick-add" onClick={()=>addToCart(p)}><Plus size={16}/>{copy.add}</button></div></article>)}</div>}
     </section>
-    <section className="brand-intro" data-reveal>
+    <section className="brand-intro" id="brand-intro" data-reveal>
       <div className="brand-intro-kicker"><span>01 / {lang==='ar'?'الحكاية':'THE STORY'}</span><i>✦</i><span>{lang==='ar'?'قطرة فن':'DROP OF ART'}</span></div>
       <div className="brand-intro-main">
         <div className="brand-intro-heading"><span className="eyebrow">{lang==='ar'?'أكثر من مجرد هدية':'MORE THAN A GIFT'}</span><h2>{lang==='ar'?<>نحوّل التفاصيل الصغيرة<br/><em>إلى حكايات تبقى.</em></>:<>We turn little details<br/><em>into stories that stay.</em></>}</h2></div>
@@ -318,7 +318,7 @@ export default function App(){
 
     <section className="story" id="story" data-reveal>
       <div className="story-logo-wrap"><img src={BASE_PATH + '/drop-of-art-logo-v2.webp'} alt="Drop of Art"/></div>
-      <div><span className="eyebrow">{copy.ourStory}</span><h2>{copy.storyTitle}</h2><p>{copy.storyBody}</p></div>
+      <div><span className="eyebrow">{copy.ourStory}</span><h2>{copy.storyTitle}</h2><p>{copy.storyBody}</p><a className="story-cta" href="#brand-intro">{lang==='ar'?'اكتشفي قصتنا':'Our story'}<ArrowLeft size={16}/></a></div>
     </section>
 
     <footer id="contact">
