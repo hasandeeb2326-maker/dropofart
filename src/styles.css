@@ -257,3 +257,12 @@
  .admin-logo-image{width:min(290px,94%);min-height:160px;max-height:220px;margin-bottom:13px}
  .admin-auth-guidance{padding:12px 11px}
 }
+
+/* Versioned official logo: explicit sizing avoids a blank reserved image slot */
+.admin-logo-image{display:block!important;visibility:visible!important;opacity:1!important;width:min(280px,82vw)!important;height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:420/417;object-fit:contain;flex:0 0 auto;align-self:center;margin:2px auto 14px}
+.admin-logo-fallback{width:min(280px,82vw);min-height:112px;margin:2px auto 14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:1px solid #d7c8ad;border-radius:18px;background:#f4e9df;color:#51483e}
+.admin-logo-fallback[hidden]{display:none}
+.admin-logo-fallback strong{font:700 34px Amiri}
+.admin-logo-fallback span{font:700 12px 'DM Sans',sans-serif;letter-spacing:3px}
+.admin-logo-fallback small{font:italic 14px Amiri;color:#8c7669}
+@media(max-width:520px){.admin-logo-image{width:min(250px,78vw)!important;margin-bottom:12px}.admin-logo-fallback{width:min(250px,78vw)}}
