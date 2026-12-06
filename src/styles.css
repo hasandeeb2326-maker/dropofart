@@ -1083,3 +1083,48 @@ footer>p{color:#E2D2B9;font:italic 20px 'Cormorant Garamond','Tajawal',serif}
  .site .craft-marquee-track{animation:none!important}
  .site .vase-photo{animation:none!important}
 }
+
+
+/* UI/UX Pro Max — mobile interaction and accessibility pass */
+.site .chip,
+.site .sort-select,
+.site .product-modal-close,
+.site .product-thumbs button,
+.site .qty button,
+.site .drawer-head .icon-btn,
+.site .toast button,
+.site .back-to-top {
+  min-width:44px;
+  min-height:44px;
+}
+.site .chip { display:inline-flex;align-items:center;justify-content:center; }
+.site .catalog-toolbar .chips { gap:8px; }
+.site .qty { gap:8px; }
+.site .qty button {
+  width:44px;height:44px;border-radius:12px;
+  display:inline-grid;place-items:center;
+  border:1px solid rgba(138,106,43,.28);
+  background:rgba(255,253,249,.72);
+  color:var(--doa-taupe);
+  font-size:18px;
+  transition:background .2s ease,color .2s ease,border-color .2s ease;
+}
+.site .qty button:hover { background:var(--doa-taupe);color:var(--doa-ivory);border-color:var(--doa-taupe); }
+.site .product-modal-close { width:44px;height:44px; }
+.site .product-thumbs button { width:68px;height:68px;flex-basis:68px; }
+.site .product-view-label { min-height:36px;display:inline-flex;align-items:center;gap:7px; }
+.site .whatsapp-float { bottom:calc(22px + env(safe-area-inset-bottom,0px)); }
+.site .back-to-top { bottom:calc(24px + env(safe-area-inset-bottom,0px)); }
+.site .cart-drawer { padding-bottom:calc(25px + env(safe-area-inset-bottom,0px)); }
+.site .craft-marquee:hover .craft-marquee-track { animation-play-state:paused; }
+.site button:active,.site a:active { transform:scale(.98); }
+@media(max-width:650px) {
+  .site .whatsapp-float { bottom:calc(14px + env(safe-area-inset-bottom,0px)); }
+  .site .back-to-top { bottom:calc(15px + env(safe-area-inset-bottom,0px)); }
+  .site .catalog-toolbar .chips { gap:8px; }
+  .site .product-modal-close { top:12px;left:12px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .site button:active,.site a:active { transform:none; }
+  .site .craft-marquee:hover .craft-marquee-track { animation:none; }
+}
