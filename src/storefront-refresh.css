@@ -728,3 +728,11 @@ body,button,input,textarea,select,p,small,label,.nav,.chip,.product-copy,.admin-
 @media(prefers-reduced-motion:reduce){
   .mobile-menu{transition:none!important}
 }
+
+
+/* Footer social marks: icon-only placeholders; the owner can add links later. */
+.footer-social-icons{display:flex;align-items:center;justify-content:center;gap:13px;margin:24px auto 8px}
+.footer-social-icons span{width:46px;height:46px;display:grid;place-items:center;border:1px solid rgba(198,173,122,.55);border-radius:50%;background:rgba(255,253,249,.08);color:#e8d9bf;transition:transform .22s ease,border-color .22s ease,background .22s ease}
+.footer-social-icons span svg{width:20px;height:20px;stroke-width:1.7}
+.footer-social-icons span:hover{transform:translateY(-3px);border-color:#d6bb83;background:rgba(255,255,255,.12)}
+@media(prefers-reduced-motion:reduce){.footer-social-icons span{transition:none}}
