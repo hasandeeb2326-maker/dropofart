@@ -276,14 +276,31 @@ export default function App(){
         <div className="hero-note">{copy.heroNote}</div>
       </div>
       <div className="hero-art hero-logo-art" data-reveal>
+        <div className="hero-orbit orbit-one"></div><div className="hero-orbit orbit-two"></div>
+        <span className="hero-floating-note note-top"><Sparkles size={14}/> {lang==='ar'?'تفاصيل تصنع الفرق':'Details that matter'}</span>
         <div className="hero-art-frame"><span className="frame-line frame-a"></span><span className="frame-line frame-b"></span><img src={BASE_PATH + '/drop-of-art-logo-v2.webp'} alt="Drop of Art by Hadeel"/></div>
         <span className="art-caption">{copy.handmade} <i>✦</i> {copy.heartmade}</span>
+        <span className="hero-floating-note note-bottom">{lang==='ar'?'من لبنان، بكل حب':'From Lebanon, with love'} <span>✦</span></span>
       </div>
       <span className="hero-watermark" aria-hidden="true">DROP OF ART</span>
+      <span className="hero-scroll-hint"><i></i>{lang==='ar'?'اكتشفي الحكاية':'SCROLL TO DISCOVER'}</span>
     </section>
 
     <section className="trust-strip" data-reveal>
       <span>✦ {copy.trust1}</span><span>✦ {copy.trust2}</span><span>✦ {copy.trust3}</span><span>✦ {copy.trust4}</span>
+    </section>
+
+    <section className="brand-intro" data-reveal>
+      <div className="brand-intro-kicker"><span>01 / {lang==='ar'?'الحكاية':'THE STORY'}</span><i>✦</i><span>{lang==='ar'?'قطرة فن':'DROP OF ART'}</span></div>
+      <div className="brand-intro-main">
+        <div className="brand-intro-heading"><span className="eyebrow">{lang==='ar'?'أكثر من مجرد هدية':'MORE THAN A GIFT'}</span><h2>{lang==='ar'?<>نحوّل التفاصيل الصغيرة<br/><em>إلى حكايات تبقى.</em></>:<>We turn little details<br/><em>into stories that stay.</em></>}</h2></div>
+        <div className="brand-intro-copy"><p>{lang==='ar'?'قطرة فن علامة لبنانية للحرف اليدوية والهدايا الفنية. نؤمن أن الجمال يسكن في التفاصيل، لذلك نصنع قطعاً تحمل لمسة شخصية وروحاً دافئة، لترافق لحظاتكم وتحوّلها إلى ذكريات.':'Drop of Art is a Lebanese handmade art and gifting brand. We believe beauty lives in the details, creating thoughtful pieces with a personal touch and a warm spirit — made to accompany your moments and become lasting memories.'}</p><a href="#story">{lang==='ar'?'اكتشفي حكايتنا':'Discover our story'} <ArrowLeft size={16}/></a></div>
+      </div>
+      <div className="brand-values">
+        <article><span>01</span><b>{lang==='ar'?'صُنع بحب':'Made with care'}</b><p>{lang==='ar'?'كل قطعة تبدأ بفكرة ولمسة من القلب.':'Every piece begins with an idea and a thoughtful touch.'}</p></article>
+        <article><span>02</span><b>{lang==='ar'?'تفاصيل تشبهك':'Made personal'}</b><p>{lang==='ar'?'مساحة للتخصيص لتكون هديتك أقرب إليك.':'Personal touches that make each gift feel like yours.'}</p></article>
+        <article><span>03</span><b>{lang==='ar'?'روح لبنانية':'Lebanese spirit'}</b><p>{lang==='ar'?'إبداع وحرف يدوية بروح من لبنان.':'Creative handmade work with a spirit rooted in Lebanon.'}</p></article>
+      </div>
     </section>
 
     <section className="shop-section" id="shop" data-reveal>
