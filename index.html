@@ -7,14 +7,19 @@
     <meta name="description" content="قطرة فن | DROP OF ART by Hadeel — فنون يدوية وهدايا مخصصة بتفاصيل لبنانية، مصنوعة بحب في لبنان." />
     <meta name="color-scheme" content="light" />
     <meta name="robots" content="index,follow" />
+    <link rel="canonical" href="https://hasandeeb2326-maker.github.io/dropofart/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="DROP OF ART" />
     <meta property="og:title" content="قطرة فن | DROP OF ART by Hadeel" />
     <meta property="og:description" content="كل قطعة إلها حكاية... وكل تفصيل فيه لمسة فن." />
     <meta property="og:locale" content="ar_LB" />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:url" content="https://hasandeeb2326-maker.github.io/dropofart/" />
+    <meta property="og:image" content="https://hasandeeb2326-maker.github.io/dropofart/drop-of-art-logo-v2.webp" />
+    <meta property="og:image:alt" content="شعار قطرة فن | DROP OF ART by Hadeel" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="قطرة فن | DROP OF ART" />
     <meta name="twitter:description" content="قطع فنية وهدايا يدوية مصنوعة بحب في لبنان." />
+    <meta name="twitter:image" content="https://hasandeeb2326-maker.github.io/dropofart/drop-of-art-logo-v2.webp" />
     <title>قطرة فن | DROP OF ART by Hadeel</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -22,13 +27,27 @@
     <script src="%BASE_URL%config.js"></script>
     <style>
       html,body{margin:0;min-height:100%;background:#f8f5ef}
-      .boot-message{min-height:100vh;display:grid;place-content:center;text-align:center;padding:24px;box-sizing:border-box;color:#51483e;font-family:Arial,sans-serif}
-      .boot-message b{font-size:22px;margin-bottom:10px}
-      .boot-message p{font-size:14px;color:#82796d;line-height:1.8}
+      .boot-message{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;box-sizing:border-box;color:#51483e;font-family:Arial,sans-serif}
+      .boot-logo{width:112px;height:112px;object-fit:contain;animation:drop-arrive 1.15s cubic-bezier(.2,.75,.25,1) both,drop-breathe 2.8s ease-in-out 1.15s infinite}
+      .boot-message b{font-family:Georgia,serif;font-size:23px;font-weight:600;letter-spacing:.04em}
+      .boot-message p{font-size:14px;color:#82796d;line-height:1.8;margin:0}
+      .boot-dot{width:5px;height:5px;border-radius:50%;background:#c9a45c;box-shadow:0 0 0 5px #c9a45c18;animation:dot-pulse 1.2s ease-in-out infinite}
+      @keyframes drop-arrive{0%{opacity:0;transform:translateY(-18px) scale(.88);filter:blur(5px)}70%{opacity:1;transform:translateY(3px) scale(1.03);filter:blur(0)}100%{opacity:1;transform:translateY(0) scale(1)}}
+      @keyframes drop-breathe{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+      @keyframes dot-pulse{0%,100%{opacity:.35;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}
+      @media(prefers-reduced-motion:reduce){.boot-logo,.boot-dot{animation:none}}
     </style>
   </head>
   <body>
-    <div id="root"><div class="boot-message"><b>قطرة فن | DROP OF ART</b><p>جارٍ تحميل المتجر…</p></div></div>
+    <div id="root">
+      <div class="boot-message" role="status" aria-live="polite">
+        <img class="boot-logo" src="%BASE_URL%drop-of-art-logo-v2.webp" alt="قطرة فن | DROP OF ART" />
+        <b>قطرة فن | DROP OF ART</b>
+        <p>لحظات ونفتح لكِ أبواب الحكاية الفنية…</p>
+        <span class="boot-dot" aria-hidden="true"></span>
+      </div>
+    </div>
+    <noscript><p dir="rtl">لتصفّح متجر قطرة فن، يرجى تفعيل JavaScript في المتصفح.</p></noscript>
     <script type="module" src="/src/main.jsx"></script>
     <script>
       window.setTimeout(function(){
