@@ -1068,4 +1068,4 @@ body,button,input,textarea,select,p,small,label,.nav,.chip,.product-copy,.admin-
 
 
 .footer-working-hours{margin:14px auto 0;color:#c6ad7a;font-size:11px;letter-spacing:.03em;text-align:center}
-.admin-settings-form textarea{width:100%;min-height:82px;padding:11px 13px;border:1px solid var(--admin-border,#e8e1d6);border-radius:10px;background:#fffdf9;color:#5e554b;font:400 12px/1.7 inherit;resize:vertical}
+.admin-settings-form textarea{width:100%;min-height:82px;padding:11px 13px;border:1px solid var(--admin-border,#e8e1d6);border-radius:10px;background:#fffdf9;color:#5e554b;font:inherit;font-size:12px;line-height:1.7;resize:vertical}
