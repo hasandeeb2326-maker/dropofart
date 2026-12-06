@@ -1065,3 +1065,7 @@ body,button,input,textarea,select,p,small,label,.nav,.chip,.product-copy,.admin-
 @media(max-width:850px){.contact-layout{grid-template-columns:1fr;max-width:650px}.faq-block{grid-template-columns:1fr;gap:14px;max-width:650px}}
 @media(max-width:520px){.contact-experience{padding-inline:15px}.customer-form{padding:20px 15px;border-radius:16px}.customer-form-grid{grid-template-columns:1fr;gap:13px}.customer-form-grid .form-wide{grid-column:auto}.form-section-title b{font-size:19px}.faq-item>button{font-size:12px}.newsletter-form{margin-top:20px}}
 @media(prefers-reduced-motion:reduce){.customer-form input,.customer-form textarea,.faq-item>button i{transition:none!important}}
+
+
+.footer-working-hours{margin:14px auto 0;color:#c6ad7a;font-size:11px;letter-spacing:.03em;text-align:center}
+.admin-settings-form textarea{width:100%;min-height:82px;padding:11px 13px;border:1px solid var(--admin-border,#e8e1d6);border-radius:10px;background:#fffdf9;color:#5e554b;font:400 12px/1.7 inherit;resize:vertical}
