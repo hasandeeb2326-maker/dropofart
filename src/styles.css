@@ -1058,3 +1058,28 @@ footer>p{color:#E2D2B9;font:italic 20px 'Cormorant Garamond','Tajawal',serif}
 .story-cta{display:inline-flex;align-items:center;gap:11px;margin-top:12px;padding:12px 17px;border:1px solid rgba(201,164,92,.7);color:#F7EBD5;font-size:11px;transition:background .3s,gap .3s}
 .story-cta:hover{background:rgba(201,164,92,.12);gap:17px}
 @media(prefers-reduced-motion:reduce){.craft-marquee-track{animation:none}.vase-photo{animation:none}.luxury-hero h1 em{animation:none}}
+
+
+/* UI/UX Pro Max audit — accessible touch targets and restrained reveal motion */
+.site .mobile-menu,
+.site .language-toggle,
+.site .cart-trigger,
+.site .whatsapp-head,
+.site .hero-cta,
+.site .hero-whatsapp-cta,
+.site .quick-add,
+.site .story-cta{min-height:44px}
+.site .mobile-menu,
+.site .language-toggle,
+.site .cart-trigger,
+.site .whatsapp-head{min-width:44px}
+.site .nav a{display:inline-flex;align-items:center;min-height:44px}
+.site :focus-visible{outline:3px solid #8A6A2B;outline-offset:3px}
+.site [data-reveal]{transform:translateY(14px);transition-duration:.5s}
+.site [data-reveal].is-visible{transform:translateY(0)}
+.site .product-card[data-reveal]{transition:opacity .5s var(--doa-ease),transform .5s var(--doa-ease),box-shadow .4s ease,border-color .4s ease;transition-delay:var(--reveal-delay,0ms)}
+@media(prefers-reduced-motion:reduce){
+ .site [data-reveal]{opacity:1!important;transform:none!important;transition:none!important}
+ .site .craft-marquee-track{animation:none!important}
+ .site .vase-photo{animation:none!important}
+}
