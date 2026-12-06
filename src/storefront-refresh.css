@@ -1012,3 +1012,14 @@ body,button,input,textarea,select,p,small,label,.nav,.chip,.product-copy,.admin-
 .related-products img{width:102px;height:86px;object-fit:cover;border-radius:10px;background:#eee6dc}
 .related-products span{font-size:10px;line-height:1.5;color:#706356}
 @media(prefers-reduced-motion:reduce){.product-modal-main img{transition:none!important}}
+
+
+/* Lightweight catalogue skeletons */
+.product-skeleton-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2.2vw,30px)}
+.product-skeleton{overflow:hidden;border:1px solid var(--doa-line);border-radius:18px;background:#fffdf9;padding-bottom:17px}
+.product-skeleton i{display:block;aspect-ratio:4/4.5;background:linear-gradient(100deg,#eee8df 20%,#faf6ef 38%,#eee8df 58%);background-size:220% 100%;animation:doa-skeleton-shimmer 1.45s ease-in-out infinite}
+.product-skeleton b,.product-skeleton span{display:block;height:11px;margin:16px 16px 0;border-radius:99px;background:linear-gradient(100deg,#eee8df 20%,#faf6ef 38%,#eee8df 58%);background-size:220% 100%;animation:doa-skeleton-shimmer 1.45s ease-in-out infinite}
+.product-skeleton span{width:55%;margin-top:10px}
+@keyframes doa-skeleton-shimmer{to{background-position-x:-220%}}
+@media(max-width:760px){.product-skeleton-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
+@media(prefers-reduced-motion:reduce){.product-skeleton i,.product-skeleton b,.product-skeleton span{animation:none;background:#eee8df}}
