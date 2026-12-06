@@ -948,3 +948,106 @@ a{color:inherit}
  .hero-modern:before,.hero-art-frame,.orbit-one,.orbit-two,.note-top,.note-bottom,.hero-scroll-hint i:after,.brand-intro:after,.brand-intro-heading h2 em:after{animation:none!important}
  .brand-values article,.brand-intro-copy a{transition:none!important}
 }
+
+
+/* PHASE 1 — luxury editorial storefront */
+:root{--doa-ivory:#FAF5EC;--doa-sand:#EFE3CF;--doa-taupe:#4A3B2F;--doa-gold:#C9A45C;--doa-gold-ink:#8A6A2B;--doa-ease:cubic-bezier(.22,.7,.2,1)}
+html{scroll-behavior:smooth;scroll-padding-top:100px}
+body,.site{background:var(--doa-ivory);color:var(--doa-taupe);font-family:Inter,'Tajawal',sans-serif}
+.header{height:88px;padding-inline:clamp(22px,7vw,112px);background:rgba(250,245,236,.96);border-bottom:1px solid rgba(138,106,43,.2);backdrop-filter:blur(14px)}
+.brand-logo{display:block;width:190px;max-height:66px;object-fit:contain}
+.nav{gap:clamp(22px,3.5vw,48px);font-size:12px;letter-spacing:.04em}
+.nav a{position:relative;padding:12px 0;color:var(--doa-taupe)}
+.nav a:after{content:"";position:absolute;bottom:5px;left:0;width:100%;height:1px;background:var(--doa-gold);transform:scaleX(0);transform-origin:left;transition:transform .45s var(--doa-ease)}
+.nav a:hover:after,.nav a:focus-visible:after{transform:scaleX(1)}
+.language-toggle{border:1px solid rgba(138,106,43,.35);background:transparent;color:var(--doa-taupe);padding:9px 13px;font-size:10px;letter-spacing:.08em}
+.hero-modern.luxury-hero{min-height:650px;padding:clamp(65px,8vw,112px) clamp(24px,9vw,140px) 88px;display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,6vw,90px);align-items:center;background:var(--doa-ivory);overflow:hidden;isolation:isolate}
+.luxury-hero:before{inset:5% 3%;border-radius:0;border:0;border-top:1px solid rgba(201,164,92,.18);border-bottom:1px solid rgba(201,164,92,.18);animation:none}
+.luxury-hero:after{display:none}
+.luxury-hero .hero-copy{max-width:590px;position:relative;z-index:3}
+.luxury-hero .eyebrow{color:var(--doa-gold-ink);font-size:10px;letter-spacing:.18em;gap:12px}
+.eyebrow-rule{width:34px;height:1px;background:var(--doa-gold);display:inline-block}
+.luxury-hero h1{font:500 clamp(48px,6.1vw,82px)/1.13 'Cormorant Garamond','Tajawal',serif;letter-spacing:-.035em;margin:26px 0 18px;color:var(--doa-taupe)}
+.luxury-hero h1 em{font-style:normal;color:var(--doa-gold-ink);background:linear-gradient(100deg,#8A6A2B 0%,#C9A45C 38%,#F0DDAE 52%,#8A6A2B 72%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:gold-shimmer 8s ease-in-out infinite}
+.luxury-hero .hero-copy>p{font-size:14px;line-height:2.15;color:#75685A;max-width:470px}
+.hero-actions{display:flex;align-items:center;gap:24px;flex-wrap:wrap;margin-top:28px}
+.luxury-hero .hero-cta{margin:0;background:var(--doa-taupe);border-color:var(--doa-taupe);padding:15px 23px;min-height:50px}
+.luxury-hero .hero-cta:hover{background:var(--doa-gold-ink);border-color:var(--doa-gold-ink);transform:translateY(-3px)}
+.hero-whatsapp-cta{display:inline-flex;align-items:center;gap:9px;color:var(--doa-taupe);font-size:11px;border-bottom:1px solid var(--doa-gold);padding:0 0 8px;transition:gap .3s}
+.hero-whatsapp-cta:hover{gap:15px}
+.luxury-hero .hero-note{margin-top:44px;color:#8A7A66;font:italic 15px 'Cormorant Garamond','Tajawal',serif}
+.hero-vase-stage{position:relative;height:480px;max-width:590px;width:100%;justify-self:center;display:flex;align-items:center;justify-content:center;isolation:isolate}
+.vase-arch{position:absolute;inset:8% 10% 0;background:var(--doa-sand);border-radius:48% 48% 0 0/34% 34% 0 0;z-index:-1}
+.vase-arch:after{content:"";position:absolute;inset:18px;border:1px solid rgba(138,106,43,.25);border-bottom:0;border-radius:48% 48% 0 0/34% 34% 0 0}
+.vase-photo{position:absolute;margin:0;overflow:hidden;background:#e7dac6;box-shadow:0 24px 55px rgba(74,59,47,.16);border:7px solid var(--doa-ivory);animation:vase-drift 8s ease-in-out infinite}
+.vase-photo img{width:100%;height:100%;display:block;object-fit:cover;filter:saturate(.78) contrast(.96)}
+.vase-photo-back{width:43%;height:65%;right:27%;top:14%;animation-duration:9s}
+.vase-photo-left{width:32%;height:47%;left:5%;top:35%;animation-duration:7s;animation-delay:-2s}
+.vase-photo-front{width:34%;height:53%;right:3%;bottom:8%;animation-duration:8s;animation-delay:-4s}
+.vase-caption{position:absolute;bottom:2%;left:50%;transform:translateX(-50%);font-size:8px;letter-spacing:.2em;color:var(--doa-gold-ink);white-space:nowrap}
+.vase-stage-index{position:absolute;top:4%;right:2%;font-size:8px;letter-spacing:.17em;color:var(--doa-gold-ink)}
+.vase-stage-index i{font-style:normal;margin:0 7px;color:var(--doa-gold)}
+.hero-scroll-hint{color:var(--doa-gold-ink);letter-spacing:.18em}
+.craft-marquee{overflow:hidden;background:var(--doa-taupe);color:var(--doa-ivory);padding:19px 0;border-block:1px solid rgba(201,164,92,.45)}
+.craft-marquee-track{display:flex;width:max-content;animation:marquee-travel 34s linear infinite}
+.craft-marquee-set{display:flex;align-items:center;gap:clamp(30px,5vw,78px);padding-inline:clamp(20px,4vw,60px)}
+.craft-marquee-set b{display:flex;align-items:center;gap:clamp(25px,4vw,60px);font:500 15px 'Cormorant Garamond','Tajawal',serif;letter-spacing:.08em;white-space:nowrap}
+.craft-marquee-set i{font-style:normal;color:var(--doa-gold);font-size:13px}
+.featured-vases{padding:clamp(65px,8vw,105px) clamp(20px,8vw,120px);background:#fffdf8}
+.featured-vases-heading{display:flex;align-items:end;justify-content:space-between;gap:25px;margin-bottom:36px}
+.featured-vases-heading .eyebrow{color:var(--doa-gold-ink);letter-spacing:.16em}
+.featured-vases-heading h2{font:500 clamp(36px,4.5vw,58px)/1.15 'Cormorant Garamond','Tajawal',serif;margin:14px 0 8px;color:var(--doa-taupe)}
+.featured-vases-heading p{font-size:12px;color:#827466;line-height:1.9;margin:0}
+.featured-vases-heading>a{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--doa-gold);padding:0 0 9px;font-size:11px;white-space:nowrap}
+.featured-empty{display:flex;align-items:center;gap:22px;padding:28px 0;border-block:1px solid rgba(138,106,43,.22)}
+.featured-empty>span{font:500 42px 'Cormorant Garamond',serif;color:var(--doa-gold)}
+.featured-empty b{font:600 19px 'Cormorant Garamond','Tajawal',serif}
+.featured-empty p{font-size:11px;line-height:1.9;color:#827466;margin:5px 0 0}
+.featured-vases-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:22px}
+.featured-vases .product-visual,.shop-section .product-visual{border:0;cursor:pointer}
+.featured-vases .product-card,.shop-section .product-card{transition:transform .5s var(--doa-ease),box-shadow .5s var(--doa-ease)}
+.featured-vases .product-card:hover,.shop-section .product-card:hover{transform:translateY(-10px);box-shadow:0 22px 45px rgba(74,59,47,.12)}
+.featured-vases .product-card:hover .product-visual img,.shop-section .product-card:hover .product-visual img{transform:scale(1.08) rotate(1.2deg)}
+.shop-section{background:var(--doa-ivory);padding-top:85px}
+.shop-section .section-heading h2{font:500 clamp(32px,4vw,48px) 'Cormorant Garamond','Tajawal',serif}
+.product-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:25px}
+.product-visual{width:100%;height:310px;background:var(--doa-sand);position:relative;overflow:hidden;padding:0}
+.product-visual img{width:100%;height:100%;object-fit:cover;transition:transform .8s var(--doa-ease)}
+.product-card:hover .product-visual img{transform:scale(1.08) rotate(1deg)}
+.product-meta{align-items:start;flex-wrap:wrap;padding:16px 2px}
+.product-title{display:block;text-align:start;background:none;border:0;padding:0;font:600 19px 'Cormorant Garamond','Tajawal',serif;color:var(--doa-taupe)}
+.product-price{margin-inline-start:auto;font-size:13px;color:var(--doa-gold-ink)}
+.quick-add{position:static;margin-top:10px;background:transparent;border:1px solid rgba(138,106,43,.4);color:var(--doa-taupe);transition:background .25s,color .25s}
+.quick-add:hover{background:var(--doa-taupe);color:#fff}
+.story{background:var(--doa-taupe);color:var(--doa-ivory);padding:clamp(55px,7vw,90px) clamp(22px,12vw,170px);position:relative;overflow:hidden}
+.story:after{content:"";position:absolute;inset:18px;border:1px solid rgba(201,164,92,.3);pointer-events:none}
+.story .eyebrow{color:#E2C98F}
+.story h2{font:500 clamp(32px,4.5vw,52px) 'Cormorant Garamond','Tajawal',serif;color:var(--doa-ivory)}
+.story p{color:#E4D8C7;font-size:13px;line-height:2.1}
+.story-logo-wrap{border-color:var(--doa-gold);color:var(--doa-gold);background:rgba(255,255,255,.04)}
+.story-logo-wrap img{filter:brightness(0) invert(1);opacity:.92}
+footer{background:#392D24;color:var(--doa-ivory);padding:58px 24px 28px}
+footer>p{color:#E2D2B9;font:italic 20px 'Cormorant Garamond','Tajawal',serif}
+.footer-links a{color:#E9DCCB}.footer-links a:hover{color:#E2C98F}
+.whatsapp-float{background:#4A3B2F;border:1px solid rgba(201,164,92,.6);box-shadow:0 10px 28px rgba(74,59,47,.18)}
+.whatsapp-float:hover{background:#8A6A2B}
+@keyframes gold-shimmer{0%,100%{background-position:100% 50%}50%{background-position:0 50%}}
+@keyframes vase-drift{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-13px) rotate(1deg)}}
+@keyframes marquee-travel{to{transform:translateX(-50%)}}
+@media(max-width:900px){.product-grid,.featured-vases-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hero-modern.luxury-hero{grid-template-columns:1fr 1fr;padding-inline:28px;gap:25px}.hero-vase-stage{height:400px}.vase-photo{border-width:5px}}
+@media(max-width:650px){
+ .header{height:72px;padding-inline:15px}.brand-logo{width:154px;max-height:58px}.nav{top:72px;left:0;right:0;background:var(--doa-ivory)}
+ .hero-modern.luxury-hero{grid-template-columns:1fr;padding:46px 22px 76px;gap:8px;min-height:0}
+ .luxury-hero .hero-copy{order:1}.hero-vase-stage{order:0;height:340px;width:min(100%,390px);margin:0 auto 18px}
+ .luxury-hero h1{font-size:clamp(46px,12vw,62px);margin:18px 0 12px}
+ .luxury-hero .hero-copy>p{font-size:12px}.hero-actions{gap:17px;margin-top:20px}.hero-note{margin-top:25px}
+ .vase-photo-back{width:42%;height:64%;right:28%;top:13%}.vase-photo-left{width:31%;height:46%;left:4%;top:34%}.vase-photo-front{width:34%;height:52%;right:2%;bottom:8%}
+ .hero-scroll-hint{bottom:15px}.craft-marquee{padding:15px 0}.craft-marquee-set b{font-size:14px}
+ .featured-vases{padding:60px 18px}.featured-vases-heading{align-items:flex-start;flex-direction:column;gap:18px}.featured-vases-heading h2{font-size:42px}
+ .featured-empty{gap:14px;padding:22px 0}.featured-empty>span{font-size:34px}.featured-empty b{font-size:17px}
+ .product-grid,.featured-vases-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+ .product-visual{height:220px}.product-meta{padding:12px 0}.product-title{font-size:17px}.product-copy p{font-size:10px}
+ .story{padding:48px 26px;gap:22px}.story:after{inset:10px}.story-logo-wrap{width:80px;height:80px;flex-basis:80px}
+}
+@media(max-width:380px){.product-grid,.featured-vases-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.product-visual{height:190px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
