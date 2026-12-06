@@ -163,18 +163,49 @@ export default function App(){
   async function signInWithEmail(){
     if(!supabase){setNotice('إعدادات قاعدة البيانات غير مكتملة.');return;}
     const address=email.trim().toLowerCase();
-    if(!address){setNotice('أدخلي بريد المالكة الإلكتروني.');return;}
+    if(!address){setNotice('أدخلي بريد المالكة الإلكتروني للتفعيل الأول فقط.');return;}
     setBusy(true);setNotice('');
     try{
+      localStorage.setItem('doa-owner-email',address);
       const {error}=await supabase.auth.signInWithOtp({
         email:address,
         options:{emailRedirectTo:ADMIN_REDIRECT_URL,shouldCreateUser:false}
       });
       if(error)throw error;
       setOtpSent(true);
-      setNotice('تم إرسال رابط دخول آمن إلى بريد المالكة. افتحي الرسالة من الجهاز نفسه للعودة إلى لوحة التحكم.');
+      setNotice('تم إرسال رابط التفعيل الأول إلى بريد المالكة. افتحيه مرة واحدة، ثم أنشئي كلمة مرور للدخول لاحقاً دون بريد.');
     }catch(error){
-      setNotice(error?.message||'تعذّر إرسال رابط الدخول. تحققي من البريد وإعدادات البريد في Supabase.');
+      setNotice(error?.message||'تعذّر إرسال رابط التفعيل. تحققي من إعدادات البريد في Supabase.');
+    }finally{setBusy(false);}
+  }
+  async function signInWithPassword(password){
+    if(!supabase){setNotice('إعدادات قاعدة البيانات غير مكتملة.');return;}
+    const address=(localStorage.getItem('doa-owner-email')||email).trim().toLowerCase();
+    if(!address){setNotice('يلزم تفعيل الحساب مرة واحدة عبر رابط البريد أولاً.');return;}
+    setBusy(true);setNotice('');
+    try{
+      const {error}=await supabase.auth.signInWithPassword({email:address,password});
+      if(error)throw error;
+      setNotice('');
+    }catch(error){
+      setNotice('تعذّر الدخول. تأكدي من كلمة المرور أو استخدمي رابط التفعيل الأول.');
+    }finally{setBusy(false);}
+  }
+  async function setOwnerPassword(password){
+    if(!supabase||!session?.user||!isOwner){setNotice('يجب تفعيل حساب المالكة أولاً.');return;}
+    if(String(password||'').length<10){setNotice('اختاري كلمة مرور من 10 أحرف أو أكثر.');return;}
+    setBusy(true);setNotice('');
+    try{
+      const {data,error}=await supabase.auth.updateUser({
+        password,
+        data:{...(session.user.user_metadata||{}),password_login_enabled:true}
+      });
+      if(error)throw error;
+      if(data?.user)setSession(current=>current?({...current,user:data.user}):current);
+      if(data?.user?.email)localStorage.setItem('doa-owner-email',data.user.email);
+      setNotice('تم إنشاء كلمة المرور. يمكنك الآن الدخول لاحقاً بكلمة المرور فقط.');
+    }catch(error){
+      setNotice('تعذّر حفظ كلمة المرور: '+(error?.message||'حاولي مجدداً.'));
     }finally{setBusy(false);}
   }
   async function signOut(){await supabase.auth.signOut();setIsOwner(false);setSession(null);goStore();}
@@ -249,7 +280,7 @@ export default function App(){
       setPlacingOrder(false);
     }
   }
-  if(admin)return <Suspense fallback={<main className="admin-login-page"><div className="admin-login-card"><span className="admin-kicker">DROP OF ART</span><h1>جارٍ فتح مساحة المالكة…</h1></div></main>}><AdminDashboard supabase={supabase} session={session} isOwner={isOwner} email={email} setEmail={setEmail} otpSent={otpSent} resetLogin={()=>{setOtpSent(false);setNotice('')}} notice={notice} setNotice={setNotice} busy={busy} setBusy={setBusy} signInWithGoogle={signInWithGoogle} signInWithEmail={signInWithEmail} signOut={signOut} loadProducts={loadProducts} storePath={STORE_PATH}/></Suspense>;
+  if(admin)return <Suspense fallback={<main className="admin-login-page"><div className="admin-login-card"><span className="admin-kicker">DROP OF ART</span><h1>جارٍ فتح مساحة المالكة…</h1></div></main>}><AdminDashboard supabase={supabase} session={session} isOwner={isOwner} email={email} setEmail={setEmail} otpSent={otpSent} resetLogin={()=>{setOtpSent(false);setNotice('')}} notice={notice} setNotice={setNotice} busy={busy} setBusy={setBusy} signInWithGoogle={signInWithGoogle} signInWithEmail={signInWithEmail} signInWithPassword={signInWithPassword} setOwnerPassword={setOwnerPassword} needsPasswordSetup={Boolean(session?.user && session.user.user_metadata?.password_login_enabled !== true)} signOut={signOut} loadProducts={loadProducts} storePath={STORE_PATH}/></Suspense>;
   return <div className="site" dir={direction} lang={lang}>
     <a className="skip-link" href="#shop">{lang==='ar'?'تخطي إلى المتجر':'Skip to shop'}</a>
     <div className="announcement"><span>{copy.top}</span><i>✦</i><span>{copy.top2}</span></div>
