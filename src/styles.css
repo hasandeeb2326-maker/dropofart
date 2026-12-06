@@ -1128,3 +1128,19 @@ footer>p{color:#E2D2B9;font:italic 20px 'Cormorant Garamond','Tajawal',serif}
   .site button:active,.site a:active { transform:none; }
   .site .craft-marquee:hover .craft-marquee-track { animation:none; }
 }
+
+
+/* Keyboard-first entry point */
+.site .skip-link {
+  position:fixed;top:8px;left:8px;z-index:2000;
+  transform:translateY(-160%);
+  padding:12px 16px;border-radius:8px;
+  background:var(--doa-taupe);color:var(--doa-ivory);
+  box-shadow:0 8px 24px rgba(0,0,0,.18);
+  font-size:14px;font-weight:600;
+}
+.site .skip-link:focus {
+  transform:translateY(0);
+  outline:3px solid var(--doa-gold);
+  outline-offset:3px;
+}
