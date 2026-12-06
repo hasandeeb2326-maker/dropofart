@@ -452,3 +452,21 @@ footer:hover .footer-logo{transform:translateY(-4px)}
  .header>.head-actions{order:2}
  .header>.mobile-menu{order:0}
 }
+
+
+/* Social presence · floating quick links + refined hover motion */
+.social-rail{position:fixed;z-index:24;left:22px;bottom:24px;display:flex;flex-direction:column;gap:9px;pointer-events:none}
+.social-rail-link{pointer-events:auto;display:flex;align-items:center;gap:9px;min-width:46px;height:46px;padding:0 13px;border:1px solid rgba(198,173,122,.42);border-radius:999px;background:rgba(248,245,239,.9);color:#51483e;box-shadow:0 8px 26px rgba(81,72,62,.1);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);overflow:hidden;transition:width .45s cubic-bezier(.22,1,.36,1),transform .35s cubic-bezier(.22,1,.36,1),background .3s ease,color .3s ease,border-color .3s ease,box-shadow .35s ease;animation:social-arrive .7s cubic-bezier(.22,1,.36,1) both}
+.social-rail-link span{font-size:10px;font-weight:700;letter-spacing:.25px;max-width:0;opacity:0;white-space:nowrap;transform:translateX(-5px);transition:max-width .4s ease,opacity .25s ease,transform .35s ease}
+.social-rail-link:hover{transform:translateY(-4px) scale(1.035);background:#68745b;color:#fff;border-color:#68745b;box-shadow:0 13px 28px rgba(81,72,62,.18)}
+.social-rail-link:hover span{max-width:90px;opacity:1;transform:translateX(0)}
+.social-rail-link:nth-child(2){animation-delay:.12s}
+.footer-links{align-items:center;gap:12px}
+.footer-links a{position:relative;min-height:42px;padding:0 17px;border:1px solid rgba(232,221,206,.2);border-radius:999px;transition:transform .35s cubic-bezier(.22,1,.36,1),background .3s ease,border-color .3s ease,box-shadow .3s ease}
+.footer-links a:hover{transform:translateY(-4px);background:rgba(232,221,206,.12);border-color:rgba(198,173,122,.65);box-shadow:0 10px 24px rgba(0,0,0,.12)}
+.footer-links a svg{transition:transform .4s cubic-bezier(.22,1,.36,1)}
+.footer-links a:hover svg{transform:rotate(-9deg) scale(1.16)}
+.footer-logo{max-width:min(220px,65vw);height:auto;object-fit:contain}
+@keyframes social-arrive{from{opacity:0;transform:translateX(-16px) scale(.94)}to{opacity:1;transform:translateX(0) scale(1)}}
+@media(max-width:760px){.social-rail{left:12px;bottom:16px;gap:7px}.social-rail-link{height:42px;min-width:42px;padding:0 11px}.social-rail-link span{display:none}.footer-links{gap:9px}.footer-links a{padding:0 13px;min-height:40px}}
+@media(prefers-reduced-motion:reduce){.social-rail-link{animation:none;transition:none}.social-rail-link:hover,.footer-links a:hover{transform:none}}
