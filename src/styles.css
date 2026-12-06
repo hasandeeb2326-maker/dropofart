@@ -1202,3 +1202,23 @@ footer>p{color:#E2D2B9;font:italic 20px 'Cormorant Garamond','Tajawal',serif}
  .customer-inbox-actions{align-items:stretch}
  .customer-inbox-actions>*{max-width:100%;flex:1 1 auto}
 }
+
+
+/* Refined owner sign-in — clear status, calm spacing, mobile-first */
+.admin-login-page{min-height:100svh;padding:clamp(20px,5vw,56px) 16px;isolation:isolate}
+.admin-login-page:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(115deg,transparent 0 49.8%,rgba(198,173,122,.09) 50%,transparent 50.2%),radial-gradient(ellipse at 85% 15%,rgba(198,173,122,.14),transparent 34%)}
+.admin-login-card{width:min(540px,100%);padding:clamp(26px,5vw,48px);border-radius:30px;background:rgba(255,253,249,.94);box-shadow:0 30px 90px rgba(81,72,62,.11),0 2px 8px rgba(81,72,62,.035);backdrop-filter:blur(16px)}
+.admin-login-card h1{font-size:clamp(31px,5vw,40px);line-height:1.35;margin-top:10px}
+.admin-login-intro{max-width:350px;margin:10px auto 28px;line-height:1.9}
+.admin-login-card form{width:100%;max-width:100%}
+.admin-login-card label{margin:20px 0 0;font-size:12px;letter-spacing:.01em}
+.admin-login-card input{height:58px;border-radius:15px;background:#fffefa;transition:border-color .2s,box-shadow .2s}
+.admin-login-card input:focus{border-color:#a3ad98;box-shadow:0 0 0 4px rgba(163,173,152,.17)}
+.admin-login-card form button.admin-google-login{min-height:58px;border-radius:15px;border:1px solid rgba(104,116,91,.25);background:linear-gradient(135deg,#fff,#f8f5ef);color:#51483e;font-weight:700;transition:transform .2s,box-shadow .2s,border-color .2s}
+.admin-login-card form button.admin-google-login:hover:not(:disabled){transform:translateY(-2px);border-color:#a3ad98;box-shadow:0 12px 28px rgba(81,72,62,.08)}
+.admin-auth-guidance{display:flex;align-items:flex-start;gap:11px;margin-top:20px;padding:15px 16px;border:1px solid #e8d8cc;border-radius:15px;background:linear-gradient(135deg,#fbf3ef,#f8eeea);text-align:right}
+.admin-auth-guidance-mark{display:grid;place-items:center;flex:0 0 22px;width:22px;height:22px;border-radius:50%;background:#ead8ce;color:#895d50;font-weight:800;font-size:12px}
+.admin-auth-guidance .admin-notice{flex:1;min-width:0;padding:0;background:transparent;overflow-wrap:anywhere}
+.admin-login-foot{line-height:1.8}
+@media(max-width:520px){.admin-login-page{padding:18px 12px}.admin-login-card{padding:25px 19px;border-radius:24px}.admin-login-card h1{font-size:31px}.admin-login-intro{margin-bottom:22px}.admin-login-card input{height:56px}}
+@media(prefers-reduced-motion:reduce){.admin-login-card form button.admin-google-login{transition:none}}
