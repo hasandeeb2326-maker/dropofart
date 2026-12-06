@@ -1069,3 +1069,18 @@ body,button,input,textarea,select,p,small,label,.nav,.chip,.product-copy,.admin-
 
 .footer-working-hours{margin:14px auto 0;color:#c6ad7a;font-size:11px;letter-spacing:.03em;text-align:center}
 .admin-settings-form textarea{width:100%;min-height:82px;padding:11px 13px;border:1px solid var(--admin-border,#e8e1d6);border-radius:10px;background:#fffdf9;color:#5e554b;font:inherit;font-size:12px;line-height:1.7;resize:vertical}
+
+
+/* PHASE 4 — editorial craft values */
+.craft-values{position:relative;padding:clamp(62px,8vw,104px) clamp(18px,6vw,88px);background:#f8f5ef;color:#51483e;overflow:hidden}
+.craft-values:before{content:"";position:absolute;inset:0 auto 0 50%;width:1px;background:linear-gradient(transparent,rgba(198,173,122,.2),transparent)}
+.craft-values-heading{max-width:760px;margin:0 auto 38px;text-align:center}
+.craft-values-heading h2{margin:12px 0 0;font:500 clamp(30px,4.8vw,48px)/1.2 var(--doa-display);letter-spacing:-.03em}
+.craft-values-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;max-width:1200px;margin:0 auto;border-top:1px solid #e7dfd3;border-bottom:1px solid #e7dfd3}
+.craft-values-grid article{position:relative;padding:34px clamp(18px,3vw,42px) 38px;min-width:0}
+.craft-values-grid article+article{border-inline-start:1px solid #e7dfd3}
+.craft-value-icon{display:grid;place-items:center;width:42px;height:42px;margin-bottom:25px;border:1px solid rgba(198,173,122,.55);border-radius:50%;color:#9b8057;background:#fbf8f2}
+.craft-values-grid article>small{color:#9a8d7c;font-size:9px;font-weight:700;letter-spacing:1.5px}
+.craft-values-grid h3{margin:13px 0 9px;color:#51483e;font:500 clamp(19px,2vw,24px)/1.35 var(--doa-display)}
+.craft-values-grid p{max-width:330px;margin:0;color:#897e70;font-size:12px;line-height:2}
+@media(max-width:760px){.craft-values-grid{grid-template-columns:1fr}.craft-values-grid article{padding:25px 20px 28px}.craft-values-grid article+article{border-inline-start:0;border-top:1px solid #e7dfd3}.craft-value-icon{margin-bottom:15px}}
