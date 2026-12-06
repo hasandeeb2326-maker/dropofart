@@ -1144,3 +1144,33 @@ footer>p{color:#E2D2B9;font:italic 20px 'Cormorant Garamond','Tajawal',serif}
   outline:3px solid var(--doa-gold);
   outline-offset:3px;
 }
+
+
+/* Drop of Art hero imagery: soft arched photo windows and restrained motion */
+.luxury-hero .vase-photo{
+  border:6px solid #fbf8f2;
+  border-radius:50% 50% 10px 10px / 35% 35% 10px 10px;
+  overflow:hidden;
+  box-shadow:0 22px 52px rgba(74,59,47,.17);
+  animation:vase-drift 10s ease-in-out infinite;
+  background:#eee3d5;
+}
+.luxury-hero .vase-photo img{
+  width:100%;height:100%;object-fit:cover;display:block;
+  filter:saturate(.86) contrast(.98);
+  transition:transform .8s cubic-bezier(.16,1,.3,1);
+}
+.luxury-hero .vase-photo:hover img{transform:scale(1.06)}
+.luxury-hero .vase-photo-back{border-radius:50% 50% 8px 8px / 38% 38% 8px 8px;animation-delay:-3s}
+.luxury-hero .vase-photo-left{border-radius:48% 48% 8px 8px / 34% 34% 8px 8px;animation-delay:-1s}
+.luxury-hero .vase-photo-front{border-radius:50% 50% 8px 8px / 38% 38% 8px 8px;animation-delay:-5s}
+.luxury-hero .vase-stage-index{font-size:10px;letter-spacing:.2em;color:#8a6a2b}
+.luxury-hero .vase-caption{font-size:9px;letter-spacing:.22em;color:#8a6a2b}
+@media(max-width:760px){
+ .luxury-hero .hero-vase-stage{height:350px}
+ .luxury-hero .vase-photo{border-width:5px}
+}
+@media(prefers-reduced-motion:reduce){
+ .luxury-hero .vase-photo{animation:none!important}
+ .luxury-hero .vase-photo img{transition:none!important}
+}
