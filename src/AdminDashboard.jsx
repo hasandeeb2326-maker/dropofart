@@ -272,7 +272,11 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
           <span className="admin-google-mark" aria-hidden="true">G</span>
           <span>{busy ? 'جارٍ تحويلك إلى Google…' : 'المتابعة باستخدام Google'}</span>
         </button>
-        {notice && <p className="admin-notice" role="status">{notice}</p>}
+        {notice && <div className="admin-auth-guidance" role="status" aria-live="polite">
+          <p className="admin-notice">{notice}</p>
+          <a href="https://supabase.com/dashboard/project/syyuzmoqoetprkrjvxmg/auth/providers" target="_blank" rel="noopener noreferrer">فتح إعدادات Google في Supabase</a>
+          <small>Google Callback URL: https://syyuzmoqoetprkrjvxmg.supabase.co/auth/v1/callback</small>
+        </div>}
         <small className="admin-login-foot"><LockKeyhole size={13}/> دخول خاص بحساب المالكة فقط · الحسابات الأخرى لا تملك صلاحية الإدارة</small>
       </div>
     </main>
