@@ -28,7 +28,7 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
   const [orderFilter, setOrderFilter] = useState('all');
   const [categoryDraft, setCategoryDraft] = useState({ id: null, name_ar: '', name_en: '', image_url: '', sort_order: '0', is_active: true });
   const [editing, setEditing] = useState(null);
-  const blankForm = () => ({ name_ar: '', name_en: '', description_ar: '', description_en: '', price: '', discount_price: '', stock_quantity: '0', category: categoriesFallback[0], image_url: '', allow_personalization: false, personalization_label: '', is_available: true, status: 'published' });
+  const blankForm = () => ({ name_ar: '', name_en: '', description_ar: '', description_en: '', material_ar: '', material_en: '', dimensions_ar: '', dimensions_en: '', care_ar: '', care_en: '', handmade_note_ar: '', handmade_note_en: '', is_featured: false, price: '', discount_price: '', stock_quantity: '0', category: categoriesFallback[0], image_url: '', allow_personalization: false, personalization_label: '', is_available: true, status: 'published' });
   const [form, setForm] = useState(blankForm);
 
   async function refresh() {
@@ -148,7 +148,7 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
 
   function editProduct(p) {
     setEditing(p.id);
-    setForm({ name_ar: p.name_ar || '', name_en: p.name_en || '', description_ar: p.description_ar || '', description_en: p.description_en || '', price: String(p.price ?? ''), discount_price: String(p.discount_price ?? ''), stock_quantity: String(p.stock_quantity ?? 0), category: p.category || categoriesFallback[0], image_url: '', allow_personalization: Boolean(p.allow_personalization), personalization_label: p.personalization_label || '', is_available: p.is_available !== false, status: p.status || 'draft' });
+    setForm({ name_ar: p.name_ar || '', name_en: p.name_en || '', description_ar: p.description_ar || '', description_en: p.description_en || '', material_ar: p.material_ar || '', material_en: p.material_en || '', dimensions_ar: p.dimensions_ar || '', dimensions_en: p.dimensions_en || '', care_ar: p.care_ar || '', care_en: p.care_en || '', handmade_note_ar: p.handmade_note_ar || '', handmade_note_en: p.handmade_note_en || '', is_featured: Boolean(p.is_featured), price: String(p.price ?? ''), discount_price: String(p.discount_price ?? ''), stock_quantity: String(p.stock_quantity ?? 0), category: p.category || categoriesFallback[0], image_url: '', allow_personalization: Boolean(p.allow_personalization), personalization_label: p.personalization_label || '', is_available: p.is_available !== false, status: p.status || 'draft' });
     setSelectedFiles([]);setEditingImages(p.product_images || []);
     setSection('products');
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -173,6 +173,15 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
         name_en: form.name_en.trim() || null,
         description_ar: form.description_ar.trim() || null,
         description_en: form.description_en.trim() || null,
+        material_ar: form.material_ar.trim() || null,
+        material_en: form.material_en.trim() || null,
+        dimensions_ar: form.dimensions_ar.trim() || null,
+        dimensions_en: form.dimensions_en.trim() || null,
+        care_ar: form.care_ar.trim() || null,
+        care_en: form.care_en.trim() || null,
+        handmade_note_ar: form.handmade_note_ar.trim() || null,
+        handmade_note_en: form.handmade_note_en.trim() || null,
+        is_featured: Boolean(form.is_featured),
         price: Number(form.price),
         discount_price: form.discount_price ? Number(form.discount_price) : null,
         stock_quantity: Number(form.stock_quantity),
@@ -399,6 +408,14 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
               <label>التصنيف<select value={form.category} onChange={e => setForm({ ...form, category: e.target.value })}>{(activeCategories.length ? activeCategories.map(c => c.name_ar) : categoriesFallback).map(c => <option key={c}>{c}</option>)}</select></label>
               <label className="admin-full">وصف القطعة بالعربية<textarea rows="3" value={form.description_ar} onChange={e => setForm({ ...form, description_ar: e.target.value })} placeholder="اكتبي وصفاً للخامات والتفاصيل وإرشادات العناية…"/></label>
               <label className="admin-full" dir="ltr">Product description<textarea rows="3" value={form.description_en} onChange={e => setForm({ ...form, description_en: e.target.value })} placeholder="Describe the materials, details and care…"/></label>
+              <label>الخامة بالعربية<input value={form.material_ar} onChange={e=>setForm({...form,material_ar:e.target.value})} placeholder="جبس، ريزن، إيبوكسي…"/></label>
+              <label dir="ltr">Material (English)<input value={form.material_en} onChange={e=>setForm({...form,material_en:e.target.value})} placeholder="Gypsum, resin, epoxy…"/></label>
+              <label>الحجم / الأبعاد بالعربية<input value={form.dimensions_ar} onChange={e=>setForm({...form,dimensions_ar:e.target.value})} placeholder="مثال: ارتفاع 18 سم"/></label>
+              <label dir="ltr">Size / dimensions<input value={form.dimensions_en} onChange={e=>setForm({...form,dimensions_en:e.target.value})} placeholder="e.g. 18 cm height"/></label>
+              <label className="admin-full">إرشادات العناية بالعربية<textarea rows="2" value={form.care_ar} onChange={e=>setForm({...form,care_ar:e.target.value})} placeholder="طريقة تنظيف القطعة والمحافظة عليها…"/></label>
+              <label className="admin-full" dir="ltr">Care instructions<textarea rows="2" value={form.care_en} onChange={e=>setForm({...form,care_en:e.target.value})} placeholder="How to care for this piece…"/></label>
+              <label className="admin-full">ملاحظة الصناعة اليدوية بالعربية<textarea rows="2" value={form.handmade_note_ar} onChange={e=>setForm({...form,handmade_note_ar:e.target.value})} placeholder="تفاصيل تميّز هذه القطعة المصنوعة يدوياً…"/></label>
+              <label className="admin-full" dir="ltr">Handmade note<textarea rows="2" value={form.handmade_note_en} onChange={e=>setForm({...form,handmade_note_en:e.target.value})} placeholder="A note about the handmade process…"/></label>
               <label className="admin-full" dir="ltr">Image URL (optional)<input type="url" value={form.image_url} onChange={e => setForm({ ...form, image_url: e.target.value })} placeholder="https://…"/></label>
             </div>
             <div className="admin-upload-panel">
@@ -411,7 +428,7 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
               <label className="admin-check"><input type="checkbox" checked={form.allow_personalization} onChange={e=>setForm({...form,allow_personalization:e.target.checked})}/> المنتج قابل للتخصيص</label>
               {form.allow_personalization&&<input value={form.personalization_label} onChange={e=>setForm({...form,personalization_label:e.target.value})} placeholder="مثال: الاسم المطلوب على المنتج"/>}
             </div>
-            <div className="admin-editor-footer"><label className="admin-check"><input type="checkbox" checked={form.is_available} onChange={e => setForm({ ...form, is_available: e.target.checked })}/> متاح للطلب</label><label className="admin-check"><input type="checkbox" checked={form.status === 'published'} onChange={e => setForm({ ...form, status: e.target.checked ? 'published' : 'draft' })}/> نشر المنتج في المتجر</label><button className="admin-primary" disabled={busy}><Plus size={17}/>{busy ? 'جارٍ الحفظ…' : editing ? 'حفظ التعديلات' : 'حفظ المنتج'}</button></div>
+            <div className="admin-editor-footer"><label className="admin-check"><input type="checkbox" checked={form.is_featured} onChange={e=>setForm({...form,is_featured:e.target.checked})}/> إظهار ضمن القطع المختارة</label><label className="admin-check"><input type="checkbox" checked={form.is_available} onChange={e => setForm({ ...form, is_available: e.target.checked })}/> متاح للطلب</label><label className="admin-check"><input type="checkbox" checked={form.status === 'published'} onChange={e => setForm({ ...form, status: e.target.checked ? 'published' : 'draft' })}/> نشر المنتج في المتجر</label><button className="admin-primary" disabled={busy}><Plus size={17}/>{busy ? 'جارٍ الحفظ…' : editing ? 'حفظ التعديلات' : 'حفظ المنتج'}</button></div>
           </form>
           <div className="admin-panel">
             <div className="admin-panel-head"><div><h2>قائمة المنتجات <span className="admin-count">{adminProducts.length}</span></h2><p>ابحثي وراجعي النشر وحالة المخزون.</p></div><button className="admin-export-button" onClick={exportProducts}><FileDown size={16}/> تصدير CSV</button></div>
