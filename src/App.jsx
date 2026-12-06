@@ -281,7 +281,7 @@ export default function App(){
         <div className="hero-note" data-reveal style={{"--reveal-delay":"500ms"}}>{lang==='ar'?'مصنوعة على مهل، لتبقى طويلاً.':'Thoughtfully made. Beautifully kept.'}</div>
       </div>
       <div className="hero-vase-stage" data-reveal aria-label={lang==='ar'?'مزهرية فنية من الجبس':'Handmade gypsum vase composition'}>
-        <div className="vase-arch"></div><span className="vase-stage-index">DISCOVER <i>—</i> GYPSUM ART</span>
+        <div className="vase-arch"></div><span className="vase-stage-index">DISCOVER <i>—</i> GYPSUM & HANDMADE DECOR</span>
         <figure className="vase-photo vase-photo-back"><img loading="lazy" decoding="async" src="https://images.pexels.com/photos/28287677/pexels-photo-28287677.jpeg?auto=compress&cs=tinysrgb&w=900" alt="Handmade gypsum flower ornaments"/></figure>
         <figure className="vase-photo vase-photo-left"><img loading="lazy" decoding="async" src="https://images.pexels.com/photos/15752282/pexels-photo-15752282.jpeg?auto=compress&cs=tinysrgb&w=800" alt="Hand-decorated artisan vases"/></figure>
         <figure className="vase-photo vase-photo-front"><img loading="lazy" decoding="async" src="https://images.pexels.com/photos/7302773/pexels-photo-7302773.jpeg?auto=compress&cs=tinysrgb&w=800" alt="Minimal handmade vase with botanical styling"/></figure>
