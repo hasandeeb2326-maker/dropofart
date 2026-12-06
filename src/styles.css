@@ -435,3 +435,20 @@ footer:hover .footer-logo{transform:translateY(-4px)}
  .hero-copy h1{animation:none}
  .hero-art-frame,.hero-watermark,.hero-modern::after{transform:none!important}
 }
+
+
+/* Header identity anchored to the side */
+@media(min-width:761px){
+ .header{display:grid;grid-template-columns:minmax(150px,1fr) auto minmax(150px,1fr);gap:28px;direction:rtl}
+ .header>.brand{grid-column:1;justify-self:start;display:flex;align-items:center;min-width:0}
+ .header>.nav{grid-column:2;justify-self:center;position:static}
+ .header>.head-actions{grid-column:3;justify-self:end}
+ .header .brand-logo{display:block;width:clamp(132px,14vw,176px);height:58px;object-fit:contain;object-position:right center}
+ .header .nav{gap:clamp(20px,2.7vw,38px);white-space:nowrap}
+}
+@media(max-width:760px){
+ .header>.brand{order:1;margin-inline-start:auto;margin-inline-end:10px}
+ .header .brand-logo{display:block;width:clamp(112px,34vw,145px);height:48px;object-fit:contain;object-position:right center}
+ .header>.head-actions{order:2}
+ .header>.mobile-menu{order:0}
+}
