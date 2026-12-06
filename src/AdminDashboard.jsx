@@ -9,7 +9,7 @@ const money = value => new Intl.NumberFormat('en-US', { style: 'currency', curre
 const categoriesFallback = ['فن الجفصين','عالم الريزن','إبداعات الكونكريت','الشموع الفنية','ديكورات المنزل','الهدايا المخصصة','توزيعات الأعراس والخطوبة','تنسيقات وتجفيف الورد','ديكورات ولوحات جدارية','بوكسات الأنشطة والإبداع'];
 const statusLabels = { new: 'جديد', confirmed: 'تم التأكيد', preparing: 'قيد التجهيز', shipped: 'تم الشحن', completed: 'مكتمل', cancelled: 'ملغي' };
 
-export default function AdminDashboard({ supabase, session, isOwner, email, setEmail, otpSent, resetLogin, notice, setNotice, busy, setBusy, signInWithGoogle, signOut, loadProducts, storePath = '/' }) {
+export default function AdminDashboard({ supabase, session, isOwner, email, setEmail, otpSent, resetLogin, notice, setNotice, busy, setBusy, signInWithGoogle, signInWithEmail, signOut, loadProducts, storePath = '/' }) {
   const [section, setSection] = useState('overview');
   const [mobileNav, setMobileNav] = useState(false);
   const [adminProducts, setAdminProducts] = useState([]);
@@ -279,9 +279,17 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
         <span className="admin-kicker">DROP OF ART · PRIVATE SPACE</span>
         <h1>مرحباً هاديل</h1>
         <p className="admin-login-intro">ادخلي إلى لوحة إدارة قطرة فن باستخدام حساب Google الخاص بالمالكة.</p>
+        <form className="admin-email-login" onSubmit={e=>{e.preventDefault();signInWithEmail();}}>
+          <label htmlFor="owner-email">البريد الإلكتروني للمالكة</label>
+          <input id="owner-email" type="email" autoComplete="email" inputMode="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="name@example.com" required />
+          <button className="admin-google-login" type="submit" disabled={busy}>
+            <span>{busy ? 'جارٍ إرسال رابط الدخول…' : 'إرسال رابط دخول آمن إلى البريد'}</span>
+          </button>
+        </form>
+        <div className="admin-login-divider"><span>أو</span></div>
         <button className="admin-google-login" type="button" onClick={signInWithGoogle} disabled={busy}>
           <span className="admin-google-mark" aria-hidden="true">G</span>
-          <span>{busy ? 'جارٍ تحويلك إلى Google…' : 'المتابعة باستخدام Google'}</span>
+          <span>المتابعة باستخدام Google</span>
         </button>
         {notice && <div className="admin-auth-guidance" role="status" aria-live="polite">
           <p className="admin-notice">{notice}</p>
