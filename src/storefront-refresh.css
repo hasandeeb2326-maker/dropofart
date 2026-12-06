@@ -693,3 +693,38 @@ body,button,input,textarea,select,p,small,label,.nav,.chip,.product-copy,.admin-
 .admin-insights b{font-size:17px;color:#3a483b;overflow-wrap:anywhere}
 .admin-insights em{font-style:normal;font-size:9px;color:#a0a69a}
 @media(max-width:760px){.admin-insights{grid-template-columns:1fr;gap:8px}.admin-insights article{padding:12px 14px}.admin-insights article>span{width:34px;height:34px;flex-basis:34px}}
+
+
+/* Mobile navigation: replace the generic hamburger with the original brand mark. */
+@media(max-width:760px){
+  .mobile-menu{
+    width:48px!important;
+    height:48px!important;
+    min-width:48px;
+    padding:4px!important;
+    border:1px solid rgba(185,155,98,.48)!important;
+    border-radius:50%!important;
+    background:linear-gradient(145deg,#fffdf9,#efe5d8)!important;
+    box-shadow:0 5px 16px rgba(59,43,32,.08);
+    color:var(--doa-ink);
+    transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease;
+  }
+  .mobile-menu:hover,.mobile-menu:focus-visible{
+    transform:translateY(-2px);
+    border-color:var(--doa-gold)!important;
+    box-shadow:0 9px 22px rgba(59,43,32,.13);
+  }
+  .mobile-menu-logo{
+    display:block;
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    object-position:center;
+    border-radius:50%;
+    clip-path:circle(49%);
+  }
+  .mobile-menu svg{width:19px;height:19px}
+}
+@media(prefers-reduced-motion:reduce){
+  .mobile-menu{transition:none!important}
+}
