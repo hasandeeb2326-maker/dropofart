@@ -358,14 +358,14 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
           <>
             <h1>تسجيل دخول المالكة</h1>
             <p className="admin-login-intro">أدخلي البريد الإلكتروني وكلمة المرور لفتح لوحة التحكم.</p>
-            <form className="admin-email-login" onSubmit={e=>{e.preventDefault();setEmail(e.currentTarget.email.value);signInWithPassword(e.currentTarget.password.value);}}>
+            <form className="admin-email-login" onSubmit={e=>{e.preventDefault();const form=e.currentTarget;const address=form.email.value.trim().toLowerCase();setEmail(address);signInWithPassword(form.password.value,address);}}>
               <label htmlFor="owner-email-login">البريد الإلكتروني</label>
               <input id="owner-email-login" name="email" type="email" autoComplete="username" inputMode="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="البريد الإلكتروني" required />
               <label htmlFor="owner-password">كلمة المرور</label>
               <input id="owner-password" name="password" type="password" autoComplete="current-password" placeholder="كلمة المرور" required />
               <button className="admin-google-login" type="submit" disabled={busy}><span>{busy?'جارٍ تسجيل الدخول…':'دخول'}</span></button>
             </form>
-            {!localStorage.getItem('doa-owner-email') && (
+            {true && (
               <form className="admin-email-login" onSubmit={e=>{e.preventDefault();signInWithEmail();}}>
                 <p className="admin-login-intro">إذا لم تُنشأ كلمة مرور للحساب بعد، فعّليه مرة واحدة عبر رابط البريد.</p>
                 <button className="admin-google-login" type="submit" disabled={busy}><span>تفعيل الحساب لأول مرة</span></button>
