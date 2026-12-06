@@ -195,6 +195,7 @@ export default function App(){
   async function saveProduct(e){e.preventDefault();if(!supabase)return;setBusy(true);const {image_url,category,...fields}=form;const {data:cat}=await supabase.from('categories').select('id').eq('name_ar',category).maybeSingle();const payload={...fields,category_id:cat?.id||null,price:Number(form.price),stock_quantity:Number(form.stock_quantity),is_available:Boolean(form.is_available),status:'published'};let result=editing?await supabase.from('products').update(payload).eq('id',editing).select('id').single():await supabase.from('products').insert(payload).select('id').single();if(result.error){setBusy(false);setNotice('لم يتم حفظ المنتج: '+result.error.message);return;}if(image_url){await supabase.from('product_images').delete().eq('product_id',result.data.id);const imgResult=await supabase.from('product_images').insert({product_id:result.data.id,url:image_url,is_main:true,sort_order:0});if(imgResult.error){setBusy(false);setNotice('تم حفظ المنتج لكن تعذّر حفظ الصورة: '+imgResult.error.message);return;}}setBusy(false);setNotice('تم حفظ المنتج');setEditing(null);setForm({name_ar:'',description_ar:'',price:'',stock_quantity:'0',category:'ديكور المنزل',image_url:'',is_available:true,status:'published'});await loadProducts();}
   async function deleteProduct(id){if(!confirm('تأكيد حذف المنتج؟'))return;const {error}=await supabase.from('products').delete().eq('id',id);setNotice(error?'تعذّر حذف المنتج':'تم حذف المنتج');loadProducts();}
   function editProduct(p){setEditing(p.id);setForm({name_ar:p.name_ar||'',description_ar:p.description_ar||'',price:String(p.price||''),stock_quantity:String(p.stock_quantity||0),category:p.category||'ديكور المنزل',image_url:p.image_url||'',is_available:p.is_available!==false,status:'published'});window.scrollTo(0,0);}
+  const featuredVases=products.filter(p=>/جفصين|gypsum/i.test(`${p.category||''} ${p.category_en||''} ${p.name_ar||''} ${p.name_en||''}`)).slice(0,4);
   const subtotal=cart.reduce((sum,p)=>sum+Number(p.unit_price??priceFor(p))*p.qty,0);
   const total=subtotal+deliveryFee;
   const copy = COPY[lang];
@@ -267,29 +268,31 @@ export default function App(){
       </div>
     </header>
 
-    <section className="hero hero-modern">
+    <section className="hero hero-modern luxury-hero">
       <div className="hero-copy" data-reveal>
-        <span className="eyebrow"><Sparkles size={14}/> {copy.eyebrow}</span>
-        <h1>{copy.heroTitle}<br/><em>{copy.heroAccent}</em></h1>
-        <p>{copy.heroBody}</p>
-        <a className="primary hero-cta" href="#shop">{copy.discover}<ArrowLeft size={17}/></a>
-        <div className="hero-note">{copy.heroNote}</div>
+        <span className="eyebrow"><span className="eyebrow-rule"></span>{lang==='ar'?'فنّ يدوي، بروح لبنانية':'HANDCRAFTED IN LEBANON'}</span>
+        <h1>{lang==='ar'?<>كل قطعة إلها حكاية،<br/><em>وكل تفصيل فيه فن.</em></>:<>Every piece<br/><em>tells a story.</em></>}</h1>
+        <p>{lang==='ar'?'قطع جبس وريزن وهدايا مصنوعة يدوياً، بتفاصيل مدروسة ولمسة شخصية تبقى معك.':'Handmade gypsum, resin art and thoughtful gifts, shaped with care and made to become part of your story.'}</p>
+        <div className="hero-actions">
+          <a className="primary hero-cta" href="#shop">{lang==='ar'?'اكتشفي القطع':'Shop vases'}<ArrowLeft size={17}/></a>
+          <a className="hero-whatsapp-cta" href={`https://wa.me/${whatsapp}?text=${encodeURIComponent(lang==='ar'?'مرحباً، أود الاستفسار عن قطع قطرة فن.':'Hello, I would love to know more about Drop of Art pieces.')}`} target="_blank" rel="noreferrer"><MessageCircle size={17}/>{lang==='ar'?'اطلبي عبر واتساب':'Order on WhatsApp'}</a>
+        </div>
+        <div className="hero-note">{lang==='ar'?'مصنوعة على مهل، لتبقى طويلاً.':'Thoughtfully made. Beautifully kept.'}</div>
       </div>
-      <div className="hero-art hero-logo-art" data-reveal>
-        <div className="hero-orbit orbit-one"></div><div className="hero-orbit orbit-two"></div>
-        <span className="hero-floating-note note-top"><Sparkles size={14}/> {lang==='ar'?'تفاصيل تصنع الفرق':'Details that matter'}</span>
-        <div className="hero-art-frame"><span className="frame-line frame-a"></span><span className="frame-line frame-b"></span><img src={BASE_PATH + '/drop-of-art-logo-v2.webp'} alt="Drop of Art by Hadeel"/></div>
-        <span className="art-caption">{copy.handmade} <i>✦</i> {copy.heartmade}</span>
-        <span className="hero-floating-note note-bottom">{lang==='ar'?'من لبنان، بكل حب':'From Lebanon, with love'} <span>✦</span></span>
+      <div className="hero-vase-stage" data-reveal aria-label={lang==='ar'?'مزهرية فنية من الجبس':'Handmade gypsum vase composition'}>
+        <div className="vase-arch"></div><span className="vase-stage-index">COLLECTION Nº 01 <i>—</i> HANDMADE OBJECTS</span>
+        <figure className="vase-photo vase-photo-back"><img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1578749556568-bc2c40e68b61?auto=format&fit=crop&w=650&q=78" alt="Sculptural handmade ceramic vase"/></figure>
+        <figure className="vase-photo vase-photo-left"><img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1578500494198-246f612d3b3d?auto=format&fit=crop&w=520&q=78" alt="Minimal handmade decorative vase"/></figure>
+        <figure className="vase-photo vase-photo-front"><img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1612196808214-b7e1d6145a8c?auto=format&fit=crop&w=560&q=78" alt="Artisan pottery vase"/></figure>
+        <span className="vase-caption">{lang==='ar'?'فنّ يسكن التفاصيل':'ART IN EVERY DETAIL'}</span>
       </div>
-      <span className="hero-watermark" aria-hidden="true">DROP OF ART</span>
       <span className="hero-scroll-hint"><i></i>{lang==='ar'?'اكتشفي الحكاية':'SCROLL TO DISCOVER'}</span>
     </section>
-
-    <section className="trust-strip" data-reveal>
-      <span>✦ {copy.trust1}</span><span>✦ {copy.trust2}</span><span>✦ {copy.trust3}</span><span>✦ {copy.trust4}</span>
+    <section className="craft-marquee" aria-label="Our collections"><div className="craft-marquee-track">{Array.from({length:2}).map((_,i)=><span className="craft-marquee-set" key={i}>{['Gypsum Vases','Resin Art','Decorative Trays','Handmade Gifts'].map((item,j)=><b key={item}>{lang==='ar'?['مزهريات الجبس','فن الريزن','صواني ديكورية','هدايا يدوية'][j]:item}<i>✦</i></b>)}</span>)}</div></section>
+    <section className="featured-vases" id="vases" data-reveal>
+      <div className="featured-vases-heading"><div><span className="eyebrow">{lang==='ar'?'المجموعة الأولى':'THE SIGNATURE COLLECTION'}</span><h2>{lang==='ar'?'مزهريات الجبس':'Gypsum Vases'}</h2><p>{lang==='ar'?'أشكال فنية هادئة، صُنعت لتضيف لمسة دافئة إلى مساحتك.':'Sculptural forms and quiet details, made to bring warmth to your space.'}</p></div><a href="#shop">{lang==='ar'?'تصفّحي المجموعة':'Explore the collection'}<ArrowLeft size={16}/></a></div>
+      {featuredVases.length===0?<div className="featured-empty"><span>01</span><div><b>{lang==='ar'?'قطع جديدة قريباً':'New pieces coming soon'}</b><p>{lang==='ar'?'نحضّر المجموعة بعناية. ستظهر هنا القطع الحقيقية فور توفرها.':'We are preparing this collection with care. Real pieces will appear here as soon as they are available.'}</p></div></div>:<div className="product-grid featured-vases-grid">{featuredVases.map((p,index)=><article className="product-card" data-reveal style={{'--reveal-delay':`${index*100}ms`}} key={p.id}><button className="product-visual" onClick={()=>openProduct(p)} aria-label={copy.details}>{p.image_url?<img loading="lazy" src={p.image_url} alt={lang==='en'?(p.name_en||p.name_ar):p.name_ar}/>:<div className="placeholder-art"><Sparkles/></div>}<span className="product-view-label">{copy.details}<ArrowUpLeft size={15}/></span></button><div className="product-meta"><div className="product-copy"><span className="product-category">{lang==='en'?(p.category_en||'Gypsum Art'):(p.category||'فن الجفصين')}</span><button className="product-title" onClick={()=>openProduct(p)}>{lang==='en'?(p.name_en||p.name_ar):p.name_ar}</button></div><div className="product-price"><b>{money(priceFor(p))}</b></div><button className="quick-add" onClick={()=>addToCart(p)}><Plus size={16}/>{copy.add}</button></div></article>)}</div>}
     </section>
-
     <section className="brand-intro" data-reveal>
       <div className="brand-intro-kicker"><span>01 / {lang==='ar'?'الحكاية':'THE STORY'}</span><i>✦</i><span>{lang==='ar'?'قطرة فن':'DROP OF ART'}</span></div>
       <div className="brand-intro-main">
