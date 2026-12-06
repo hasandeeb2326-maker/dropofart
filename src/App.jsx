@@ -300,10 +300,11 @@ export default function App(){
       </div>
     </header>
 
-    <div className="brand-motion-strip" aria-label="DROP OF ART" role="img">
-      <div className="brand-motion-track">
-        {Array.from({length:6},(_,i)=><span className="brand-motion-unit" key={i}><i>✦</i><b>DROP OF ART</b><em>HANDMADE WITH ART</em><i>✦</i></span>)}
-      </div>
+    <div className="brand-line-signature" aria-label="DROP OF ART">
+      <span className="brand-line-caption">HANDMADE ART · LEBANON</span>
+      <span className="brand-line-name">DROP OF ART</span>
+      <span className="brand-line-index">EST. WITH CARE <i>✳</i> UNIQUE BY NATURE</span>
+      <span className="brand-line-rule" aria-hidden="true"></span>
     </div>
 
     <section className="hero hero-modern luxury-hero">
