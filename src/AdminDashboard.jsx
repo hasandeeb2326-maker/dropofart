@@ -26,6 +26,10 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
   const [deliveryFee, setDeliveryFee] = useState('0');
   const [instagramUrl, setInstagramUrl] = useState('');
   const [tiktokUrl, setTiktokUrl] = useState('');
+  const [workingHours, setWorkingHours] = useState('');
+  const [deliveryPolicy, setDeliveryPolicy] = useState('');
+  const [paymentPolicy, setPaymentPolicy] = useState('');
+  const [returnsPolicy, setReturnsPolicy] = useState('');
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState('all');
   const [orderSearch, setOrderSearch] = useState('');
@@ -57,6 +61,10 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
       setDeliveryFee(String(Math.max(0, Number(values.delivery_fee) || 0)));
       setInstagramUrl(values.instagram_url || '');
       setTiktokUrl(values.tiktok_url || '');
+      setWorkingHours(values.working_hours || '');
+      setDeliveryPolicy(values.delivery_policy || '');
+      setPaymentPolicy(values.payment_policy || '');
+      setReturnsPolicy(values.returns_policy || '');
     }
     if (m.error) setNotice('تعذّر تحميل الرسائل: '+m.error.message); else setMessages(m.data||[]);
     if (q.error) setNotice('تعذّر تحميل الطلبات المخصصة: '+q.error.message); else setCustomRequests(q.data||[]);
@@ -290,7 +298,11 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
       { key: 'whatsapp_number', value: whatsapp.replace(/[^0-9+]/g, '').trim() },
       { key: 'delivery_fee', value: String(Number(fee.toFixed(2))) },
       { key: 'instagram_url', value: instagramUrl.trim() },
-      { key: 'tiktok_url', value: tiktokUrl.trim() }
+      { key: 'tiktok_url', value: tiktokUrl.trim() },
+      { key: 'working_hours', value: workingHours.trim() },
+      { key: 'delivery_policy', value: deliveryPolicy.trim() },
+      { key: 'payment_policy', value: paymentPolicy.trim() },
+      { key: 'returns_policy', value: returnsPolicy.trim() }
     ];
     setBusy(true);
     const { error } = await supabase.from('store_settings').upsert(values, { onConflict: 'key' });
@@ -524,6 +536,10 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
             <label>رسوم التوصيل بالدولار الأمريكي<input dir="ltr" type="number" min="0" step="0.25" value={deliveryFee} onChange={e=>setDeliveryFee(e.target.value)} placeholder="0"/><small>أدخلي 0 عند تقديم توصيل مجاني. ستُضاف الرسوم إلى إجمالي الطلب.</small></label>
             <label>رابط إنستغرام<input dir="ltr" type="url" value={instagramUrl} onChange={e=>setInstagramUrl(e.target.value)} placeholder="https://instagram.com/your-account"/></label>
             <label>رابط تيك توك<input dir="ltr" type="url" value={tiktokUrl} onChange={e=>setTiktokUrl(e.target.value)} placeholder="https://tiktok.com/@your-account"/></label>
+            <label>ساعات العمل (اختياري)<input value={workingHours} onChange={e=>setWorkingHours(e.target.value)} placeholder="مثال: يومياً 10 صباحاً – 6 مساءً"/></label>
+            <label>سياسة التوصيل (اختياري)<textarea rows="3" value={deliveryPolicy} onChange={e=>setDeliveryPolicy(e.target.value)} placeholder="اكتبي تفاصيل التوصيل الفعلية هنا…"/></label>
+            <label>سياسة الدفع (اختياري)<textarea rows="3" value={paymentPolicy} onChange={e=>setPaymentPolicy(e.target.value)} placeholder="اكتبي طرق الدفع المتاحة…"/></label>
+            <label>سياسة التعديل والإرجاع (اختياري)<textarea rows="3" value={returnsPolicy} onChange={e=>setReturnsPolicy(e.target.value)} placeholder="اكتبي الشروط التي تعتمدينها…"/></label>
             <button className="admin-primary" disabled={busy}>حفظ بيانات التواصل</button>
           </form>
           <div className="admin-security-note"><LockKeyhole/><div><b>حساب المالكة محمي</b><p>لا يمكن إنشاء حساب جديد من هذه الصفحة؛ الرمز وحده لا يمنح صلاحية الإدارة إلا للحساب المصرّح له.</p></div></div>
