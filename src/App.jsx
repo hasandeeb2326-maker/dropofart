@@ -215,7 +215,9 @@ export default function App(){
       setOtpSent(true);
       setNotice('تم إرسال رابط التفعيل الأول إلى بريد المالكة. افتحيه مرة واحدة، ثم أنشئي كلمة مرور للدخول لاحقاً دون بريد.');
     }catch(error){
-      setNotice(error?.message||'تعذّر إرسال رابط التفعيل. تحققي من إعدادات البريد في Supabase.');
+      const detail=String(error?.message||'');
+      if(/unexpected_failure|500|smtp|email/i.test(detail)) setNotice('تعذّر إرسال رابط التفعيل لأن إعداد خادم البريد في Supabase فيه خطأ. يلزم تصحيح SMTP قبل أن يعمل التفعيل أو استعادة كلمة المرور.');
+      else setNotice(detail||'تعذّر إرسال رابط التفعيل. تحققي من إعدادات البريد في Supabase.');
     }finally{setBusy(false);}
   }
   async function signInWithPassword(password, emailOverride=''){
@@ -230,7 +232,7 @@ export default function App(){
       setNotice('');
     }catch(error){
       const message=String(error?.message||'');
-      if(/invalid login credentials/i.test(message)) setNotice('بيانات الدخول غير مطابقة. تأكدي من البريد الظاهر، وإذا لم تُنشئي كلمة مرور بعد استخدمي تفعيل الحساب عبر البريد.');
+      if(/invalid login credentials/i.test(message)) setNotice('كلمة المرور غير مفعّلة لهذا الحساب بعد أو أنها غير مطابقة. فحصنا الحساب وتبيّن أنه لا يملك كلمة مرور محفوظة؛ يلزم إكمال تفعيل البريد أولاً.');
       else if(/email not confirmed/i.test(message)) setNotice('البريد الإلكتروني غير مؤكّد بعد. استخدمي تفعيل الحساب عبر البريد أولاً.');
       else setNotice('تعذّر تسجيل الدخول: '+(message||'تحققي من الاتصال وحاولي مجدداً.'));
     }finally{setBusy(false);}
