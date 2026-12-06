@@ -254,7 +254,7 @@ export default function App(){
     <a className="skip-link" href="#shop">{lang==='ar'?'تخطي إلى المتجر':'Skip to shop'}</a>
     <div className="announcement"><span>{copy.top}</span><i>✦</i><span>{copy.top2}</span></div>
     <header className="header">
-      <button className="icon-btn mobile-menu" onClick={()=>setMenuOpen(!menuOpen)} aria-label={copy.menu}>{menuOpen?<X/>:<Menu/>}</button>
+      <button className="icon-btn mobile-menu" onClick={()=>setMenuOpen(!menuOpen)} aria-label={copy.menu} aria-expanded={menuOpen}>{menuOpen?<X size={20}/>:<img className="mobile-menu-logo" src={BASE_PATH + '/drop-of-art-logo-v2.webp'} alt="" aria-hidden="true"/>}</button>
       <a className="brand" href={STORE_PATH} onClick={e=>{e.preventDefault();goStore()}} aria-label="Drop of Art">
         <img className="brand-logo" src={BASE_PATH + '/drop-of-art-logo-v2.webp'} alt="قطرة فن DROP OF ART by Hadeel"/>
       </a>
