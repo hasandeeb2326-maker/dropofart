@@ -888,8 +888,8 @@ a{color:inherit}
 .hero-art-frame{position:relative;z-index:2;box-shadow:0 28px 80px rgba(81,72,62,.13),inset 0 0 0 1px rgba(255,255,255,.7);animation:brand-float 7s ease-in-out infinite}
 .hero-art-frame img{position:relative;z-index:2;filter:drop-shadow(0 8px 18px rgba(81,72,62,.1))}
 .hero-orbit{position:absolute;z-index:1;left:50%;top:47%;border:1px solid rgba(198,173,122,.5);border-radius:50%;pointer-events:none}
-.orbit-one{width:125%;aspect-ratio:1;transform:translate(-50%,-50%) rotate(-22deg);border-style:dashed;animation:orbit-spin 38s linear infinite}
-.orbit-two{width:145%;aspect-ratio:1;transform:translate(-50%,-50%) rotate(22deg);border-color:rgba(163,173,152,.48);animation:orbit-spin 52s linear infinite reverse}
+.orbit-one{width:125%;height:auto;aspect-ratio:1;transform:translate(-50%,-50%) rotate(-22deg);border-style:dashed;animation:orbit-spin 38s linear infinite}
+.orbit-two{width:145%;height:auto;aspect-ratio:1;transform:translate(-50%,-50%) rotate(22deg);border-color:rgba(163,173,152,.48);animation:orbit-spin 52s linear infinite reverse}
 .orbit-one:before,.orbit-two:after{content:"✦";position:absolute;color:var(--doa-gold);font-size:19px;background:#f8f5ef;padding:4px;top:12%;left:17%}
 .orbit-two:after{top:auto;left:auto;right:12%;bottom:20%;color:var(--doa-olive);font-size:14px}
 .hero-floating-note{position:absolute;z-index:4;display:flex;align-items:center;gap:8px;padding:11px 15px;border:1px solid rgba(198,173,122,.35);border-radius:999px;background:rgba(255,253,249,.84);box-shadow:0 12px 35px rgba(81,72,62,.09);backdrop-filter:blur(12px);font-size:10px;color:var(--doa-forest);white-space:nowrap}
