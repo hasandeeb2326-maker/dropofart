@@ -448,6 +448,14 @@ export default function App(){
       <div className="story-logo-wrap"><img src={BASE_PATH + '/drop-of-art-logo-v2.webp'} alt="Drop of Art"/></div>
       <div><span className="eyebrow">{copy.ourStory}</span><h2>{copy.storyTitle}</h2><p>{copy.storyBody}</p><a className="story-cta" href="#brand-intro">{lang==='ar'?'اكتشفي قصتنا':'Our story'}<ArrowLeft size={16}/></a></div>
     </section>
+    <section className="craft-values" aria-label={lang==='ar'?'فلسفة قطرة فن':'The Drop of Art philosophy'} data-reveal>
+      <div className="craft-values-heading"><span className="eyebrow">{lang==='ar'?'ما الذي يميّزنا':'THE DETAILS MATTER'}</span><h2>{lang==='ar'?'الفن في كل تفصيل':'Art lives in the details'}</h2></div>
+      <div className="craft-values-grid">
+        <article><span className="craft-value-icon"><Sparkles size={20}/></span><small>01 / {lang==='ar'?'اللمسة':'THE TOUCH'}</small><h3>{lang==='ar'?'تفاصيل مصنوعة بعناية':'Thoughtful details'}</h3><p>{lang==='ar'?'نهتم بالتفاصيل الصغيرة التي تمنح كل قطعة طابعها الخاص.':'We care about the small details that give every piece its own character.'}</p></article>
+        <article><span className="craft-value-icon"><Package size={20}/></span><small>02 / {lang==='ar'?'الخامات':'THE MATERIALS'}</small><h3>{lang==='ar'?'خامات وتنسيقات فنية':'Artful materials'}</h3><p>{lang==='ar'?'من الجبس والريزن والكونكريت، نمنح الخامات مساحة لتتحول إلى قطع فنية.':'From gypsum and resin to concrete, materials become pieces with an artistic point of view.'}</p></article>
+        <article><span className="craft-value-icon"><Pencil size={20}/></span><small>03 / {lang==='ar'?'التخصيص':'MADE PERSONAL'}</small><h3>{lang==='ar'?'فكرتك جزء من التصميم':'Your idea, part of the design'}</h3><p>{lang==='ar'?'نرحّب بالأفكار والطلبات المخصصة لتكون القطعة أقرب إلى ذوقك وحكايتك.':'Custom ideas help make a piece feel closer to your taste and your story.'}</p></article>
+      </div>
+    </section>
 
     <section className="contact-experience" id="contact" data-reveal>
       <div className="contact-heading"><span className="eyebrow">{lang==='ar'?'نحن هنا لمساعدتك':'WE ARE HERE TO HELP'}</span><h2>{lang==='ar'?'خلّينا نحكي عن فكرتك':'Let’s talk about your idea'}</h2><p>{lang==='ar'?'للاستفسارات أو لطلب قطعة مصمّمة خصيصاً لك، يسعدنا أن نسمع منك.':'For questions or a piece made especially for you, we would love to hear from you.'}</p></div>
