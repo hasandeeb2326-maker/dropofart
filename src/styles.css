@@ -230,3 +230,17 @@
 .admin-google-mark{width:25px;height:25px;display:grid;place-items:center;border-radius:50%;background:#fff;color:#4285f4;font:800 19px Arial,sans-serif;text-shadow:1px 1px 0 #34a853,-1px 1px 0 #fbbc05}
 .admin-login-foot{line-height:1.9}
 @media(max-width:520px){.admin-google-login{min-height:54px;font-size:13px}}
+
+/* Owner login: make the official logo unmistakable and keep OAuth errors on-page */
+.admin-login-card{width:min(520px,100%);gap:0}
+.admin-logo-image{width:min(315px,90%);height:auto;max-height:245px;min-height:170px;object-fit:contain;object-position:center;margin:4px auto 16px;filter:none;opacity:1;mix-blend-mode:normal}
+.admin-login-intro{max-width:420px;margin-inline:auto}
+.admin-google-login{min-height:58px;cursor:pointer}
+.admin-google-login:focus-visible{outline:3px solid #9aa98f;outline-offset:3px}
+.admin-notice{line-height:1.9;overflow-wrap:anywhere}
+.admin-login-foot{display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap}
+@media(max-width:520px){
+ .admin-login-card{width:min(100%,500px);padding:28px 21px}
+ .admin-logo-image{width:min(285px,92%);min-height:155px;max-height:220px;margin-bottom:13px}
+ .admin-login-card h1{font-size:34px}
+}
