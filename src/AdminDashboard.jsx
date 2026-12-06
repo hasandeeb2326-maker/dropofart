@@ -270,7 +270,7 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
         {needsPasswordSetup && session && isOwner ? (
           <>
             <h1>أنشئي كلمة مرورك</h1>
-            <p className="admin-login-intro">هذه خطوة لمرة واحدة. بعد حفظها، ستدخلين إلى لوحة التحكم بكلمة المرور فقط.</p>
+            <p className="admin-login-intro">هذه خطوة لمرة واحدة. بعد حفظها، ستدخلين بالطريقة المعتادة: البريد الإلكتروني وكلمة المرور.</p>
             <form className="admin-email-login" onSubmit={e=>{e.preventDefault();setOwnerPassword(e.currentTarget.password.value);}}>
               <label htmlFor="owner-new-password">كلمة المرور الجديدة</label>
               <input id="owner-new-password" name="password" type="password" autoComplete="new-password" minLength={10} placeholder="10 أحرف أو أكثر" required />
@@ -279,18 +279,19 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
           </>
         ) : (
           <>
-            <h1>مرحباً هاديل</h1>
-            <p className="admin-login-intro">أدخلي كلمة مرور المالكة لفتح لوحة التحكم.</p>
-            <form className="admin-email-login" onSubmit={e=>{e.preventDefault();signInWithPassword(e.currentTarget.password.value);}}>
+            <h1>تسجيل دخول المالكة</h1>
+            <p className="admin-login-intro">أدخلي البريد الإلكتروني وكلمة المرور لفتح لوحة التحكم.</p>
+            <form className="admin-email-login" onSubmit={e=>{e.preventDefault();setEmail(e.currentTarget.email.value);signInWithPassword(e.currentTarget.password.value);}}>
+              <label htmlFor="owner-email-login">البريد الإلكتروني</label>
+              <input id="owner-email-login" name="email" type="email" autoComplete="username" inputMode="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="البريد الإلكتروني" required />
               <label htmlFor="owner-password">كلمة المرور</label>
               <input id="owner-password" name="password" type="password" autoComplete="current-password" placeholder="كلمة المرور" required />
-              <button className="admin-google-login" type="submit" disabled={busy}><span>{busy?'جارٍ تسجيل الدخول…':'دخول إلى لوحة التحكم'}</span></button>
+              <button className="admin-google-login" type="submit" disabled={busy}><span>{busy?'جارٍ تسجيل الدخول…':'دخول'}</span></button>
             </form>
             {!localStorage.getItem('doa-owner-email') && (
               <form className="admin-email-login" onSubmit={e=>{e.preventDefault();signInWithEmail();}}>
-                <label htmlFor="owner-email">تفعيل أول مرة فقط — بريد المالكة</label>
-                <input id="owner-email" type="email" autoComplete="email" inputMode="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="البريد الإلكتروني" required />
-                <button className="admin-google-login" type="submit" disabled={busy}><span>إرسال رابط التفعيل الأول</span></button>
+                <p className="admin-login-intro">إذا لم تُنشأ كلمة مرور للحساب بعد، فعّليه مرة واحدة عبر رابط البريد.</p>
+                <button className="admin-google-login" type="submit" disabled={busy}><span>تفعيل الحساب لأول مرة</span></button>
               </form>
             )}
           </>
