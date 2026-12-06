@@ -337,42 +337,20 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
     setNotice(error ? 'تعذّر حفظ الإعدادات: ' + error.message : 'تم حفظ بيانات التواصل.');
   }
 
-  if (!session || !isOwner || needsPasswordSetup) return (
+  if (!session || !isOwner) return (
     <main className="admin-login-page">
       <div className="admin-login-card">
         <a className="admin-login-back" href={storePath}>← العودة إلى المتجر</a>
         <img className="admin-logo-image" src={`${import.meta.env.BASE_URL}drop-of-art-logo-v2.webp`} alt="شعار قطرة فن DROP OF ART by Hadeel" fetchPriority="high" loading="eager" decoding="async" onError={(event)=>{event.currentTarget.hidden=true;const fallback=event.currentTarget.nextElementSibling;if(fallback)fallback.hidden=false;}} />
         <div className="admin-logo-fallback" hidden aria-label="قطرة فن DROP OF ART"><strong>قطرة فن</strong><span>DROP OF ART</span><small>by Hadeel</small></div>
         <span className="admin-kicker">DROP OF ART · PRIVATE SPACE</span>
-        {needsPasswordSetup && session && isOwner ? (
-          <>
-            <h1>أنشئي كلمة مرورك</h1>
-            <p className="admin-login-intro">هذه خطوة لمرة واحدة. بعد حفظها، ستدخلين بالطريقة المعتادة: البريد الإلكتروني وكلمة المرور.</p>
-            <form className="admin-email-login" onSubmit={e=>{e.preventDefault();setOwnerPassword(e.currentTarget.password.value);}}>
-              <label htmlFor="owner-new-password">كلمة المرور الجديدة</label>
-              <input id="owner-new-password" name="password" type="password" autoComplete="new-password" minLength={10} placeholder="10 أحرف أو أكثر" required />
-              <button className="admin-google-login" type="submit" disabled={busy}><span>{busy?'جارٍ حفظ كلمة المرور…':'حفظ كلمة المرور وفتح اللوحة'}</span></button>
-            </form>
-          </>
-        ) : (
-          <>
-            <h1>تسجيل دخول المالكة</h1>
-            <p className="admin-login-intro">أدخلي البريد الإلكتروني وكلمة المرور لفتح لوحة التحكم.</p>
-            <form className="admin-email-login" onSubmit={e=>{e.preventDefault();const form=e.currentTarget;const address=form.email.value.trim().toLowerCase();setEmail(address);signInWithPassword(form.password.value,address);}}>
-              <label htmlFor="owner-email-login">البريد الإلكتروني</label>
-              <input id="owner-email-login" name="email" type="email" autoComplete="username" inputMode="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="البريد الإلكتروني" required />
-              <label htmlFor="owner-password">كلمة المرور</label>
-              <input id="owner-password" name="password" type="password" autoComplete="current-password" placeholder="كلمة المرور" required />
-              <button className="admin-google-login" type="submit" disabled={busy}><span>{busy?'جارٍ تسجيل الدخول…':'دخول'}</span></button>
-            </form>
-            {true && (
-              <form className="admin-email-login" onSubmit={e=>{e.preventDefault();signInWithEmail();}}>
-                <p className="admin-login-intro">إذا لم تُنشأ كلمة مرور للحساب بعد، فعّليه مرة واحدة عبر رابط البريد.</p>
-                <button className="admin-google-login" type="submit" disabled={busy}><span>تفعيل الحساب لأول مرة</span></button>
-              </form>
-            )}
-          </>
-        )}
+        <h1>{session && !isOwner ? 'هذا الحساب غير مخوّل' : 'دخول المالكة'}</h1>
+        <p className="admin-login-intro">{session && !isOwner ? 'هذا البريد ليس حساب المالكة المعتمد.' : 'اكتبي بريد المالكة، وسنرسل رابط دخول آمن. بعد فتح الرابط ستظهر لوحة التحكم مباشرة.'}</p>
+        {!session && <form className="admin-email-login" onSubmit={e=>{e.preventDefault();signInWithEmail();}}>
+          <label htmlFor="owner-email-login">البريد الإلكتروني</label>
+          <input id="owner-email-login" name="email" type="email" autoComplete="email" inputMode="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="البريد الإلكتروني" required />
+          <button className="admin-google-login" type="submit" disabled={busy}><span>{busy?'جارٍ إرسال رابط الدخول…':'إرسال رابط الدخول إلى بريدي'}</span></button>
+        </form>}
         {notice && <div className="admin-auth-guidance" role="status" aria-live="polite"><span className="admin-auth-guidance-mark" aria-hidden="true">!</span><p className="admin-notice">{readableAdminNotice(notice)}</p></div>}
         <small className="admin-login-foot"><LockKeyhole size={13}/> دخول خاص بحساب المالكة فقط · لا يمكن للحسابات الأخرى إدارة المتجر</small>
       </div>
