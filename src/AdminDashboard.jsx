@@ -264,7 +264,18 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
     <main className="admin-login-page">
       <div className="admin-login-card">
         <a className="admin-login-back" href={storePath}>← العودة إلى المتجر</a>
-        <img className="admin-logo-image" src={`${import.meta.env.BASE_URL}drop-of-art-logo.webp`} alt="شعار قطرة فن" fetchPriority="high" decoding="async"/>
+        <img
+          className="admin-logo-image"
+          src={`${import.meta.env.BASE_URL}drop-of-art-logo-v2.webp`}
+          alt="شعار قطرة فن DROP OF ART by Hadeel"
+          fetchPriority="high"
+          loading="eager"
+          decoding="async"
+          onError={(event)=>{event.currentTarget.hidden=true;const fallback=event.currentTarget.nextElementSibling;if(fallback)fallback.hidden=false;}}
+        />
+        <div className="admin-logo-fallback" hidden aria-label="قطرة فن DROP OF ART">
+          <strong>قطرة فن</strong><span>DROP OF ART</span><small>by Hadeel</small>
+        </div>
         <span className="admin-kicker">DROP OF ART · PRIVATE SPACE</span>
         <h1>مرحباً هاديل</h1>
         <p className="admin-login-intro">ادخلي إلى لوحة إدارة قطرة فن باستخدام حساب Google الخاص بالمالكة.</p>
