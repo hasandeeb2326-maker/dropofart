@@ -66,6 +66,10 @@ export default function App(){
   const [deliveryFee,setDeliveryFee]=useState(0);
   const [instagramUrl,setInstagramUrl]=useState('');
   const [tiktokUrl,setTiktokUrl]=useState('');
+  const [workingHours,setWorkingHours]=useState('');
+  const [deliveryPolicy,setDeliveryPolicy]=useState('');
+  const [paymentPolicy,setPaymentPolicy]=useState('');
+  const [returnsPolicy,setReturnsPolicy]=useState('');
   const [menuOpen,setMenuOpen]=useState(false);
   const [showTop,setShowTop]=useState(false);
   const [headerScrolled,setHeaderScrolled]=useState(false);
@@ -89,7 +93,7 @@ export default function App(){
     setProducts((data||[]).map(p=>({...p,product_images:[...(p.product_images||[])].sort((a,b)=>(a.sort_order||0)-(b.sort_order||0)),image_url:p.product_images?.find(i=>i.is_main)?.url||p.product_images?.[0]?.url||'',category:p.categories?.name_ar||'',category_en:p.categories?.name_en||''})));
     setProductsLoading(false);
   }
-  async function loadSettings(){if(!supabase)return;const {data,error}=await supabase.from('store_settings').select('key,value');if(error)return;const values=Object.fromEntries((data||[]).map(row=>[row.key,row.value]));if(values.whatsapp_number){const number=String(values.whatsapp_number).replace(/[^0-9]/g,'');if(number)setWhatsapp(number);}setDeliveryFee(Math.max(0,Number(values.delivery_fee)||0));setInstagramUrl(values.instagram_url||'');setTiktokUrl(values.tiktok_url||'');}
+  async function loadSettings(){if(!supabase)return;const {data,error}=await supabase.from('store_settings').select('key,value');if(error)return;const values=Object.fromEntries((data||[]).map(row=>[row.key,row.value]));if(values.whatsapp_number){const number=String(values.whatsapp_number).replace(/[^0-9]/g,'');if(number)setWhatsapp(number);}setDeliveryFee(Math.max(0,Number(values.delivery_fee)||0));setInstagramUrl(values.instagram_url||'');setTiktokUrl(values.tiktok_url||'');setWorkingHours(values.working_hours||'');setDeliveryPolicy(values.delivery_policy||'');setPaymentPolicy(values.payment_policy||'');setReturnsPolicy(values.returns_policy||'');}
   async function loadCategories(){if(!supabase){setCategories([]);return;}const {data,error}=await supabase.from('categories').select('id,name_ar,name_en,image_url,sort_order').eq('is_active',true).order('sort_order',{ascending:true});if(!error)setCategories(data||[]);}
   async function checkOwner(user){
     if(!user||!supabase){setIsOwner(false);return;}
@@ -302,17 +306,17 @@ export default function App(){
     finally{setNewsletterBusy(false);}
   }
   const faqItems=lang==='ar'?[
-    ['كيف يتم تأكيد الطلب والتوصيل؟','بعد إرسال الطلب، نتابع معك عبر واتساب لتأكيد القطع والعنوان وتفاصيل التوصيل قبل التجهيز.'],
-    ['ما طرق الدفع المتاحة؟','طريقة الدفع المعروضة حالياً هي الدفع عند الاستلام.'],
+    ['كيف يتم تأكيد الطلب والتوصيل؟',deliveryPolicy||'بعد إرسال الطلب، نتابع معك عبر واتساب لتأكيد القطع والعنوان وتفاصيل التوصيل قبل التجهيز.'],
+    ['ما طرق الدفع المتاحة؟',paymentPolicy||'طريقة الدفع المعروضة حالياً هي الدفع عند الاستلام.'],
     ['هل يمكن طلب قطعة بتصميم خاص؟','نعم، أرسلي فكرة القطعة والمقاس والألوان والميزانية التقريبية من نموذج الطلب المخصص.'],
     ['كيف أعتني بقطع الجبس والريزن؟','تختلف العناية حسب الخامة والتشطيب؛ راجعي تعليمات العناية الموجودة في تفاصيل كل قطعة أو اسألي فريق قطرة فن.'],
-    ['ماذا لو أردت تعديل أو إلغاء طلب؟','تواصلي معنا عبر واتساب بأسرع وقت، وسنراجع حالة الطلب وإمكانية التعديل.']
+    ['ماذا لو أردت تعديل أو إلغاء طلب؟',returnsPolicy||'تواصلي معنا عبر واتساب بأسرع وقت، وسنراجع حالة الطلب وإمكانية التعديل.']
   ]:[
-    ['How are orders and delivery confirmed?','After you submit an order, we follow up on WhatsApp to confirm the pieces, address and delivery details before preparation.'],
-    ['Which payment methods are available?','Cash on delivery is currently the payment method shown at checkout.'],
+    ['How are orders and delivery confirmed?',deliveryPolicy||'After you submit an order, we follow up on WhatsApp to confirm the pieces, address and delivery details before preparation.'],
+    ['Which payment methods are available?',paymentPolicy||'Cash on delivery is currently the payment method shown at checkout.'],
     ['Can I request a custom piece?','Yes. Share your idea, size, colors and approximate budget through the custom request form.'],
     ['How should I care for gypsum and resin pieces?','Care depends on the material and finish. Check each product’s care notes or contact us for guidance.'],
-    ['Can I change or cancel an order?','Contact us on WhatsApp as soon as possible and we will review the order status and available options.']
+    ['Can I change or cancel an order?',returnsPolicy||'Contact us on WhatsApp as soon as possible and we will review the order status and available options.']
   ];
   async function checkout(e){
     e.preventDefault();
@@ -485,6 +489,7 @@ export default function App(){
     <footer>
       <img className="footer-logo" src={BASE_PATH + '/drop-of-art-logo-v2.webp'} alt="Drop of Art by Hadeel"/>
       <p>{copy.slogan}</p>
+      {workingHours&&<div className="footer-working-hours">{lang==='ar'?'ساعات العمل: ':'Working hours: '}{workingHours}</div>}
       <div className="footer-social-icons" aria-label={lang==="ar"?"مواقع التواصل الاجتماعي":"Social media"}>
         {instagramUrl&&<a href={instagramUrl} target="_blank" rel="noreferrer" aria-label="Instagram" title="Instagram"><Instagram/></a>}
         {tiktokUrl&&<a href={tiktokUrl} target="_blank" rel="noreferrer" aria-label="TikTok" title="TikTok"><Music2/></a>}
