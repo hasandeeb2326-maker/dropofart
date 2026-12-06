@@ -556,3 +556,28 @@ footer::before{content:"";position:absolute;width:380px;aspect-ratio:1;border:1p
  .header .brand-logo{transition:none}
  .header>.brand:hover .brand-logo{transform:none}
 }
+
+/* DROP OF ART · Signature motion system — orbit, halo and soft float */
+.hero-art-frame{position:relative;isolation:isolate;display:grid;place-items:center;min-height:330px}
+.hero-art-frame>img{position:relative;z-index:2;max-width:78%;max-height:270px;object-fit:contain;animation:doa-logo-float 6.5s ease-in-out infinite;filter:drop-shadow(0 12px 18px rgba(81,72,62,.12))}
+.hero-art-frame::after{content:"";position:absolute;z-index:0;width:72%;aspect-ratio:1;border:1px solid rgba(198,173,122,.42);border-radius:50%;box-shadow:0 0 0 18px rgba(198,173,122,.045),0 0 0 38px rgba(163,173,152,.045),inset 0 0 35px rgba(198,173,122,.08);animation:doa-orbit-turn 24s linear infinite}
+.hero-art-frame .frame-line{z-index:3}
+.hero-art-frame .frame-a{animation:doa-line-glow 5s ease-in-out infinite}
+.hero-art-frame .frame-b{animation:doa-line-glow 5s 2.5s ease-in-out infinite}
+.hero-logo-art::before,.hero-logo-art::after{content:"";position:absolute;border-radius:50%;pointer-events:none}
+.hero-logo-art::before{width:9px;height:9px;background:#c6ad7a;top:15%;left:17%;box-shadow:0 0 0 7px rgba(198,173,122,.12),0 0 24px rgba(198,173,122,.35);animation:doa-orbit-dot 8s ease-in-out infinite}
+.hero-logo-art::after{width:6px;height:6px;background:#a3ad98;right:14%;bottom:22%;box-shadow:0 0 0 6px rgba(163,173,152,.14);animation:doa-orbit-dot 7s 1.2s ease-in-out infinite reverse}
+.story-logo-wrap{position:relative;overflow:hidden;transition:transform .65s var(--doa-ease),box-shadow .65s ease,border-color .5s ease}
+.story-logo-wrap::after{content:"";position:absolute;inset:-40% auto -40% -65%;width:35%;transform:rotate(22deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.58),transparent);transition:left .9s var(--doa-ease)}
+.story-logo-wrap:hover{transform:translateY(-6px);border-color:rgba(198,173,122,.72);box-shadow:0 22px 42px rgba(81,72,62,.1)}
+.story-logo-wrap:hover::after{left:130%}
+.story-logo-wrap img{position:relative;z-index:1;transition:transform .7s var(--doa-ease)}
+.story-logo-wrap:hover img{transform:scale(1.035)}
+.footer-logo{animation:doa-footer-breathe 8s ease-in-out infinite}
+@keyframes doa-logo-float{0%,100%{transform:translateY(0) rotate(-.4deg)}50%{transform:translateY(-9px) rotate(.4deg)}}
+@keyframes doa-orbit-turn{from{transform:rotate(0deg) scale(1)}50%{transform:rotate(180deg) scale(1.035)}to{transform:rotate(360deg) scale(1)}}
+@keyframes doa-orbit-dot{0%,100%{transform:translate3d(0,0,0) scale(1);opacity:.72}50%{transform:translate3d(9px,-13px,0) scale(1.22);opacity:1}}
+@keyframes doa-line-glow{0%,100%{opacity:.45}50%{opacity:1}}
+@keyframes doa-footer-breathe{0%,100%{filter:drop-shadow(0 6px 12px rgba(0,0,0,.10))}50%{filter:drop-shadow(0 9px 19px rgba(198,173,122,.22))}}
+@media(max-width:760px){.hero-art-frame{min-height:250px}.hero-art-frame>img{max-height:205px;max-width:76%}.hero-art-frame::after{width:68%}.hero-logo-art::before{top:10%;left:13%}.hero-logo-art::after{right:10%;bottom:17%}}
+@media(prefers-reduced-motion:reduce){.hero-art-frame>img,.hero-art-frame::after,.hero-logo-art::before,.hero-logo-art::after,.hero-art-frame .frame-line,.footer-logo{animation:none!important}.story-logo-wrap,.story-logo-wrap::after,.story-logo-wrap img{transition:none!important}.story-logo-wrap:hover{transform:none}.story-logo-wrap:hover img{transform:none}}
