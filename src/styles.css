@@ -222,3 +222,11 @@
  .admin-login-card{padding:28px 22px;border-radius:22px}
  .admin-logo-image{width:min(205px,76%);max-height:150px;margin-bottom:14px}
 }
+
+/* Google owner sign-in */
+.admin-google-login{width:100%;min-height:56px;margin:18px 0 4px;padding:0 18px;display:flex;align-items:center;justify-content:center;gap:13px;border:1px solid #ddd8cf;border-radius:15px;background:#fff;color:#35332f;font:700 14px inherit;box-shadow:0 8px 24px #51483e0c;transition:transform .2s,box-shadow .2s,border-color .2s}
+.admin-google-login:hover{transform:translateY(-2px);border-color:#c8bda9;box-shadow:0 12px 28px #51483e16}
+.admin-google-login:disabled{opacity:.65;cursor:wait;transform:none}
+.admin-google-mark{width:25px;height:25px;display:grid;place-items:center;border-radius:50%;background:#fff;color:#4285f4;font:800 19px Arial,sans-serif;text-shadow:1px 1px 0 #34a853,-1px 1px 0 #fbbc05}
+.admin-login-foot{line-height:1.9}
+@media(max-width:520px){.admin-google-login{min-height:54px;font-size:13px}}
