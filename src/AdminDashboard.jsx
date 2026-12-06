@@ -9,6 +9,18 @@ const money = value => new Intl.NumberFormat('en-US', { style: 'currency', curre
 const categoriesFallback = ['فن الجفصين','عالم الريزن','إبداعات الكونكريت','الشموع الفنية','ديكورات المنزل','الهدايا المخصصة','توزيعات الأعراس والخطوبة','تنسيقات وتجفيف الورد','ديكورات ولوحات جدارية','بوكسات الأنشطة والإبداع'];
 const statusLabels = { new: 'جديد', confirmed: 'تم التأكيد', preparing: 'قيد التجهيز', shipped: 'تم الشحن', completed: 'مكتمل', cancelled: 'ملغي' };
 
+function readableAdminNotice(value) {
+  if (typeof value === 'string') return value.trim();
+  if (value instanceof Error && value.message) return value.message;
+  if (value && typeof value === 'object') {
+    const candidate = value.message || value.error_description || value.msg || value.details || value.hint;
+    if (typeof candidate === 'string' && candidate.trim()) return candidate.trim();
+    if (typeof value.error === 'string' && value.error.trim()) return value.error.trim();
+  }
+  return value ? 'حدث خطأ غير متوقع. تحققي من الاتصال وحاولي مرة أخرى.' : '';
+}
+
+
 export default function AdminDashboard({ supabase, session, isOwner, email, setEmail, otpSent, resetLogin, notice, setNotice, busy, setBusy, signInWithGoogle, signInWithEmail, signInWithPassword, setOwnerPassword, needsPasswordSetup, signOut, loadProducts, storePath = '/' }) {
   const [section, setSection] = useState('overview');
   const [mobileNav, setMobileNav] = useState(false);
@@ -346,7 +358,7 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
             )}
           </>
         )}
-        {notice && <div className="admin-auth-guidance" role="status" aria-live="polite"><p className="admin-notice">{notice}</p></div>}
+        {notice && <div className="admin-auth-guidance" role="status" aria-live="polite"><span className="admin-auth-guidance-mark" aria-hidden="true">!</span><p className="admin-notice">{readableAdminNotice(notice)}</p></div>}
         <small className="admin-login-foot"><LockKeyhole size={13}/> دخول خاص بحساب المالكة فقط · لا يمكن للحسابات الأخرى إدارة المتجر</small>
       </div>
     </main>
