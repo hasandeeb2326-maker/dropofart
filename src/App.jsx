@@ -91,33 +91,13 @@ export default function App(){
   useEffect(()=>{const nodes=document.querySelectorAll('[data-reveal]');if(!('IntersectionObserver' in window)){nodes.forEach(node=>node.classList.add('is-visible'));return;}const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('is-visible');observer.unobserve(entry.target);}}),{threshold:0.12,rootMargin:'0px 0px -36px 0px'});nodes.forEach(node=>observer.observe(node));return()=>observer.disconnect();},[products.length,categories.length,category,query]);
   useEffect(()=>{let meta=document.querySelector('meta[name="robots"]');if(admin){if(!meta){meta=document.createElement('meta');meta.name='robots';document.head.appendChild(meta);}meta.content='noindex,nofollow';}else if(meta){meta.remove();}},[admin]);
   function goStore(){history.pushState({},'', STORE_PATH);setAdmin(false);window.scrollTo(0,0)}
-  async function signIn(e){
-    e.preventDefault();
+  async function signInWithGoogle(){
     if(!supabase){setNotice('إعدادات Supabase غير مكتملة على الموقع.');return;}
-    if(!email.trim()){setNotice('اكتبي البريد الإلكتروني أولاً.');return;}
-    setBusy(true);
-    setNotice('');
+    setBusy(true);setNotice('');
     try{
-      const {error}=await supabase.auth.signInWithOtp({
-        email:email.trim().toLowerCase(),
-        options:{shouldCreateUser:false,emailRedirectTo:ADMIN_REDIRECT_URL}
-      });
-      if(error){
-        const timedOut=error.status===504||/timeout|deadline/i.test(error.message||'');
-        setOtpSent(false);
-        setNotice(timedOut
-          ?'خدمة البريد في Supabase تأخرت ولم تؤكد الإرسال. لا تكرري المحاولة بسرعة؛ إعداد SMTP مخصص مطلوب لحل التأخير.'
-          :'تعذّر إرسال رابط الدخول: '+error.message);
-        return;
-      }
-      setOtpSent(true);
-      setNotice('أرسلنا رابط دخول آمن إلى بريدك. افتحي الرابط من نفس الجهاز، وسيعيدك مباشرة إلى لوحة التحكم.');
-    }catch(error){
-      setOtpSent(false);
-      setNotice('تعذّر الاتصال بخدمة الدخول. '+(error?.message||''));
-    }finally{
-      setBusy(false);
-    }
+      const {error}=await supabase.auth.signInWithOAuth({provider:'google',options:{redirectTo:ADMIN_REDIRECT_URL,queryParams:{prompt:'select_account'}}});
+      if(error){setBusy(false);setNotice(/provider is not enabled|unsupported provider/i.test(error.message||'')?'تسجيل Google لم يُفعّل بعد في إعدادات Supabase. يلزم تفعيل Google وإضافة بيانات OAuth أول مرة.':'تعذّر بدء تسجيل Google: '+error.message);}
+    }catch(error){setBusy(false);setNotice('تعذّر بدء تسجيل Google. '+(error?.message||''));}
   }
   async function signOut(){await supabase.auth.signOut();setIsOwner(false);setSession(null);goStore();}
   const priceFor = product => Number(product.discount_price || product.price || 0);
@@ -190,7 +170,7 @@ export default function App(){
       setPlacingOrder(false);
     }
   }
-  if(admin)return <Suspense fallback={<main className="admin-login-page"><div className="admin-login-card"><span className="admin-kicker">DROP OF ART</span><h1>جارٍ فتح مساحة المالكة…</h1></div></main>}><AdminDashboard supabase={supabase} session={session} isOwner={isOwner} email={email} setEmail={setEmail} otpSent={otpSent} resetLogin={()=>{setOtpSent(false);setNotice('')}} notice={notice} setNotice={setNotice} busy={busy} setBusy={setBusy} signIn={signIn} signOut={signOut} loadProducts={loadProducts} storePath={STORE_PATH}/></Suspense>;
+  if(admin)return <Suspense fallback={<main className="admin-login-page"><div className="admin-login-card"><span className="admin-kicker">DROP OF ART</span><h1>جارٍ فتح مساحة المالكة…</h1></div></main>}><AdminDashboard supabase={supabase} session={session} isOwner={isOwner} email={email} setEmail={setEmail} otpSent={otpSent} resetLogin={()=>{setOtpSent(false);setNotice('')}} notice={notice} setNotice={setNotice} busy={busy} setBusy={setBusy} signInWithGoogle={signInWithGoogle} signOut={signOut} loadProducts={loadProducts} storePath={STORE_PATH}/></Suspense>;
   return <div className="site" dir={direction} lang={lang}>
     <div className="announcement"><span>{copy.top}</span><i>✦</i><span>{copy.top2}</span></div>
     <header className="header">
