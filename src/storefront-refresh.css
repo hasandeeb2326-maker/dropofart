@@ -1560,3 +1560,21 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .site .floating-social-stack .whatsapp-float::before{display:none!important;animation:none!important}
 .site .floating-social-stack .whatsapp-float:hover{background:#218b55!important;box-shadow:0 5px 14px rgba(20,110,65,.12)!important;transform:none!important}
 @media(max-width:390px){.site .floating-social-stack .whatsapp-float{min-height:50px!important;padding:0 13px!important}.site .floating-social-stack .whatsapp-float span{display:inline!important}}
+
+
+/* FINAL OVERRIDES — loaded after the base stylesheet */
+.site[dir="rtl"] .luxury-hero .hero-vase-stage{direction:ltr!important;position:relative!important}
+.site[dir="rtl"] .luxury-hero .hero-vase-stage .vase-photo-back{position:absolute!important;left:29%!important;right:auto!important;top:5%!important;bottom:auto!important;width:42%!important;height:66%!important;transform:rotate(0deg)!important}
+.site[dir="rtl"] .luxury-hero .hero-vase-stage .vase-photo-left{position:absolute!important;left:1%!important;right:auto!important;top:31%!important;bottom:auto!important;width:32%!important;height:48%!important;transform:rotate(-5deg)!important}
+.site[dir="rtl"] .luxury-hero .hero-vase-stage .vase-photo-front{position:absolute!important;right:2%!important;left:auto!important;bottom:2%!important;top:auto!important;width:36%!important;height:52%!important;transform:rotate(4deg)!important}
+.site .floating-social-stack{position:fixed!important;right:14px!important;left:auto!important;bottom:calc(14px + env(safe-area-inset-bottom,0px))!important;z-index:9999!important;display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}
+.site .floating-social-stack .whatsapp-float{position:relative!important;right:auto!important;bottom:auto!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:9px!important;width:auto!important;height:auto!important;min-height:54px!important;padding:0 16px!important;border-radius:999px!important;background:#218b55!important;color:#fff!important;border:0!important;box-shadow:0 5px 14px rgba(20,110,65,.12)!important;font-size:12px!important;font-weight:700!important;transform:none!important;transition:none!important;animation:none!important;white-space:nowrap!important}
+.site .floating-social-stack .whatsapp-float span{display:inline-block!important;visibility:visible!important;opacity:1!important;white-space:nowrap!important}
+.site .floating-social-stack .whatsapp-float .whatsapp-brand-mark{display:block!important;width:25px!important;height:25px!important;flex:0 0 25px!important}
+.site .floating-social-stack .whatsapp-float:hover{background:#218b55!important;box-shadow:0 5px 14px rgba(20,110,65,.12)!important;transform:none!important}
+@media(max-width:650px){
+ .site[dir="rtl"] .luxury-hero .hero-vase-stage{height:350px!important;width:min(100%,390px)!important}
+ .site .floating-social-stack{right:12px!important;bottom:calc(12px + env(safe-area-inset-bottom,0px))!important}
+ .site .floating-social-stack .whatsapp-float{min-height:52px!important;padding:0 14px!important}
+ .site .floating-social-stack .whatsapp-float span{display:inline-block!important}
+}
