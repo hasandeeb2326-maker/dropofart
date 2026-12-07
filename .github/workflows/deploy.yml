@@ -30,7 +30,16 @@ jobs:
       - name: Install dependencies
         run: npm install
       - name: Build site
-        run: npm run build
+        run: npm run build -- --base=/dropofart/
+      - name: Verify build output
+        run: |
+          test -s dist/index.html
+          test -s dist/config.js
+          test -s dist/drop-of-art-logo.webp
+          test -s dist/drop-of-art-logo-v2.webp
+          grep -q '/dropofart/assets/' dist/index.html
+      - name: SPA fallback
+        run: cp dist/index.html dist/404.html
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload site
