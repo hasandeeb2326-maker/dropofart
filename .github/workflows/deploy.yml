@@ -49,3 +49,5 @@ jobs:
       - name: Publish site
         id: deployment
         uses: actions/deploy-pages@v4
+
+# Deployment retry trigger: preserve the workflow while requesting a fresh GitHub runner.
