@@ -749,7 +749,7 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
     { id: 'custom', label: tx('الطلبات المخصصة','Custom Requests'), icon: ClipboardList },
     { id: 'reviews', label: tx('تقييمات الزبائن','Customer reviews'), icon: Star },
     { id: 'gallery', label: tx('صور بيوتكم','Customer gallery'), icon: ImagePlus },
-    { id: 'craft', label: tx('من إيدينا لإلك','Our craft process'), icon: ClipboardList },
+    { id: 'craft', label: tx('من أيدينا إليك','Our craft process'), icon: ClipboardList },
     { id: 'categories', label: tx('التصنيفات','Categories'), icon: Tag },
     { id: 'settings', label: tx('الإعدادات','Settings'), icon: Settings }
   ];
@@ -1014,7 +1014,7 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
           <div className="admin-customer-gallery-grid">{gallery.map(item=><article className="admin-customer-gallery-card" key={item.id}><img src={item.image_url} alt="صورة من زبون"/><div><b>{item.customer_name||'زبون قطرة فن'}</b><p>{item.caption||'من دون تعليق'}</p><small>{new Date(item.created_at).toLocaleString('ar-LB')}</small><span className={'inbox-status review-status-'+item.status}>{({pending:'بانتظار الموافقة',approved:'منشورة',rejected:'مرفوضة',hidden:'مخفية'})[item.status]||item.status}</span><div className="customer-inbox-actions"><button className="admin-primary" onClick={()=>moderateGallery(item,'approved')}>موافقة ونشر</button><button className="admin-text-button" onClick={()=>moderateGallery(item,'hidden')}>إخفاء</button><button className="admin-text-button" onClick={()=>moderateGallery(item,'rejected')}>رفض</button><button className="admin-text-button danger" onClick={()=>deleteGalleryItem(item)}>حذف</button></div></div></article>)}{gallery.length===0&&<div className="admin-empty-state"><ImagePlus/><b>لا توجد صور من الزبائن بعد</b><p>ستظهر الصور هنا بعد إرسالها من المتجر.</p></div>}</div>
         </section>}
         {section === 'craft' && <section className="admin-content">
-          <div className="admin-page-title"><div><span className="admin-kicker">HANDMADE JOURNAL</span><h1>من إيدينا لإلك</h1><p>أضيفي صوراً أو فيديوهات حقيقية لمراحل الصناعة والخامات والتفاصيل.</p></div></div>
+          <div className="admin-page-title"><div><span className="admin-kicker">HANDMADE JOURNAL</span><h1>من أيدينا إليك</h1><p>أضيفي صوراً أو فيديوهات حقيقية لمراحل الصناعة والخامات والتفاصيل.</p></div></div>
           <form className="admin-panel admin-product-editor" onSubmit={saveCraftStory}>
             <div className="admin-panel-head"><div><h2>{craftDraft.id?'تعديل مرحلة':'إضافة مرحلة جديدة'}</h2><p>الصور والفيديوهات ترفع إلى تخزين المتجر، ويمكن إظهارها أو إبقاؤها مخفية.</p></div></div>
             <div className="admin-form-grid">
