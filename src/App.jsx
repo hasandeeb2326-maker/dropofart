@@ -90,6 +90,7 @@ export default function App(){
   const [deliveryPolicy,setDeliveryPolicy]=useState('');
   const [paymentPolicy,setPaymentPolicy]=useState('');
   const [returnsPolicy,setReturnsPolicy]=useState('');
+  const [heroImages,setHeroImages]=useState(['','','']);
   const [menuOpen,setMenuOpen]=useState(false);
   const [showTop,setShowTop]=useState(false);
   const [headerScrolled,setHeaderScrolled]=useState(false);
@@ -141,7 +142,7 @@ export default function App(){
       setNotice('تعذّر تحميل المنتجات. تحقّقي من اتصال قاعدة البيانات وصلاحية عرض المنتجات.');
     }finally{setProductsLoading(false);}
   }
-  async function loadSettings(){if(!supabase)return;const {data,error}=await supabase.from('store_settings').select('key,value');if(error)return;const values=Object.fromEntries((data||[]).map(row=>[row.key,row.value]));if(values.whatsapp_number){const number=String(values.whatsapp_number).replace(/[^0-9]/g,'');if(number)setWhatsapp(number);}setDeliveryFee(Math.max(0,Number(values.delivery_fee)||0));setInstagramUrl(values.instagram_url||'');setTiktokUrl(values.tiktok_url||'');setWorkingHours(values.working_hours||'');setDeliveryPolicy(values.delivery_policy||'');setPaymentPolicy(values.payment_policy||'');setReturnsPolicy(values.returns_policy||'');}
+  async function loadSettings(){if(!supabase)return;const {data,error}=await supabase.from('store_settings').select('key,value');if(error)return;const values=Object.fromEntries((data||[]).map(row=>[row.key,row.value]));if(values.whatsapp_number){const number=String(values.whatsapp_number).replace(/[^0-9]/g,'');if(number)setWhatsapp(number);}setDeliveryFee(Math.max(0,Number(values.delivery_fee)||0));setInstagramUrl(values.instagram_url||'');setTiktokUrl(values.tiktok_url||'');setWorkingHours(values.working_hours||'');setDeliveryPolicy(values.delivery_policy||'');setPaymentPolicy(values.payment_policy||'');setReturnsPolicy(values.returns_policy||'');setHeroImages([values.hero_image_1||'',values.hero_image_2||'',values.hero_image_3||'']);}
   async function loadCategories(){if(!supabase){setCategories([]);return;}const {data,error}=await supabase.from('categories').select('id,name_ar,name_en,image_url,sort_order').eq('is_active',true).order('sort_order',{ascending:true});if(!error)setCategories(data||[]);}
   async function checkOwner(user){
     if(!user||!supabase){setIsOwner(false);return;}
@@ -573,8 +574,7 @@ export default function App(){
       </div>
       <div className="hero-vase-stage" data-reveal aria-label={lang==='ar'?'مزهرية فنية من الجبس':'Handmade gypsum vase composition'}>
         <div className="vase-arch"></div><span className="vase-stage-index">DISCOVER <i>—</i> GYPSUM & HANDMADE DECOR</span>
-        {[...products].filter(p=>p.image_url).sort((x,y)=>Number(Boolean(y.is_featured))-Number(Boolean(x.is_featured))).slice(0,3).map((product,index)=><figure className={'vase-photo '+['vase-photo-back','vase-photo-left','vase-photo-front'][index]} key={product.id}><img loading="lazy" decoding="async" src={product.image_url} alt={lang==='en'?(product.name_en||product.name_ar):product.name_ar}/></figure>)}
-        {products.filter(p=>p.image_url).length===0&&<figure className="vase-photo vase-photo-front hero-brand-placeholder"><img loading="lazy" decoding="async" src={BASE_PATH+'/drop-of-art-logo-v2.webp'} alt="DROP OF ART — by Hadeel"/></figure>}
+        {heroImages.map((image,index)=><figure className={'vase-photo '+['vase-photo-back','vase-photo-left','vase-photo-front'][index]} key={'hero-slot-'+index}>{image?<img loading="lazy" decoding="async" src={image} alt={lang==='ar'?'صورة من أعمال قطرة فن':'A Drop of Art creation'}/>:<div className="hero-slot-empty"><ImageIcon/><span>{lang==='ar'?'الصورة '+(index+1):'Photo '+(index+1)}</span></div>}</figure>)}
         <span className="vase-caption">{lang==='ar'?'فنّ يسكن التفاصيل':'ART IN EVERY DETAIL'}</span>
       </div>
       <span className="hero-scroll-hint"><i></i>{lang==='ar'?'اكتشفي الحكاية':'SCROLL TO DISCOVER'}</span>
