@@ -541,7 +541,7 @@ export default function App(){
         <a href="#story" onClick={()=>setMenuOpen(false)}>{copy.story}</a>
         <a href="#contact" onClick={()=>setMenuOpen(false)}>{copy.contact}</a>
          <a href="#reviews" onClick={()=>setMenuOpen(false)}>{lang==='ar'?'آراء الزبائن':'Reviews'}</a>
-         <a href="#customer-gallery" onClick={()=>setMenuOpen(false)}>{lang==='ar'?'من بيوتكم':'Customer gallery'}</a>
+         <a href="#customer-gallery" onClick={()=>setMenuOpen(false)}>{lang==='ar'?'صور من منازلكم':'Customer gallery'}</a>
       </nav>
       <div className="head-actions">
         <button className="language-toggle" onClick={()=>setLang(lang==='ar'?'en':'ar')} aria-label={copy.switchLanguage}>{lang==='ar'?'EN':'عربي'}</button>
@@ -680,7 +680,7 @@ export default function App(){
       </form>
     </section>
     <section className="customer-gallery-section" id="customer-gallery" data-reveal>
-      <div className="customer-section-heading"><span className="eyebrow">{lang==='ar'?'من بيوتكم':'FROM YOUR HOMES'}</span><h2>{lang==='ar'?'قطرة فن في منازلكم ❤️':'Drop of Art in your homes ❤️'}</h2><p>{lang==='ar'?'صور حقيقية من زبائننا، بعد استلام القطع.':'Real customer photos shared after receiving their pieces.'}</p></div>
+      <div className="customer-section-heading"><span className="eyebrow">{lang==='ar'?'صور من منازلكم':'FROM YOUR HOMES'}</span><h2>{lang==='ar'?'قطرة فن في منازلكم ❤️':'Drop of Art in your homes ❤️'}</h2><p>{lang==='ar'?'صور حقيقية من زبائننا، بعد استلام القطع.':'Real customer photos shared after receiving their pieces.'}</p></div>
       <div className="customer-gallery-grid">{customerGallery.map(item=><article key={item.id}><img src={item.image_url} loading="lazy" alt={item.caption||'Drop of Art customer photo'}/><div>{item.customer_name&&<b>{item.customer_name}</b>}{item.caption&&<p>{item.caption}</p>}</div></article>)}</div>
       <form className="customer-gallery-form" onSubmit={submitGallery}>
         <h3>{lang==='ar'?'شاركونا صورة قطعتكم في بيتكم':'Share your piece at home'}</h3>
