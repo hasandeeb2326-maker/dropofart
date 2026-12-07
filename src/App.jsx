@@ -466,37 +466,21 @@ export default function App(){
 
     <section className="contact-experience" id="contact" data-reveal>
       <div className="contact-heading"><span className="eyebrow">{lang==='ar'?'نحن هنا لمساعدتك':'WE ARE HERE TO HELP'}</span><h2>{lang==='ar'?'خلّينا نحكي عن فكرتك':'Let’s talk about your idea'}</h2><p>{lang==='ar'?'للاستفسارات أو لطلب قطعة مصمّمة خصيصاً لك، يسعدنا أن نسمع منك.':'For questions or a piece made especially for you, we would love to hear from you.'}</p></div>
-      <div className="contact-layout">
-        <form className="customer-form contact-form" onSubmit={submitMessage}>
-          <div className="form-section-title"><span>01</span><div><b>{lang==='ar'?'أرسلي رسالة':'Send a message'}</b><small>{lang==='ar'?'سنراجع رسالتك ونتواصل معك.':'We will review your message and get back to you.'}</small></div></div>
-          <div className="customer-form-grid">
-            <label>{lang==='ar'?'الاسم':'Name'}<input required maxLength={100} value={messageForm.name} onChange={e=>setMessageForm({...messageForm,name:e.target.value})}/></label>
-            <label>{lang==='ar'?'رقم الهاتف':'Phone'}<input required type="tel" inputMode="tel" maxLength={40} value={messageForm.phone} onChange={e=>setMessageForm({...messageForm,phone:e.target.value})}/></label>
-            <label className="form-wide">{lang==='ar'?'البريد الإلكتروني (اختياري)':'Email (optional)'}<input type="email" maxLength={180} value={messageForm.email} onChange={e=>setMessageForm({...messageForm,email:e.target.value})}/></label>
-            <label className="form-wide">{lang==='ar'?'الموضوع':'Subject'}<input required maxLength={140} value={messageForm.subject} onChange={e=>setMessageForm({...messageForm,subject:e.target.value})}/></label>
-            <label className="form-wide">{lang==='ar'?'رسالتك':'Your message'}<textarea required rows="4" maxLength={3000} value={messageForm.message} onChange={e=>setMessageForm({...messageForm,message:e.target.value})}/></label>
-            <label className="form-wide file-field">{lang==='ar'?'صورة مرفقة (اختياري، حتى 5MB)':'Attach a photo (optional, up to 5MB)'}<input type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>setContactFile(e.target.files?.[0]||null)}/></label>
-          </div>
-          <label className="website-trap" aria-hidden="true">Website<input tabIndex="-1" autoComplete="off" value={websiteTrap} onChange={e=>setWebsiteTrap(e.target.value)}/></label>
-          <button className="primary customer-submit" disabled={contactBusy}>{contactBusy?(lang==='ar'?'جارٍ الإرسال…':'Sending…'):(lang==='ar'?'إرسال الرسالة':'Send message')}<ArrowLeft size={16}/></button>
-          {contactNotice&&<p className="form-feedback" role="status">{contactNotice}</p>}
-        </form>
-        <form className="customer-form custom-request-form" onSubmit={submitCustomRequest}>
-          <div className="form-section-title"><span>02</span><div><b>{lang==='ar'?'اطلبي قطعة خاصة':'Request a custom piece'}</b><small>{lang==='ar'?'حوّلي فكرتك إلى قطعة فنية.':'Let’s turn your idea into a handmade piece.'}</small></div></div>
-          <div className="customer-form-grid">
-            <label>{lang==='ar'?'الاسم':'Name'}<input required maxLength={100} value={customForm.name} onChange={e=>setCustomForm({...customForm,name:e.target.value})}/></label>
-            <label>{lang==='ar'?'رقم الهاتف':'Phone'}<input required type="tel" inputMode="tel" maxLength={40} value={customForm.phone} onChange={e=>setCustomForm({...customForm,phone:e.target.value})}/></label>
-            <label className="form-wide">{lang==='ar'?'البريد الإلكتروني (اختياري)':'Email (optional)'}<input type="email" maxLength={180} value={customForm.email} onChange={e=>setCustomForm({...customForm,email:e.target.value})}/></label>
-            <label className="form-wide">{lang==='ar'?'احكي لنا عن فكرتك':'Tell us about your idea'}<textarea required rows="4" maxLength={2500} value={customForm.idea} onChange={e=>setCustomForm({...customForm,idea:e.target.value})} placeholder={lang==='ar'?'ما القطعة التي تتخيلينها؟':'What would you like us to create?'}/></label>
-            <label>{lang==='ar'?'المقاس':'Size'}<input maxLength={160} value={customForm.size} onChange={e=>setCustomForm({...customForm,size:e.target.value})}/></label>
-            <label>{lang==='ar'?'الألوان':'Colors'}<input maxLength={180} value={customForm.colors} onChange={e=>setCustomForm({...customForm,colors:e.target.value})}/></label>
-            <label className="form-wide">{lang==='ar'?'الميزانية التقريبية (اختياري)':'Approximate budget (optional)'}<input maxLength={100} value={customForm.budget} onChange={e=>setCustomForm({...customForm,budget:e.target.value})}/></label>
-            <label className="form-wide file-field">{lang==='ar'?'صورة مرجعية (اختياري، حتى 5MB)':'Reference photo (optional, up to 5MB)'}<input type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>setCustomFile(e.target.files?.[0]||null)}/></label>
-          </div>
-          <label className="website-trap" aria-hidden="true">Website<input tabIndex="-1" autoComplete="off" value={websiteTrap} onChange={e=>setWebsiteTrap(e.target.value)}/></label>
-          <button className="primary customer-submit" disabled={customBusy}>{customBusy?(lang==='ar'?'جارٍ الإرسال…':'Sending…'):(lang==='ar'?'إرسال طلب خاص':'Send custom request')}<ArrowLeft size={16}/></button>
-          {customNotice&&<p className="form-feedback" role="status">{customNotice}</p>}
-        </form>
+      <div className="contact-studio">
+        <div className="studio-intro">
+          <span className="studio-kicker">{lang==='ar'?'استوديو قطرة فن':'THE DROP OF ART STUDIO'}</span>
+          <h3>{lang==='ar'?'من أول فكرة… إلى قطعة تشبهك.':'From your first idea to a piece that feels like you.'}</h3>
+          <p>{lang==='ar'?'خبرينا شو ببالك، ومنساعدك تختاري الخامة والتفاصيل المناسبة لنحوّل الفكرة لقطعة مصنوعة بإيدينا.':'Tell us what you have in mind. We will help shape the materials and details to bring your idea to life.'}</p>
+          <a className="studio-main-cta" href={`https://wa.me/${whatsapp}?text=${encodeURIComponent(lang==='ar'?'مرحباً قطرة فن، عندي فكرة حابة ناقشها معكم.':'Hello Drop of Art, I have an idea I would love to discuss.')}`} target="_blank" rel="noreferrer"><MessageCircle size={18}/>{lang==='ar'?'ابدئي محادثة':'Start a conversation'}<ArrowLeft size={16}/></a>
+          <small className="studio-response-note">{lang==='ar'?'تواصُل مباشر وبسيط عبر واتساب':'A simple, direct conversation on WhatsApp'}</small>
+        </div>
+        <div className="studio-journey">
+          <article className="studio-step"><span>01</span><div><b>{lang==='ar'?'شارِكينا الفكرة':'Share your idea'}</b><p>{lang==='ar'?'احكي لنا عن المناسبة أو القطعة اللي بتتخيليها.':'Tell us about the occasion or the piece you imagine.'}</p></div></article>
+          <article className="studio-step"><span>02</span><div><b>{lang==='ar'?'نرسم التفاصيل سوا':'Shape the details together'}</b><p>{lang==='ar'?'منناقش الألوان والخامات والمقاس واللمسات الخاصة.':'We discuss colours, materials, size and personal touches.'}</p></div></article>
+          <article className="studio-step"><span>03</span><div><b>{lang==='ar'?'نبدأ بصناعة حكايتك':'We create your piece'}</b><p>{lang==='ar'?'بعد الاتفاق على التفاصيل، منبلّش بتحضير قطعتك بعناية.':'Once the details are agreed, we carefully begin making your piece.'}</p></div></article>
+          <div className="studio-note"><Sparkles size={17}/><span>{lang==='ar'?'كل قطعة مخصصة تبدأ بحوار، مش بنموذج طويل.':'Every custom piece starts with a conversation, not a long form.'}</span></div>
+          <div className="studio-socials">{instagramUrl&&<a href={instagramUrl} target="_blank" rel="noreferrer"><Instagram size={16}/> Instagram</a>}{tiktokUrl&&<a href={tiktokUrl} target="_blank" rel="noreferrer"><Music2 size={16}/> TikTok</a>}</div>
+        </div>
       </div>
       <div className="faq-block"><div><span className="eyebrow">{lang==='ar'?'معلومات تهمك':'HELP & DETAILS'}</span><h3>{lang==='ar'?'أسئلة متكررة':'Frequently asked questions'}</h3></div><div className="faq-list">{faqItems.map(([question,answer],index)=><article className={faqOpen===index?'faq-item is-open':'faq-item'} key={question}><button type="button" onClick={()=>setFaqOpen(faqOpen===index?-1:index)} aria-expanded={faqOpen===index}><span>{question}</span><i>{faqOpen===index?'−':'+'}</i></button>{faqOpen===index&&<p>{answer}</p>}</article>)}</div></div>
     </section>
