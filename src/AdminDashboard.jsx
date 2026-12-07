@@ -7,6 +7,7 @@ import {
 
 const money = value => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 2 }).format(Number(value || 0));
 const categoriesFallback = ['فن الجفصين','عالم الريزن','إبداعات الكونكريت','الشموع الفنية','ديكورات المنزل','الهدايا المخصصة','توزيعات الأعراس والخطوبة','تنسيقات وتجفيف الورد','ديكورات ولوحات جدارية','بوكسات الأنشطة والإبداع'];
+const occasionOptions = [{id:'birthday',ar:'عيد ميلاد',en:'Birthday'},{id:'engagement',ar:'خطوبة',en:'Engagement'},{id:'wedding',ar:'زواج',en:'Wedding'},{id:'newborn',ar:'مولود جديد',en:'New baby'},{id:'new-home',ar:'بيت جديد',en:'New home'},{id:'loved-one',ar:'لشخص عزيز',en:'Someone special'},{id:'religious',ar:'مناسبات دينية',en:'Religious occasions'},{id:'personal',ar:'هدية شخصية',en:'Personal gift'}];
 const statusLabels = { new: 'جديد', confirmed: 'تم التأكيد', preparing: 'قيد التجهيز', shipped: 'تم الشحن', completed: 'مكتمل', cancelled: 'ملغي' };
 
 function readableAdminNotice(value) {
@@ -46,6 +47,11 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
   const [customRequests, setCustomRequests] = useState([]);
   const [directSales, setDirectSales] = useState([]);
   const [expenses, setExpenses] = useState([]);
+  const [reviews,setReviews]=useState([]);
+  const [gallery,setGallery]=useState([]);
+  const [craftStories,setCraftStories]=useState([]);
+  const [craftDraft,setCraftDraft]=useState({id:null,title_ar:'',title_en:'',description_ar:'',description_en:'',material_ar:'',material_en:'',media_type:'image',sort_order:'0',is_published:false,media_url:'',media_path:''});
+  const [craftFile,setCraftFile]=useState(null);
   const [financeMonth, setFinanceMonth] = useState(new Date().toISOString().slice(0,7));
   const [saleDraft, setSaleDraft] = useState({product_id:'',product_name:'',quantity:'1',unit_price:'',unit_cost:'0',payment_method:'cash'});
   const [expenseDraft, setExpenseDraft] = useState({description:'',category:'materials',amount:''});
@@ -78,7 +84,7 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
     if (!supabase || !isOwner) return;
     setBusy(true);
     try {
-      const [p, o, c, w, m, q, ds, ex] = await Promise.all([
+      const [p, o, c, w, m, q, ds, ex, rv, g, cs] = await Promise.all([
         supabase.from('products').select('*, product_images(id,url,storage_path,is_main,sort_order), categories(name_ar,name_en)').order('created_at', { ascending: false }),
         supabase.from('orders').select('*').order('created_at', { ascending: false }).limit(100),
         supabase.from('categories').select('id,name_ar,name_en,image_url,sort_order,is_active').order('sort_order'),
@@ -86,7 +92,10 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
         supabase.from('customer_messages').select('*').order('created_at',{ascending:false}).limit(200),
         supabase.from('custom_requests').select('*').order('created_at',{ascending:false}).limit(200),
         supabase.from('direct_sales').select('*').order('created_at',{ascending:false}).limit(1000),
-        supabase.from('store_expenses').select('*').order('created_at',{ascending:false}).limit(1000)
+        supabase.from('store_expenses').select('*').order('created_at',{ascending:false}).limit(1000),
+        supabase.from('customer_reviews').select('id,product_id,customer_name,title,comment,rating,image_path,status,admin_reply,created_at').order('created_at',{ascending:false}).limit(300),
+        supabase.from('customer_gallery').select('id,review_id,customer_name,caption,image_path,status,created_at').order('created_at',{ascending:false}).limit(300),
+        supabase.from('craft_stories').select('*').order('sort_order').order('created_at',{ascending:false}).limit(100)
       ]);
       if (p.error) setNotice('تعذّر تحميل المنتجات: ' + p.error.message);
       else setAdminProducts((p.data || []).map(x => ({ ...x, product_images: [...(x.product_images || [])].sort((a,b)=>(a.sort_order||0)-(b.sort_order||0)), image_url: x.product_images?.find(i => i.is_main)?.url || x.product_images?.[0]?.url || '', category: x.categories?.name_ar || '', category_en: x.categories?.name_en || '' })));
@@ -108,6 +117,9 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
       if (q.error) setNotice('تعذّر تحميل الطلبات المخصصة: '+q.error.message); else setCustomRequests(q.data||[]);
       if (ds.error) setNotice('تعذّر تحميل المبيعات: '+ds.error.message); else setDirectSales(ds.data||[]);
       if (ex.error) setNotice('تعذّر تحميل المصاريف: '+ex.error.message); else setExpenses(ex.data||[]);
+      if (!rv.error) setReviews(rv.data||[]); else setNotice('تعذّر تحميل التقييمات: '+rv.error.message);
+      if (!g.error) setGallery(g.data||[]); else setNotice('تعذّر تحميل صور الزبائن: '+g.error.message);
+      if (!cs.error) setCraftStories(cs.data||[]); else setNotice('تعذّر تحميل مراحل الصناعة: '+cs.error.message);
     } catch (error) {
       setNotice('تعذّر تحديث لوحة التحكم. تحققي من الاتصال ثم حاولي مجدداً.');
     } finally {
@@ -225,6 +237,68 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
   }
   async function saveExpense(e){e.preventDefault();const amount=Number(expenseDraft.amount);if(!expenseDraft.description.trim()||!Number.isFinite(amount)||amount<=0){setNotice('أدخلي وصف المصروف ومبلغاً صحيحاً.');return;}setBusy(true);const r=await supabase.from('store_expenses').insert({description:expenseDraft.description.trim(),category:expenseDraft.category,amount});setBusy(false);if(r.error){setNotice('تعذّر حفظ المصروف: '+r.error.message);return;}setExpenseDraft({description:'',category:'materials',amount:''});setNotice('تم تسجيل المصروف.');await refresh();}
   async function deleteFinanceRow(table,id){if(!window.confirm('تأكيد حذف السجل؟'))return;const r=await supabase.from(table).delete().eq('id',id);if(r.error){setNotice(r.error.message);return;}await refresh();}
+  async function moderateReview(review,status){
+    const {error}=await supabase.from('customer_reviews').update({status}).eq('id',review.id);
+    if(error){setNotice('تعذّر تحديث التقييم: '+error.message);return;}
+    setReviews(rows=>rows.map(row=>row.id===review.id?{...row,status}:row));
+    setNotice(status==='approved'?'تمت الموافقة على التقييم ونشره.':'تم تحديث حالة التقييم.');
+  }
+  async function replyToReview(review){
+    const reply=window.prompt('اكتبي رد قطرة فن على التقييم:',review.admin_reply||'');
+    if(reply===null)return;
+    const {error}=await supabase.from('customer_reviews').update({admin_reply:reply.trim()||null}).eq('id',review.id);
+    if(error){setNotice('تعذّر حفظ الرد: '+error.message);return;}
+    setReviews(rows=>rows.map(row=>row.id===review.id?{...row,admin_reply:reply.trim()||null}:row));
+  }
+  async function deleteReview(review){
+    if(!window.confirm('تأكيد حذف هذا التقييم؟'))return;
+    const {error}=await supabase.from('customer_reviews').delete().eq('id',review.id);
+    if(error){setNotice('تعذّر حذف التقييم: '+error.message);return;}
+    setReviews(rows=>rows.filter(row=>row.id!==review.id));setNotice('تم حذف التقييم.');
+  }
+  async function moderateGallery(item,status){
+    const {error}=await supabase.from('customer_gallery').update({status}).eq('id',item.id);
+    if(error){setNotice('تعذّر تحديث الصورة: '+error.message);return;}
+    setGallery(rows=>rows.map(row=>row.id===item.id?{...row,status}:row));
+  }
+  async function deleteGalleryItem(item){
+    if(!window.confirm('تأكيد حذف صورة الزبون من المعرض؟'))return;
+    const {error}=await supabase.from('customer_gallery').delete().eq('id',item.id);
+    if(error){setNotice('تعذّر حذف الصورة: '+error.message);return;}
+    setGallery(rows=>rows.filter(row=>row.id!==item.id));setNotice('تم حذف سجل الصورة.');
+  }
+  async function saveCraftStory(e){
+    e.preventDefault();
+    if(!craftDraft.title_ar.trim()){setNotice('أدخلي عنوان مرحلة الصناعة.');return;}
+    if(!craftDraft.media_url&&!craftFile){setNotice('أضيفي صورة أو فيديو للمرحلة.');return;}
+    setBusy(true);
+    try{
+      let mediaUrl=craftDraft.media_url||null,mediaPath=craftDraft.media_path||null,mediaType=craftDraft.media_type;
+      if(craftFile){
+        const allowed=['image/jpeg','image/png','image/webp','video/mp4','video/webm'];
+        if(!allowed.includes(craftFile.type)||craftFile.size>25*1024*1024)throw new Error('الصورة أو الفيديو غير مدعوم، أو يتجاوز 25MB.');
+        mediaType=craftFile.type.startsWith('video/')?'video':'image';
+        const safe=craftFile.name.toLowerCase().replace(/[^a-z0-9._-]+/g,'-').slice(-70)||'craft-media';
+        mediaPath='process/'+Date.now()+'-'+safe;
+        const uploaded=await supabase.storage.from('craft-process').upload(mediaPath,craftFile,{cacheControl:'3600',upsert:false,contentType:craftFile.type});
+        if(uploaded.error)throw uploaded.error;
+        mediaUrl=supabase.storage.from('craft-process').getPublicUrl(uploaded.data.path).data.publicUrl;
+      }
+      const payload={title_ar:craftDraft.title_ar.trim(),title_en:craftDraft.title_en.trim()||null,description_ar:craftDraft.description_ar.trim()||null,description_en:craftDraft.description_en.trim()||null,material_ar:craftDraft.material_ar.trim()||null,material_en:craftDraft.material_en.trim()||null,media_url:mediaUrl,media_path:mediaPath,media_type:mediaType,sort_order:Number(craftDraft.sort_order)||0,is_published:Boolean(craftDraft.is_published)};
+      const result=craftDraft.id?await supabase.from('craft_stories').update(payload).eq('id',craftDraft.id):await supabase.from('craft_stories').insert(payload);
+      if(result.error)throw result.error;
+      setCraftDraft({id:null,title_ar:'',title_en:'',description_ar:'',description_en:'',material_ar:'',material_en:'',media_type:'image',sort_order:'0',is_published:false,media_url:'',media_path:''});setCraftFile(null);
+      setNotice('تم حفظ مرحلة الصناعة.');await refresh();
+    }catch(error){setNotice('تعذّر حفظ مرحلة الصناعة: '+(error.message||'خطأ غير معروف'));}
+    finally{setBusy(false);}
+  }
+  async function deleteCraftStory(item){
+    if(!window.confirm('تأكيد حذف مرحلة الصناعة؟'))return;
+    if(item.media_path){const removed=await supabase.storage.from('craft-process').remove([item.media_path]);if(removed.error){setNotice('تعذّر حذف ملف الوسائط: '+removed.error.message);return;}}
+    const {error}=await supabase.from('craft_stories').delete().eq('id',item.id);
+    if(error){setNotice('تعذّر حذف المرحلة: '+error.message);return;}
+    setCraftStories(rows=>rows.filter(row=>row.id!==item.id));setNotice('تم حذف المرحلة.');
+  }
   async function saveCategory(e) {
     e.preventDefault();
     if (!categoryDraft.name_ar.trim()) { setNotice('يرجى إدخال اسم التصنيف باللغة العربية.'); return; }
@@ -452,6 +526,9 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
     { id: 'finance', label: tx('المبيعات والحسابات','Sales & Finance'), icon: CircleDollarSign },
     { id: 'messages', label: tx('رسائل الزبائن','Customer Messages'), icon: Mail },
     { id: 'custom', label: tx('الطلبات المخصصة','Custom Requests'), icon: ClipboardList },
+    { id: 'reviews', label: tx('تقييمات الزبائن','Customer reviews'), icon: Star },
+    { id: 'gallery', label: tx('صور بيوتكم','Customer gallery'), icon: ImagePlus },
+    { id: 'craft', label: tx('من إيدينا لإلك','Our craft process'), icon: ClipboardList },
     { id: 'categories', label: tx('التصنيفات','Categories'), icon: Tag },
     { id: 'settings', label: tx('الإعدادات','Settings'), icon: Settings }
   ];
@@ -663,6 +740,41 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
             </article>)}
             {customRequests.length===0&&<div className="admin-empty-state"><ClipboardList/><b>لا توجد طلبات مخصصة بعد</b><p>ستظهر الطلبات هنا فور إرسالها من المتجر.</p></div>}
           </div>
+        </section>}
+        {section === 'reviews' && <section className="admin-content">
+          <div className="admin-page-title"><div><span className="admin-kicker">CUSTOMER VOICES</span><h1>تقييمات الزبائن</h1><p>كل تقييم جديد يبقى بانتظار موافقتك قبل ظهوره في المتجر.</p></div><span className="admin-count">{reviews.filter(r=>r.status==='pending').length} بانتظار المراجعة</span></div>
+          <div className="customer-inbox-list">{reviews.map(review=><article className="customer-inbox-card" key={review.id}>
+            <div className="customer-inbox-top"><div><b>{review.customer_name} · {'★'.repeat(review.rating)}{'☆'.repeat(5-review.rating)}</b><small>{review.title||'من دون عنوان'} · {new Date(review.created_at).toLocaleString('ar-LB')}</small></div><span className={'inbox-status review-status-'+review.status}>{({pending:'بانتظار الموافقة',approved:'منشور',rejected:'مرفوض',hidden:'مخفي'})[review.status]||review.status}</span></div>
+            <p>{review.comment}</p>{review.image_path&&<img className="admin-customer-photo" src={supabase.storage.from('customer-gallery').getPublicUrl(review.image_path).data.publicUrl} alt="صورة التقييم"/>}
+            {review.product_id&&<small>منتج مرتبط: {adminProducts.find(p=>p.id===review.product_id)?.name_ar||'منتج'}</small>}
+            {review.admin_reply&&<p className="review-owner-reply">رد قطرة فن: {review.admin_reply}</p>}
+            <div className="customer-inbox-actions"><button className="admin-primary" onClick={()=>moderateReview(review,'approved')}><CheckCircle2 size={15}/> موافقة ونشر</button><button className="admin-text-button" onClick={()=>moderateReview(review,'hidden')}>إخفاء</button><button className="admin-text-button" onClick={()=>moderateReview(review,'rejected')}>رفض</button><button className="admin-text-button" onClick={()=>replyToReview(review)}>رد على التقييم</button><button className="admin-text-button danger" onClick={()=>deleteReview(review)}>حذف</button></div>
+          </article>)}{reviews.length===0&&<div className="admin-empty-state"><Star/><b>لا توجد تقييمات بعد</b><p>ستظهر هنا التقييمات التي يرسلها الزبائن.</p></div>}</div>
+        </section>}
+        {section === 'gallery' && <section className="admin-content">
+          <div className="admin-page-title"><div><span className="admin-kicker">CUSTOMER GALLERY</span><h1>قطرة فن ببيوتكم</h1><p>راجعي صور الزبائن ووافقي عليها قبل عرضها في المعرض.</p></div><span className="admin-count">{gallery.filter(g=>g.status==='pending').length} صور بانتظار المراجعة</span></div>
+          <div className="admin-customer-gallery-grid">{gallery.map(item=><article className="admin-customer-gallery-card" key={item.id}><img src={supabase.storage.from('customer-gallery').getPublicUrl(item.image_path).data.publicUrl} alt="صورة من زبون"/><div><b>{item.customer_name||'زبون قطرة فن'}</b><p>{item.caption||'من دون تعليق'}</p><small>{new Date(item.created_at).toLocaleString('ar-LB')}</small><span className={'inbox-status review-status-'+item.status}>{({pending:'بانتظار الموافقة',approved:'منشورة',rejected:'مرفوضة',hidden:'مخفية'})[item.status]||item.status}</span><div className="customer-inbox-actions"><button className="admin-primary" onClick={()=>moderateGallery(item,'approved')}>موافقة ونشر</button><button className="admin-text-button" onClick={()=>moderateGallery(item,'hidden')}>إخفاء</button><button className="admin-text-button" onClick={()=>moderateGallery(item,'rejected')}>رفض</button><button className="admin-text-button danger" onClick={()=>deleteGalleryItem(item)}>حذف</button></div></div></article>)}{gallery.length===0&&<div className="admin-empty-state"><ImagePlus/><b>لا توجد صور من الزبائن بعد</b><p>ستظهر الصور هنا بعد إرسالها من المتجر.</p></div>}</div>
+        </section>}
+        {section === 'craft' && <section className="admin-content">
+          <div className="admin-page-title"><div><span className="admin-kicker">HANDMADE JOURNAL</span><h1>من إيدينا لإلك</h1><p>أضيفي صوراً أو فيديوهات حقيقية لمراحل الصناعة والخامات والتفاصيل.</p></div></div>
+          <form className="admin-panel admin-product-editor" onSubmit={saveCraftStory}>
+            <div className="admin-panel-head"><div><h2>{craftDraft.id?'تعديل مرحلة':'إضافة مرحلة جديدة'}</h2><p>الصور والفيديوهات ترفع إلى تخزين المتجر، ويمكن إظهارها أو إبقاؤها مخفية.</p></div></div>
+            <div className="admin-form-grid">
+              <label>العنوان بالعربية<input required value={craftDraft.title_ar} onChange={e=>setCraftDraft(d=>({...d,title_ar:e.target.value}))}/></label>
+              <label>Title in English<input dir="ltr" value={craftDraft.title_en} onChange={e=>setCraftDraft(d=>({...d,title_en:e.target.value}))}/></label>
+              <label className="admin-full">الوصف بالعربية<textarea rows="3" value={craftDraft.description_ar} onChange={e=>setCraftDraft(d=>({...d,description_ar:e.target.value}))}/></label>
+              <label className="admin-full" dir="ltr">Description in English<textarea rows="3" value={craftDraft.description_en} onChange={e=>setCraftDraft(d=>({...d,description_en:e.target.value}))}/></label>
+              <label>الخامات بالعربية<input value={craftDraft.material_ar} onChange={e=>setCraftDraft(d=>({...d,material_ar:e.target.value}))}/></label>
+              <label>Materials in English<input dir="ltr" value={craftDraft.material_en} onChange={e=>setCraftDraft(d=>({...d,material_en:e.target.value}))}/></label>
+              <label>نوع الوسائط<select value={craftDraft.media_type} onChange={e=>setCraftDraft(d=>({...d,media_type:e.target.value}))}><option value="image">صورة</option><option value="video">فيديو</option></select></label>
+              <label>ترتيب العرض<input type="number" value={craftDraft.sort_order} onChange={e=>setCraftDraft(d=>({...d,sort_order:e.target.value}))}/></label>
+              <label className="admin-full">رفع صورة أو فيديو<input type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" onChange={e=>setCraftFile(e.target.files?.[0]||null)}/><small>الحد الأقصى 25MB. MP4 وWebM للفيديو.</small></label>
+              <label className="admin-check"><input type="checkbox" checked={craftDraft.is_published} onChange={e=>setCraftDraft(d=>({...d,is_published:e.target.checked}))}/> نشر في واجهة المتجر</label>
+            </div>
+            {craftDraft.media_url&&!craftFile&&<p>الوسائط الحالية محفوظة. ارفعي ملفاً جديداً لاستبدالها.</p>}
+            <div className="admin-editor-footer"><button className="admin-primary" disabled={busy}>حفظ مرحلة الصناعة</button><button type="button" className="admin-text-button" onClick={()=>{setCraftDraft({id:null,title_ar:'',title_en:'',description_ar:'',description_en:'',material_ar:'',material_en:'',media_type:'image',sort_order:'0',is_published:false,media_url:'',media_path:''});setCraftFile(null);}}>إلغاء</button></div>
+          </form>
+          <div className="admin-craft-list">{craftStories.map(item=><article className="admin-panel admin-craft-row" key={item.id}>{item.media_url&&(item.media_type==='video'?<video src={item.media_url} controls/>:<img src={item.media_url} alt=""/>)}<div><b>{item.title_ar}</b><small>{item.is_published?'منشور':'مخفي'} · {item.media_type==='video'?'فيديو':'صورة'}</small></div><button className="admin-icon-button" onClick={()=>{setCraftDraft({...item,sort_order:String(item.sort_order??0)});setCraftFile(null);window.scrollTo({top:0,behavior:'smooth'});}}><Pencil size={15}/></button><button className="admin-icon-button delete" onClick={()=>deleteCraftStory(item)}><Trash2 size={15}/></button></article>)}</div>
         </section>}
         {section === 'settings' && <section className="admin-content">
           <div className="admin-page-title"><div><span className="admin-kicker">{tx('إعدادات المتجر','STORE SETTINGS')}</span><h1>{tx('التواصل والإعدادات','Contact & settings')}</h1><p>{tx('عدّلي بيانات التواصل التي تظهر للزبائن.','Manage the contact details shown to customers.')}</p></div></div>
