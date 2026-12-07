@@ -475,11 +475,11 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
     ].filter(([, value]) => String(value || '').trim());
     const prompt = [
       'أنت كاتب محتوى لمتجر قطرة فن اللبناني للحرف اليدوية والهدايا.',
-      'اكتب محتوى منتج أنيقاً ودقيقاً بالعربية والإنجليزية.',
+      'اكتب محتوى منتج أنيقاً ودقيقاً بالعربية الفصحى والإنجليزية.',
       'اعتمد حصراً على المعلومات التالية. لا تخترع خامات أو ألواناً أو قياسات أو فوائد أو بلد صنع أو تفاصيل غير مذكورة.',
       'إذا كانت المعلومات غير كافية، اتركها عامة ولا تفترضها.',
-      'أعطني 3 اقتراحات لاسم القطعة بالعربية والإنجليزية، ثم وصفاً قصيراً بالعربية ووصفاً مطابقاً بالإنجليزية.',
-      'النبرة دافئة وراقية وطبيعية، بلا مبالغة أو ادعاءات تسويقية كاذبة.',
+      'قدّم ثلاثة اقتراحات لاسم القطعة بالعربية والإنجليزية، ثم وصفاً قصيراً بالعربية الفصحى ووصفاً مطابقاً بالإنجليزية.',
+      'استخدم العربية الفصحى حصراً، بنبرة دافئة وراقية وطبيعية، من دون مبالغة أو ادعاءات تسويقية غير صحيحة.',
       '',
       ...facts.map(([label, value]) => label + ': ' + value),
       '',
@@ -1010,13 +1010,13 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
           </article>)}{reviews.length===0&&<div className="admin-empty-state"><Star/><b>لا توجد تقييمات بعد</b><p>ستظهر هنا التقييمات التي يرسلها الزبائن.</p></div>}</div>
         </section>}
         {section === 'gallery' && <section className="admin-content">
-          <div className="admin-page-title"><div><span className="admin-kicker">CUSTOMER GALLERY</span><h1>قطرة فن ببيوتكم</h1><p>راجعي صور الزبائن ووافقي عليها قبل عرضها في المعرض.</p></div><span className="admin-count">{gallery.filter(g=>g.status==='pending').length} صور بانتظار المراجعة</span></div>
+          <div className="admin-page-title"><div><span className="admin-kicker">CUSTOMER GALLERY</span><h1>قطرة فن في منازلكم</h1><p>راجعي صور الزبائن ووافقي عليها قبل عرضها في المعرض.</p></div><span className="admin-count">{gallery.filter(g=>g.status==='pending').length} صور بانتظار المراجعة</span></div>
           <div className="admin-customer-gallery-grid">{gallery.map(item=><article className="admin-customer-gallery-card" key={item.id}><img src={item.image_url} alt="صورة من زبون"/><div><b>{item.customer_name||'زبون قطرة فن'}</b><p>{item.caption||'من دون تعليق'}</p><small>{new Date(item.created_at).toLocaleString('ar-LB')}</small><span className={'inbox-status review-status-'+item.status}>{({pending:'بانتظار الموافقة',approved:'منشورة',rejected:'مرفوضة',hidden:'مخفية'})[item.status]||item.status}</span><div className="customer-inbox-actions"><button className="admin-primary" onClick={()=>moderateGallery(item,'approved')}>موافقة ونشر</button><button className="admin-text-button" onClick={()=>moderateGallery(item,'hidden')}>إخفاء</button><button className="admin-text-button" onClick={()=>moderateGallery(item,'rejected')}>رفض</button><button className="admin-text-button danger" onClick={()=>deleteGalleryItem(item)}>حذف</button></div></div></article>)}{gallery.length===0&&<div className="admin-empty-state"><ImagePlus/><b>لا توجد صور من الزبائن بعد</b><p>ستظهر الصور هنا بعد إرسالها من المتجر.</p></div>}</div>
         </section>}
         {section === 'craft' && <section className="admin-content">
           <div className="admin-page-title"><div><span className="admin-kicker">HANDMADE JOURNAL</span><h1>من أيدينا إليك</h1><p>أضيفي صوراً أو فيديوهات حقيقية لمراحل الصناعة والخامات والتفاصيل.</p></div></div>
           <form className="admin-panel admin-product-editor" onSubmit={saveCraftStory}>
-            <div className="admin-panel-head"><div><h2>{craftDraft.id?'تعديل مرحلة':'إضافة مرحلة جديدة'}</h2><p>الصور والفيديوهات ترفع إلى تخزين المتجر، ويمكن إظهارها أو إبقاؤها مخفية.</p></div></div>
+            <div className="admin-panel-head"><div><h2>{craftDraft.id?'تعديل مرحلة':'إضافة مرحلة جديدة'}</h2><p>تُرفع الصور والفيديوهات إلى مساحة تخزين المتجر، ويمكن إظهارها أو إبقاؤها مخفية.</p></div></div>
             <div className="admin-form-grid">
               <label>العنوان بالعربية<input required value={craftDraft.title_ar} onChange={e=>setCraftDraft(d=>({...d,title_ar:e.target.value}))}/></label>
               <label>Title in English<input dir="ltr" value={craftDraft.title_en} onChange={e=>setCraftDraft(d=>({...d,title_en:e.target.value}))}/></label>
