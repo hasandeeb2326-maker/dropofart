@@ -45,7 +45,14 @@ export default function App(){
   const [orders,setOrders]=useState([]);
   const [category,setCategory]=useState('الكل');
   const [query,setQuery]=useState('');
-  const [cart,setCart]=useState([]);
+  const [cart,setCart]=useState(()=>{
+    try{
+      const saved=JSON.parse(localStorage.getItem('doa-cart')||'[]');
+      return Array.isArray(saved)
+        ? saved.filter(item=>item&&typeof item.id==='string'&&Number.isInteger(Number(item.qty))&&Number(item.qty)>0).slice(0,40).map(item=>({...item,qty:Number(item.qty),unit_price:Number(item.unit_price??item.discount_price??item.price??0)}))
+        : [];
+    }catch{return [];}
+  });
   const [cartOpen,setCartOpen]=useState(false);
   const [checkoutOpen,setCheckoutOpen]=useState(false);
   const [placingOrder,setPlacingOrder]=useState(false);
@@ -140,6 +147,12 @@ export default function App(){
   useEffect(()=>{const syncRoute=()=>setAdmin(location.hash==='#/admin'||location.pathname.startsWith(`${BASE_PATH}/admin`)||new URLSearchParams(location.search).get('admin')==='1');addEventListener('popstate',syncRoute);addEventListener('hashchange',syncRoute);return()=>{removeEventListener('popstate',syncRoute);removeEventListener('hashchange',syncRoute)}},[]);
   useEffect(()=>{if(!introVisible)return;const timer=window.setTimeout(()=>{setIntroVisible(false);sessionStorage.setItem('doa-intro-seen','1');},1250);return()=>window.clearTimeout(timer);},[introVisible]);
   useEffect(()=>{document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';document.documentElement.dataset.motion='editorial';localStorage.setItem('doa-language',lang);},[lang]);
+  useEffect(()=>{
+    try{
+      if(cart.length)localStorage.setItem('doa-cart',JSON.stringify(cart));
+      else localStorage.removeItem('doa-cart');
+    }catch(error){console.warn('Cart could not be saved on this device:',error);}
+  },[cart]);
   useEffect(()=>initDropOfArtMotion(),[products.length,categories.length,category,query]);
   useEffect(()=>{
     if(!cartOpen&&!selectedProduct)return;
