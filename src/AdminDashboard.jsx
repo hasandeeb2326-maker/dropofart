@@ -48,7 +48,7 @@ function base64Utf8(value) {
   return btoa(binary);
 }
 function productImageStoragePath(productId, file, index) {
-  const source = [file.name, file.size, file.lastModified, index].join('|');
+  const source = [file.name, file.size, file.lastModified].join('|');
   let hash = 2166136261;
   for (let i = 0; i < source.length; i++) { hash ^= source.charCodeAt(i); hash = Math.imul(hash, 16777619); }
   const safeName = file.name.toLowerCase().replace(/[^a-z0-9._-]+/g, '-').slice(-64) || 'product-image';
@@ -487,8 +487,8 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
     if (accepted.length < incoming.length) setNotice('الحد الأقصى 200 صورة للقطعة الواحدة. أضيفي الباقي بعد حفظ هذه الدفعة.');
     const startIndex = selectedFiles.length;
     if (startIndex === 0 && editingImages.length === 0 && accepted.length) setSelectedMainIndex(0);
-    setUploadQueue(queue => [...queue, ...accepted.map((file,index)=>({id:[file.name,file.size,file.lastModified,startIndex+index].join('|'),name:file.name,status:'waiting',progress:0,error:''}))]);
-    setSelectedFiles(current => [...current, ...accepted]);
+    setUploadQueue(queue => [...queue, ...accepted.map(file=>({id:[file.name,file.size,file.lastModified].join('|'),name:file.name,status:'waiting',progress:0,error:''}))]);
+    setSelectedFiles([...selectedFiles, ...accepted]);
   }
 
   function moveSelectedImage(index, direction) {
@@ -588,7 +588,7 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
         const {error:clearMainError}=await supabase.from('product_images').update({is_main:false}).eq('product_id',result.data.id);
         if(clearMainError)throw new Error('تعذّر تحديث الصورة الرئيسية: '+clearMainError.message);
       }
-      const jobs=validFiles.map((file,index)=>({file,index,id:[file.name,file.size,file.lastModified,index].join('|')}));
+      const jobs=validFiles.map((file,index)=>({file,index,id:[file.name,file.size,file.lastModified].join('|')}));
       let nextJob=0;
       const failures=[];
       const updateQueueItem=(id,patch)=>setUploadQueue(queue=>queue.map(item=>item.id===id?{...item,...patch}:item));
