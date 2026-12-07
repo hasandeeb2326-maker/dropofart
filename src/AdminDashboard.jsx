@@ -198,6 +198,29 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
     downloadCsv('drop-of-art-finance-'+financeMonth+'.csv', rows);
   }
 
+  async function exportStoreBackup(){
+    setBusy(true);
+    try{
+      const {data:settingsRows,error}=await supabase.from('store_settings').select('*');
+      if(error)throw error;
+      const backup={
+        exported_at:new Date().toISOString(),
+        format_version:1,
+        warning:'Contains private customer and order details. Store this file securely.',
+        products:adminProducts,orders,categories,messages,custom_requests:customRequests,
+        direct_sales:directSales,expenses,reviews,gallery,craft_stories:craftStories,
+        store_settings:settingsRows||[]
+      };
+      const blob=new Blob([JSON.stringify(backup,null,2)],{type:'application/json;charset=utf-8'});
+      const url=URL.createObjectURL(blob);
+      const link=document.createElement('a');
+      link.href=url;link.download='drop-of-art-backup-'+new Date().toISOString().slice(0,10)+'.json';
+      document.body.appendChild(link);link.click();link.remove();URL.revokeObjectURL(url);
+      setNotice('تم تنزيل نسخة احتياطية من بيانات المتجر.');
+    }catch(error){setNotice('تعذّر إنشاء النسخة الاحتياطية: '+(error.message||'خطأ غير معروف'));}
+    finally{setBusy(false);}
+  }
+
   async function setMainImage(productId, imageId) {
     setBusy(true);
     const clear = await supabase.from('product_images').update({ is_main: false }).eq('product_id', productId);
@@ -811,6 +834,11 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
               <button className="admin-primary" type="submit" disabled={busy||!ownerPasswordDraft||!ownerPasswordConfirm}>{tx("حفظ كلمة المرور","Save password")}</button>
             </form>
             <p className="admin-account-help">{tx("لن تتغير صلاحيات المالكة، ولا يمكن لأي حساب آخر فتح لوحة الإدارة.","Owner permissions remain protected. Other accounts cannot access the dashboard.")}</p>
+          </div>
+          <div className="admin-panel admin-backup-panel">
+            <div className="admin-panel-head"><div><h2><FileDown size={18}/> نسخة احتياطية للمتجر</h2><p>نزّلي ملفاً يحتوي على المنتجات والطلبات والتقييمات والصور المسجلة والمبيعات والإعدادات.</p></div></div>
+            <button type="button" className="admin-primary" onClick={exportStoreBackup} disabled={busy}><FileDown size={16}/> تنزيل نسخة JSON</button>
+            <p className="admin-account-help">ملف النسخة يحتوي على بيانات زبائن وطلبات خاصة. احتفظي به في مكان آمن ولا تشاركيه علناً.</p>
           </div>
           <div className="admin-security-note"><LockKeyhole/><div><b>حساب المالكة محمي</b><p>لا يمكن إنشاء حساب جديد من هذه الصفحة؛ الرمز وحده لا يمنح صلاحية الإدارة إلا للحساب المصرّح له.</p></div></div>
         </section>}
