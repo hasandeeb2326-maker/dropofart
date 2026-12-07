@@ -2007,3 +2007,12 @@ footer>p{color:#E2D2B9;font:italic 20px 'Cormorant Garamond','Tajawal',serif}
 .site .mobile-cart-reopen{min-width:104px!important;justify-content:center!important;white-space:nowrap!important}
 .site .mobile-cart-reopen span{font-size:13px!important;font-weight:800!important;line-height:1.5!important;white-space:nowrap!important;word-break:keep-all!important}
 @media(prefers-reduced-motion:reduce){.site .hero-cta,.site .hero-whatsapp-cta,.site .quick-add{transition:none!important}}
+
+
+/* Arabic hero: keep the same balanced three-photo collage as the English version */
+.site[dir="rtl"] .luxury-hero .hero-vase-stage{direction:ltr}
+.site[dir="rtl"] .luxury-hero .hero-vase-stage .vase-photo-back{right:27%!important;left:auto!important;top:5%;width:42%;height:66%}
+.site[dir="rtl"] .luxury-hero .hero-vase-stage .vase-photo-left{left:1%!important;right:auto!important;top:31%;width:32%;height:48%;transform:rotate(-5deg)}
+.site[dir="rtl"] .luxury-hero .hero-vase-stage .vase-photo-front{right:2%!important;left:auto!important;bottom:2%;width:36%;height:52%;transform:rotate(4deg)}
+.site .cart-trigger{overflow:visible!important;isolation:auto!important}
+.site .cart-trigger i{position:absolute;top:-7px!important;right:-7px!important;z-index:5;min-width:19px;height:19px;padding:0 4px;border:2px solid #fffdf8;border-radius:999px;background:#68745b!important;color:#fff!important;display:grid;place-items:center;font-size:10px;font-style:normal;font-weight:800;line-height:1;box-shadow:0 2px 7px rgba(52,65,43,.2)}
