@@ -979,7 +979,7 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
               <div className="admin-bulk-summary"><b>{bulkGroups.length} مجموعات مقترحة</b><span>{bulkGroups.reduce((sum,group)=>sum+group.files.length,0)} صورة</span></div>
               {bulkGroups.map((group,index)=><article className={'admin-bulk-group'+(activeBulkGroup===group.id?' is-active':'')} key={group.id}>
                 <div className="admin-bulk-group-top"><b>المجموعة {index+1}: {group.label}</b><span>{group.files.length} صور</span></div>
-                <p>اقتراح التصنيف: {group.suggestedCategory} · الصور المقترحة للمنتج: {Math.min(group.files.length,8)}</p>
+                <p>اقتراح التصنيف: {group.suggestedCategory} · الصور المقترحة للمنتج: {group.files.length}</p>
                 <div className="admin-bulk-file-list">{group.files.slice(0,5).map(file=><small key={file.name+file.lastModified}>{file.name}</small>)}{group.files.length>5&&<small>و {group.files.length-5} صور أخرى</small>}</div>
                 <button type="button" className="admin-primary" onClick={()=>useBulkGroup(group)}>استخدام هذه المجموعة لإضافة منتج</button>
               </article>)}
