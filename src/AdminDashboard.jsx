@@ -31,7 +31,9 @@ function readableAdminNotice(value) {
 }
 
 
-export default function AdminDashboard({ supabase, session, isOwner, email, setEmail, otpSent, resetLogin, notice, setNotice, busy, setBusy, signInWithGoogle, signInWithEmail, verifyOwnerOtp, signInWithPassword, setOwnerPassword, needsPasswordSetup, signOut, loadProducts, storePath = '/' }) {
+export default function AdminDashboard({ supabase, session, isOwner, email, setEmail, otpSent, resetLogin, notice, setNotice, busy, setBusy, signInWithGoogle, signInWithEmail, verifyOwnerOtp, signInWithPassword, setOwnerPassword, needsPasswordSetup, lang = 'ar', setLang, signOut, loadProducts, storePath = '/' }) {
+  const en = lang === 'en';
+  const tx = (ar, english) => en ? english : ar;
   const [section, setSection] = useState('overview');
   const [ownerOtp, setOwnerOtp] = useState('');
   const [mobileNav, setMobileNav] = useState(false);
@@ -162,7 +164,7 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
   }
 
   function exportOrders() {
-    const rows = [['رقم الطلب','اسم العميل','الهاتف','المدينة','العنوان','الإجمالي','العملة','الحالة','التاريخ','الملاحظات'], ...filteredOrders.map(order => [order.order_number,order.customer_name,order.phone,order.city,order.address,order.total,order.currency,statusLabels[order.status] || order.status,new Date(order.created_at).toLocaleString('ar-LB'),order.notes])];
+    const rows = [['رقم الطلب','اسم العميل','الهاتف','المدينة','العنوان','الإجمالي','العملة','الحالة','التاريخ','الملاحظات'], ...filteredOrders.map(order => [order.order_number,order.customer_name,order.phone,order.city,order.address,order.total,order.currency,statusLabels[order.status] || order.status,new Date(order.created_at).toLocaleString(en ? 'en-US' : 'ar-LB'),order.notes])];
     downloadCsv('drop-of-art-orders.csv', rows);
   }
 
@@ -388,7 +390,7 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
   }
 
   if (!session || !isOwner) return (
-    <main className="admin-login-page">
+    <main className="admin-login-page" dir={en ? "ltr" : "rtl"} lang={lang}>
       <div className="admin-login-card">
         <a className="admin-login-back" href={storePath}>← العودة إلى المتجر</a>
         <img className="admin-logo-image" src={`${import.meta.env.BASE_URL}drop-of-art-logo-v2.webp`} alt="شعار قطرة فن DROP OF ART by Hadeel" fetchPriority="high" loading="eager" decoding="async" onError={(event)=>{event.currentTarget.hidden=true;const fallback=event.currentTarget.nextElementSibling;if(fallback)fallback.hidden=false;}} />
@@ -409,14 +411,14 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
   );
 
   const nav = [
-    { id: 'overview', label: 'الرئيسية', icon: LayoutDashboard },
-    { id: 'products', label: 'المنتجات', icon: Package },
-    { id: 'orders', label: 'الطلبات', icon: ShoppingCart },
-    { id: 'finance', label: 'المبيعات والحسابات', icon: CircleDollarSign },
-    { id: 'messages', label: 'رسائل الزبائن', icon: Mail },
-    { id: 'custom', label: 'الطلبات المخصصة', icon: ClipboardList },
-    { id: 'categories', label: 'التصنيفات', icon: Tag },
-    { id: 'settings', label: 'الإعدادات', icon: Settings }
+    { id: 'overview', label: tx('الرئيسية','Overview'), icon: LayoutDashboard },
+    { id: 'products', label: tx('المنتجات','Products'), icon: Package },
+    { id: 'orders', label: tx('الطلبات','Orders'), icon: ShoppingCart },
+    { id: 'finance', label: tx('المبيعات والحسابات','Sales & Finance'), icon: CircleDollarSign },
+    { id: 'messages', label: tx('رسائل الزبائن','Customer Messages'), icon: Mail },
+    { id: 'custom', label: tx('الطلبات المخصصة','Custom Requests'), icon: ClipboardList },
+    { id: 'categories', label: tx('التصنيفات','Categories'), icon: Tag },
+    { id: 'settings', label: tx('الإعدادات','Settings'), icon: Settings }
   ];
   const newOrders = orders.filter(o => o.status === 'new').length;
   const unreadMessages = messages.filter(m => m.status === 'unread').length;
@@ -456,17 +458,17 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
   ];
 
   return (
-    <div className="admin-app" dir="rtl">
+    <div className="admin-app" dir={en ? "ltr" : "rtl"} lang={lang}>
       <aside className={'admin-sidebar ' + (mobileNav ? 'is-open' : '')}>
         <div className="admin-side-brand"><img className="admin-side-mark admin-side-logo" src={`${import.meta.env.BASE_URL}drop-of-art-logo-v2.webp`} alt="قطرة فن"/><div><b>قطرة فن</b><small>DROP OF ART</small></div></div>
-        <div className="admin-side-label">مساحة الإدارة</div>
+        <div className="admin-side-label">{tx("مساحة الإدارة","ADMIN WORKSPACE")}</div>
         <nav className="admin-side-nav">
           {nav.map(item => <button key={item.id} className={section === item.id ? 'active' : ''} onClick={() => { setSection(item.id); setMobileNav(false); }}><item.icon size={18}/><span>{item.label}</span>{item.id === 'orders' && newOrders > 0 && <i>{newOrders}</i>}{item.id === 'messages' && unreadMessages > 0 && <i>{unreadMessages}</i>}{item.id === 'custom' && newCustomRequests > 0 && <i>{newCustomRequests}</i>}</button>)}
         </nav>
         <div className="admin-side-bottom">
-          <div className="admin-owner"><span>هـ</span><div><b>المالكة</b><small>{session.user?.email}</small></div></div>
-          <button className="admin-logout" onClick={signOut}><LogOut size={17}/> تسجيل الخروج</button>
-          <a href={storePath} className="admin-view-store">← عرض المتجر</a>
+          <div className="admin-owner"><span>هـ</span><div><b>{tx("المالكة","Owner")}</b><small>{session.user?.email}</small></div></div>
+          <button className="admin-logout" onClick={signOut}><LogOut size={17}/> {tx("تسجيل الخروج","Sign out")}</button>
+          <a href={storePath} className="admin-view-store">{tx("← عرض المتجر","View storefront →")}</a>
         </div>
       </aside>
 
@@ -474,13 +476,13 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
         <header className="admin-toolbar">
           <button className="admin-mobile-toggle" onClick={() => setMobileNav(v => !v)}><Menu/></button>
           <div><span>DROP OF ART / ADMIN</span><b>{nav.find(n => n.id === section)?.label}</b></div>
-          <button className="admin-refresh" onClick={refresh} disabled={busy}><RefreshCw size={16}/> تحديث البيانات</button>
+          <div className="admin-toolbar-actions"><button type="button" className="admin-language-toggle" onClick={()=>setLang?.(en ? "ar" : "en")}>{en ? "العربية" : "English"}</button><button className="admin-refresh" onClick={refresh} disabled={busy}><RefreshCw size={16}/> {tx("تحديث البيانات","Refresh data")}</button></div>
         </header>
 
         {notice && <div className="admin-banner" role="status">{notice}<button onClick={() => setNotice('')}><X size={16}/></button></div>}
 
         {section === 'overview' && <section className="admin-content">
-          <div className="admin-welcome"><div><span className="admin-kicker">مساحة الإبداع</span><h1>مرحباً بعودتك، هاديل <span>✦</span></h1><p>إليكِ ملخص حالة المتجر والمهام التي تحتاج إلى متابعة.</p></div><button className="admin-primary" onClick={() => { resetForm(); setSection('products'); }}><Plus size={17}/> إضافة منتج</button></div>
+          <div className="admin-welcome"><div><span className="admin-kicker">{tx("مساحة الإبداع","CREATIVE WORKSPACE")}</span><h1>{tx("مرحباً بعودتك، هاديل","Welcome back, Hadeel")} <span>✦</span></h1><p>{tx("إليكِ ملخص حالة المتجر والمهام التي تحتاج إلى متابعة.","Here is your store overview and the tasks that need attention.")}</p></div><button className="admin-primary" onClick={() => { resetForm(); setSection('products'); }}><Plus size={17}/> إضافة منتج</button></div>
           <div className="admin-metrics">
             <article className="metric-products"><span className="metric-icon sage"><Package/></span><small>المنتجات المنشورة</small><b>{publishedProducts}</b><em>{adminProducts.length} قطعة محفوظة بالمجموع</em></article>
             <article className="metric-orders"><span className="metric-icon gold"><ShoppingCart/></span><small>كل الطلبات</small><b>{orders.length}</b><em>{newOrders} طلب جديد</em></article>
@@ -489,7 +491,7 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
           </div>
           <div className="admin-insights">
             <article><span><CalendarDays size={17}/></span><div><small>طلبات اليوم</small><b>{todayOrders}</b><em>وفق تاريخ تسجيل الطلب</em></div></article>
-            <article><span><ChartNoAxesCombined size={17}/></span><div><small>مبيعات الشهر</small><b>{money(monthRevenue)}</b><em>{monthCompleted.length} طلباً مكتملًا هذا الشهر</em></div></article>
+            <article><span><ChartNoAxesCombined size={17}/></span><div><small>{tx("مبيعات الشهر","Sales this month")}</small><b>{money(monthRevenue)}</b><em>{monthCompleted.length} طلباً مكتملًا هذا الشهر</em></div></article>
             <article><span><CircleDollarSign size={17}/></span><div><small>متوسط الطلب المكتمل</small><b>{money(averageOrderValue)}</b><em>هذا الشهر، من الطلبات المكتملة فقط</em></div></article>
           </div>
           <div className="admin-panel admin-pipeline">
@@ -502,7 +504,7 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
           </div>
           <div className="admin-panel">
             <div className="admin-panel-head"><div><h2>أحدث الطلبات</h2><p>تابعي الطلبات الواردة من العملاء.</p></div><button className="admin-text-button" onClick={() => setSection('orders')}>عرض الكل ←</button></div>
-            {orders.length === 0 ? <div className="admin-empty"><ShoppingCart/><b>لا توجد طلبات بعد</b><span>ستظهر الطلبات هنا عند وصولها.</span></div> : orders.slice(0, 5).map(o => <div className="admin-order-line" key={o.id}><div><b>{o.customer_name || 'عميل'}</b><small>{o.order_number || o.id.slice(0, 8)} · {new Date(o.created_at).toLocaleDateString('ar-LB')}</small></div><strong>{money(o.total)}</strong><span className={'order-status status-' + o.status}>{statusLabels[o.status] || o.status}</span></div>)}
+            {orders.length === 0 ? <div className="admin-empty"><ShoppingCart/><b>لا توجد طلبات بعد</b><span>ستظهر الطلبات هنا عند وصولها.</span></div> : orders.slice(0, 5).map(o => <div className="admin-order-line" key={o.id}><div><b>{o.customer_name || 'عميل'}</b><small>{o.order_number || o.id.slice(0, 8)} · {new Date(o.created_at).toLocaleDateString(en ? 'en-US' : 'ar-LB')}</small></div><strong>{money(o.total)}</strong><span className={'order-status status-' + o.status}>{statusLabels[o.status] || o.status}</span></div>)}
           </div>
           <div className="admin-shortcuts"><button onClick={() => setSection('products')}><Package/> إدارة المنتجات <span>←</span></button><button onClick={() => setSection('settings')}><MessageCircle/> إعدادات التواصل <span>←</span></button></div>
         </section>}
@@ -551,34 +553,34 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
         </section>}
 
         {section === 'finance' && <section className="admin-content finance-page">
-          <div className="admin-page-title"><div><span className="admin-kicker">إدارة الأموال</span><h1>المبيعات والحسابات</h1><p>سجّلي البيع والمصاريف وتابعي نتيجة كل شهر.</p></div><label>اختيار الشهر <input type="month" value={financeMonth} onChange={e=>setFinanceMonth(e.target.value)}/></label></div>
+          <div className="admin-page-title"><div><span className="admin-kicker">{tx("إدارة الأموال","FINANCIAL MANAGEMENT")}</span><h1>{tx("المبيعات والحسابات","Sales & Finance")}</h1><p>{tx("سجّلي البيع والمصاريف وتابعي نتيجة كل شهر.","Record sales and expenses, then review each month's results.")}</p></div><label>اختيار الشهر <input type="month" value={financeMonth} onChange={e=>setFinanceMonth(e.target.value)}/></label></div>
           <div className="finance-metrics">
-            <article><small>إجمالي المبيعات</small><b>{money(manualIncome+webIncome)}</b><span>المبيعات المباشرة والطلبات المكتملة</span></article>
-            <article><small>تكلفة المنتجات المباعة</small><b>{money(goodsCost)}</b><span>من تكلفة القطعة المدخلة عند البيع</span></article>
-            <article><small>المصاريف</small><b>{money(expenseAmount)}</b><span>{monthExpenses.length} مصروف</span></article>
-            <article><small>صافي النتيجة التقديرية</small><b>{money(netResult)}</b><span>بعد خصم التكلفة والمصاريف</span></article>
+            <article><small>{tx("إجمالي المبيعات","Total sales")}</small><b>{money(manualIncome+webIncome)}</b><span>{tx("المبيعات المباشرة والطلبات المكتملة","Direct sales and completed orders")}</span></article>
+            <article><small>{tx("تكلفة المنتجات المباعة","Cost of goods sold")}</small><b>{money(goodsCost)}</b><span>{tx("من تكلفة القطعة المدخلة عند البيع","Based on the unit cost entered for each sale")}</span></article>
+            <article><small>{tx("المصاريف","Expenses")}</small><b>{money(expenseAmount)}</b><span>{monthExpenses.length} مصروف</span></article>
+            <article><small>{tx("صافي النتيجة التقديرية","Estimated net result")}</small><b>{money(netResult)}</b><span>{tx("بعد خصم التكلفة والمصاريف","After product costs and expenses")}</span></article>
           </div>
-          <div className="finance-note">الطلبات المكتملة من الموقع تُحتسب تلقائياً. لا تسجّليها مرة ثانية ضمن البيع المباشر. تكلفة تصنيع طلبات الموقع غير متوفرة تلقائياً، لذلك النتيجة تقديرية.</div>
+          <div className="finance-note">{tx("الطلبات المكتملة من الموقع تُحتسب تلقائياً. لا تسجّليها مرة ثانية ضمن البيع المباشر. تكلفة تصنيع طلبات الموقع غير متوفرة تلقائياً، لذلك النتيجة تقديرية.","Completed online orders are included automatically. Do not enter them again as direct sales. Product costs for online orders are not recorded automatically, so the net result is an estimate.")}</div>
           <div className="finance-columns">
             <form className="admin-panel finance-form" onSubmit={saveDirectSale}>
-              <div className="admin-panel-head"><div><h2>＋ تسجيل عملية بيع</h2><p>اختاري منتجاً من المخزون أو أدخلي اسمه يدوياً.</p></div></div>
-              <label>المنتج من المتجر<select value={saleDraft.product_id} onChange={e=>{const p=adminProducts.find(x=>x.id===e.target.value);setSaleDraft(d=>({...d,product_id:e.target.value,product_name:p?.name_ar||d.product_name,unit_price:p?String(p.discount_price||p.price):d.unit_price}));}}><option value="">بيع منتج غير مرتبط بالمخزون</option>{adminProducts.map(p=><option key={p.id} value={p.id}>{p.name_ar} · المتوفر {p.stock_quantity}</option>)}</select></label>
-              {!saleDraft.product_id&&<label>اسم المنتج<input value={saleDraft.product_name} onChange={e=>setSaleDraft(d=>({...d,product_name:e.target.value}))}/></label>}
-              <label>الكمية<input type="number" min="1" step="1" value={saleDraft.quantity} onChange={e=>setSaleDraft(d=>({...d,quantity:e.target.value}))}/></label>
+              <div className="admin-panel-head"><div><h2>{tx("＋ تسجيل عملية بيع","+ Record a sale")}</h2><p>{tx("اختاري منتجاً من المخزون أو أدخلي اسمه يدوياً.","Choose a product from inventory or enter its name manually.")}</p></div></div>
+              <label>{tx("المنتج من المتجر","Store product")}<select value={saleDraft.product_id} onChange={e=>{const p=adminProducts.find(x=>x.id===e.target.value);setSaleDraft(d=>({...d,product_id:e.target.value,product_name:p?.name_ar||d.product_name,unit_price:p?String(p.discount_price||p.price):d.unit_price}));}}><option value="">{tx("بيع منتج غير مرتبط بالمخزون","Sale not linked to inventory")}</option>{adminProducts.map(p=><option key={p.id} value={p.id}>{p.name_ar} · المتوفر {p.stock_quantity}</option>)}</select></label>
+              {!saleDraft.product_id&&<label>{tx("اسم المنتج","Product name")}<input value={saleDraft.product_name} onChange={e=>setSaleDraft(d=>({...d,product_name:e.target.value}))}/></label>}
+              <label>{tx("الكمية","Quantity")}<input type="number" min="1" step="1" value={saleDraft.quantity} onChange={e=>setSaleDraft(d=>({...d,quantity:e.target.value}))}/></label>
               <label>سعر بيع القطعة ($)<input type="number" min="0" step="0.01" value={saleDraft.unit_price} onChange={e=>setSaleDraft(d=>({...d,unit_price:e.target.value}))}/></label>
-              <label>تكلفة تصنيع القطعة ($)<input type="number" min="0" step="0.01" value={saleDraft.unit_cost} onChange={e=>setSaleDraft(d=>({...d,unit_cost:e.target.value}))}/></label>
-              <label>طريقة الدفع<select value={saleDraft.payment_method} onChange={e=>setSaleDraft(d=>({...d,payment_method:e.target.value}))}><option value="cash">نقداً</option><option value="transfer">تحويل</option><option value="other">أخرى</option></select></label>
-              <b>الإجمالي: {money(Number(saleDraft.quantity||0)*Number(saleDraft.unit_price||0))}</b><button className="admin-primary" disabled={busy}>حفظ عملية البيع</button>
+              <label>{tx("تكلفة تصنيع القطعة ($)","Unit production cost ($)")}<input type="number" min="0" step="0.01" value={saleDraft.unit_cost} onChange={e=>setSaleDraft(d=>({...d,unit_cost:e.target.value}))}/></label>
+              <label>{tx("طريقة الدفع","Payment method")}<select value={saleDraft.payment_method} onChange={e=>setSaleDraft(d=>({...d,payment_method:e.target.value}))}><option value="cash">{tx("نقداً","Cash")}</option><option value="transfer">{tx("تحويل","Bank transfer")}</option><option value="other">{tx("أخرى","Other")}</option></select></label>
+              <b>الإجمالي: {money(Number(saleDraft.quantity||0)*Number(saleDraft.unit_price||0))}</b><button className="admin-primary" disabled={busy}>{tx("حفظ عملية البيع","Save sale")}</button>
             </form>
             <form className="admin-panel finance-form" onSubmit={saveExpense}>
-              <div className="admin-panel-head"><div><h2>＋ تسجيل مصروف</h2><p>مواد خام، توصيل، تغليف، تسويق وغيرها.</p></div></div>
-              <label>وصف المصروف<input required value={expenseDraft.description} onChange={e=>setExpenseDraft(d=>({...d,description:e.target.value}))} placeholder="مثلاً: شراء مواد خام"/></label>
-              <label>التصنيف<select value={expenseDraft.category} onChange={e=>setExpenseDraft(d=>({...d,category:e.target.value}))}><option value="materials">مواد خام</option><option value="delivery">توصيل</option><option value="packaging">تغليف</option><option value="marketing">تسويق</option><option value="tools">أدوات</option><option value="other">أخرى</option></select></label>
-              <label>المبلغ ($)<input required type="number" min="0.01" step="0.01" value={expenseDraft.amount} onChange={e=>setExpenseDraft(d=>({...d,amount:e.target.value}))}/></label><button className="admin-primary" disabled={busy}>حفظ المصروف</button>
+              <div className="admin-panel-head"><div><h2>{tx("＋ تسجيل مصروف","+ Record an expense")}</h2><p>{tx("مواد خام، توصيل، تغليف، تسويق وغيرها.","Raw materials, delivery, packaging, marketing, and more.")}</p></div></div>
+              <label>{tx("وصف المصروف","Expense description")}<input required value={expenseDraft.description} onChange={e=>setExpenseDraft(d=>({...d,description:e.target.value}))} placeholder="مثلاً: شراء مواد خام"/></label>
+              <label>التصنيف<select value={expenseDraft.category} onChange={e=>setExpenseDraft(d=>({...d,category:e.target.value}))}><option value="materials">مواد خام</option><option value="delivery">توصيل</option><option value="packaging">تغليف</option><option value="marketing">تسويق</option><option value="tools">أدوات</option><option value="other">{tx("أخرى","Other")}</option></select></label>
+              <label>{tx("المبلغ ($)","Amount ($)")}<input required type="number" min="0.01" step="0.01" value={expenseDraft.amount} onChange={e=>setExpenseDraft(d=>({...d,amount:e.target.value}))}/></label><button className="admin-primary" disabled={busy}>{tx("حفظ المصروف","Save expense")}</button>
             </form>
           </div>
-          <div className="finance-columns"><div className="admin-panel"><div className="admin-panel-head"><h2>مبيعات الشهر ({monthSales.length})</h2></div>{monthSales.length===0?<div className="admin-empty">لا توجد مبيعات مسجلة.</div>:monthSales.map(row=><div className="finance-row" key={row.id}><div><b>{row.product_name} × {row.quantity}</b><small>{new Date(row.created_at).toLocaleDateString('ar-LB')} · تكلفة القطعة {money(row.unit_cost)}</small></div><strong>{money(row.total)}</strong><button className="admin-icon-button delete" onClick={()=>deleteFinanceRow('direct_sales',row.id)}><Trash2 size={15}/></button></div>)}</div>
-          <div className="admin-panel"><div className="admin-panel-head"><h2>مصاريف الشهر ({monthExpenses.length})</h2></div>{monthExpenses.length===0?<div className="admin-empty">لا توجد مصاريف مسجلة.</div>:monthExpenses.map(row=><div className="finance-row" key={row.id}><div><b>{row.description}</b><small>{new Date(row.created_at).toLocaleDateString('ar-LB')}</small></div><strong>{money(row.amount)}</strong><button className="admin-icon-button delete" onClick={()=>deleteFinanceRow('store_expenses',row.id)}><Trash2 size={15}/></button></div>)}</div></div>
+          <div className="finance-columns"><div className="admin-panel"><div className="admin-panel-head"><h2>مبيعات الشهر ({monthSales.length})</h2></div>{monthSales.length===0?<div className="admin-empty">{tx("لا توجد مبيعات مسجلة.","No sales recorded.")}</div>:monthSales.map(row=><div className="finance-row" key={row.id}><div><b>{row.product_name} × {row.quantity}</b><small>{new Date(row.created_at).toLocaleDateString('ar-LB')} · تكلفة القطعة {money(row.unit_cost)}</small></div><strong>{money(row.total)}</strong><button className="admin-icon-button delete" onClick={()=>deleteFinanceRow('direct_sales',row.id)}><Trash2 size={15}/></button></div>)}</div>
+          <div className="admin-panel"><div className="admin-panel-head"><h2>مصاريف الشهر ({monthExpenses.length})</h2></div>{monthExpenses.length===0?<div className="admin-empty">{tx("لا توجد مصاريف مسجلة.","No expenses recorded.")}</div>:monthExpenses.map(row=><div className="finance-row" key={row.id}><div><b>{row.description}</b><small>{new Date(row.created_at).toLocaleDateString('ar-LB')}</small></div><strong>{money(row.amount)}</strong><button className="admin-icon-button delete" onClick={()=>deleteFinanceRow('store_expenses',row.id)}><Trash2 size={15}/></button></div>)}</div></div>
           <div className="finance-note">مبيعات طلبات الموقع المكتملة لهذا الشهر: <b>{money(webIncome)}</b> — تُحتسب تلقائياً عند تحويل حالة الطلب إلى «مكتمل».</div>
         </section>}
         {section === 'orders' && <section className="admin-content">
