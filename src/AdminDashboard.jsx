@@ -436,6 +436,16 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
   });
   const monthRevenue = monthCompleted.reduce((sum, order) => sum + Number(order.total || 0), 0);
   const averageOrderValue = monthCompleted.length ? monthRevenue / monthCompleted.length : 0;
+  const financeStart = new Date(financeMonth + '-01T00:00:00');
+  const financeEnd = new Date(financeStart.getFullYear(), financeStart.getMonth()+1, 1);
+  const inFinanceMonth = row => { const d=new Date(row.created_at); return d>=financeStart && d<financeEnd; };
+  const monthSales = directSales.filter(inFinanceMonth);
+  const monthExpenses = expenses.filter(inFinanceMonth);
+  const manualIncome = monthSales.reduce((sum,row)=>sum+Number(row.total||0),0);
+  const webIncome = monthCompleted.filter(inFinanceMonth).reduce((sum,row)=>sum+Number(row.total||0),0);
+  const goodsCost = monthSales.reduce((sum,row)=>sum+Number(row.unit_cost||0)*Number(row.quantity||0),0);
+  const expenseAmount = monthExpenses.reduce((sum,row)=>sum+Number(row.amount||0),0);
+  const netResult = manualIncome + webIncome - goodsCost - expenseAmount;
 
   const pipeline = [
     { key: 'new', label: 'جديد', count: orders.filter(o=>o.status==='new').length, tone: 'new' },
@@ -540,6 +550,37 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
           </div>
         </section>}
 
+        {section === 'finance' && <section className="admin-content finance-page">
+          <div className="admin-page-title"><div><span className="admin-kicker">إدارة الأموال</span><h1>المبيعات والحسابات</h1><p>سجّلي البيع والمصاريف وتابعي نتيجة كل شهر.</p></div><label>اختيار الشهر <input type="month" value={financeMonth} onChange={e=>setFinanceMonth(e.target.value)}/></label></div>
+          <div className="finance-metrics">
+            <article><small>إجمالي المبيعات</small><b>{money(manualIncome+webIncome)}</b><span>المبيعات المباشرة والطلبات المكتملة</span></article>
+            <article><small>تكلفة المنتجات المباعة</small><b>{money(goodsCost)}</b><span>من تكلفة القطعة المدخلة عند البيع</span></article>
+            <article><small>المصاريف</small><b>{money(expenseAmount)}</b><span>{monthExpenses.length} مصروف</span></article>
+            <article><small>صافي النتيجة التقديرية</small><b>{money(netResult)}</b><span>بعد خصم التكلفة والمصاريف</span></article>
+          </div>
+          <div className="finance-note">الطلبات المكتملة من الموقع تُحتسب تلقائياً. لا تسجّليها مرة ثانية ضمن البيع المباشر. تكلفة تصنيع طلبات الموقع غير متوفرة تلقائياً، لذلك النتيجة تقديرية.</div>
+          <div className="finance-columns">
+            <form className="admin-panel finance-form" onSubmit={saveDirectSale}>
+              <div className="admin-panel-head"><div><h2>＋ تسجيل عملية بيع</h2><p>اختاري منتجاً من المخزون أو أدخلي اسمه يدوياً.</p></div></div>
+              <label>المنتج من المتجر<select value={saleDraft.product_id} onChange={e=>{const p=adminProducts.find(x=>x.id===e.target.value);setSaleDraft(d=>({...d,product_id:e.target.value,product_name:p?.name_ar||d.product_name,unit_price:p?String(p.discount_price||p.price):d.unit_price}));}}><option value="">بيع منتج غير مرتبط بالمخزون</option>{adminProducts.map(p=><option key={p.id} value={p.id}>{p.name_ar} · المتوفر {p.stock_quantity}</option>)}</select></label>
+              {!saleDraft.product_id&&<label>اسم المنتج<input value={saleDraft.product_name} onChange={e=>setSaleDraft(d=>({...d,product_name:e.target.value}))}/></label>}
+              <label>الكمية<input type="number" min="1" step="1" value={saleDraft.quantity} onChange={e=>setSaleDraft(d=>({...d,quantity:e.target.value}))}/></label>
+              <label>سعر بيع القطعة ($)<input type="number" min="0" step="0.01" value={saleDraft.unit_price} onChange={e=>setSaleDraft(d=>({...d,unit_price:e.target.value}))}/></label>
+              <label>تكلفة تصنيع القطعة ($)<input type="number" min="0" step="0.01" value={saleDraft.unit_cost} onChange={e=>setSaleDraft(d=>({...d,unit_cost:e.target.value}))}/></label>
+              <label>طريقة الدفع<select value={saleDraft.payment_method} onChange={e=>setSaleDraft(d=>({...d,payment_method:e.target.value}))}><option value="cash">نقداً</option><option value="transfer">تحويل</option><option value="other">أخرى</option></select></label>
+              <b>الإجمالي: {money(Number(saleDraft.quantity||0)*Number(saleDraft.unit_price||0))}</b><button className="admin-primary" disabled={busy}>حفظ عملية البيع</button>
+            </form>
+            <form className="admin-panel finance-form" onSubmit={saveExpense}>
+              <div className="admin-panel-head"><div><h2>＋ تسجيل مصروف</h2><p>مواد خام، توصيل، تغليف، تسويق وغيرها.</p></div></div>
+              <label>وصف المصروف<input required value={expenseDraft.description} onChange={e=>setExpenseDraft(d=>({...d,description:e.target.value}))} placeholder="مثلاً: شراء مواد خام"/></label>
+              <label>التصنيف<select value={expenseDraft.category} onChange={e=>setExpenseDraft(d=>({...d,category:e.target.value}))}><option value="materials">مواد خام</option><option value="delivery">توصيل</option><option value="packaging">تغليف</option><option value="marketing">تسويق</option><option value="tools">أدوات</option><option value="other">أخرى</option></select></label>
+              <label>المبلغ ($)<input required type="number" min="0.01" step="0.01" value={expenseDraft.amount} onChange={e=>setExpenseDraft(d=>({...d,amount:e.target.value}))}/></label><button className="admin-primary" disabled={busy}>حفظ المصروف</button>
+            </form>
+          </div>
+          <div className="finance-columns"><div className="admin-panel"><div className="admin-panel-head"><h2>مبيعات الشهر ({monthSales.length})</h2></div>{monthSales.length===0?<div className="admin-empty">لا توجد مبيعات مسجلة.</div>:monthSales.map(row=><div className="finance-row" key={row.id}><div><b>{row.product_name} × {row.quantity}</b><small>{new Date(row.created_at).toLocaleDateString('ar-LB')} · تكلفة القطعة {money(row.unit_cost)}</small></div><strong>{money(row.total)}</strong><button className="admin-icon-button delete" onClick={()=>deleteFinanceRow('direct_sales',row.id)}><Trash2 size={15}/></button></div>)}</div>
+          <div className="admin-panel"><div className="admin-panel-head"><h2>مصاريف الشهر ({monthExpenses.length})</h2></div>{monthExpenses.length===0?<div className="admin-empty">لا توجد مصاريف مسجلة.</div>:monthExpenses.map(row=><div className="finance-row" key={row.id}><div><b>{row.description}</b><small>{new Date(row.created_at).toLocaleDateString('ar-LB')}</small></div><strong>{money(row.amount)}</strong><button className="admin-icon-button delete" onClick={()=>deleteFinanceRow('store_expenses',row.id)}><Trash2 size={15}/></button></div>)}</div></div>
+          <div className="finance-note">مبيعات طلبات الموقع المكتملة لهذا الشهر: <b>{money(webIncome)}</b> — تُحتسب تلقائياً عند تحويل حالة الطلب إلى «مكتمل».</div>
+        </section>}
         {section === 'orders' && <section className="admin-content">
           <div className="admin-page-title"><div><span className="admin-kicker">طلبات العملاء</span><h1>إدارة الطلبات</h1><p>ابحثي عن الطلبات، راجعي بيانات التوصيل، وحدّثي حالة كل طلب.</p></div><button className="admin-export-button" onClick={exportOrders}><FileDown size={16}/> تصدير الطلبات CSV</button></div>
           <div className="admin-order-filters"><label className="admin-search"><Search size={17}/><input value={orderSearch} onChange={e=>setOrderSearch(e.target.value)} placeholder="رقم الطلب أو اسم العميل أو الهاتف…"/></label><select value={orderFilter} onChange={e=>setOrderFilter(e.target.value)}><option value="all">كل الحالات</option>{Object.entries(statusLabels).map(([value,label])=><option value={value} key={value}>{label}</option>)}</select><span>{filteredOrders.length} من {orders.length} طلب</span></div>
