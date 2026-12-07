@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://hasandeeb2326-maker.github.io/dropofart/sitemap.xml
