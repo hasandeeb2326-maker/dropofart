@@ -1509,3 +1509,19 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .admin-owner-invite-address{display:inline-flex;align-items:center;min-height:44px;margin:4px 0 10px;padding:0 15px;border:1px solid #e5ddd1;border-radius:10px;background:#fff;color:#51483e;font-size:13px;letter-spacing:.02em}
 .admin-owner-invite-notice{margin:14px 0 0;padding:12px 14px;border-radius:11px;background:#edf1e9;color:#526247;font-size:12px;line-height:1.9}
 .admin-owner-invite-panel .admin-account-help{max-width:650px}
+
+/* Animated branded WhatsApp contact and channel controls */
+.floating-social-stack{position:fixed;right:22px;bottom:22px;z-index:28;display:flex;flex-direction:column;align-items:flex-end;gap:12px}
+.floating-social-stack .whatsapp-float{position:relative;right:auto;bottom:auto;min-height:58px;padding:0 19px;gap:11px;overflow:visible;animation:whatsappFloatIn .65s cubic-bezier(.2,.8,.2,1) both,whatsappSoftPulse 3.8s ease-in-out 1s infinite}
+.whatsapp-brand-mark{width:29px;height:29px;flex:0 0 29px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.12))}
+.whatsapp-float:hover .whatsapp-brand-mark{animation:whatsappWiggle .55s ease}
+.whatsapp-channel-float{display:flex;align-items:center;justify-content:center;gap:9px;min-height:49px;padding:0 16px;border:1px solid rgba(255,255,255,.72);border-radius:999px;background:rgba(255,253,248,.96);color:#53634b;box-shadow:0 9px 26px rgba(55,48,36,.15);font-size:12px;font-weight:700;backdrop-filter:blur(12px);transition:transform .25s ease,box-shadow .25s ease,background .25s ease;animation:whatsappFloatIn .8s .12s both}
+.whatsapp-channel-float svg{width:24px;height:24px;flex:0 0 24px}
+.whatsapp-channel-float.is-ready{background:#f4f7ef;border-color:#b6c4aa;color:#4c6543}
+.whatsapp-channel-float:hover{transform:translateY(-4px) scale(1.025);box-shadow:0 14px 32px rgba(55,48,36,.2)}
+.whatsapp-channel-float[aria-disabled=true]{opacity:.86}
+@keyframes whatsappFloatIn{from{opacity:0;transform:translate3d(0,18px,0) scale(.96)}to{opacity:1;transform:translate3d(0,0,0) scale(1)}}
+@keyframes whatsappSoftPulse{0%,100%{box-shadow:0 12px 32px rgba(20,110,65,.28)}50%{box-shadow:0 14px 36px rgba(20,110,65,.4),0 0 0 7px rgba(37,211,102,.08)}}
+@keyframes whatsappWiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-9deg)}65%{transform:rotate(8deg)}}
+@media(max-width:760px){.floating-social-stack{right:13px;bottom:14px;gap:9px}.floating-social-stack .whatsapp-float{min-height:53px;padding:0 15px}.whatsapp-channel-float{min-height:45px;padding:0 13px}}
+@media(prefers-reduced-motion:reduce){.floating-social-stack .whatsapp-float,.whatsapp-channel-float{animation:none}.whatsapp-float:hover .whatsapp-brand-mark{animation:none}}
