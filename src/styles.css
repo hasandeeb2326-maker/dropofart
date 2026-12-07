@@ -1798,3 +1798,17 @@ footer>p{color:#E2D2B9;font:italic 20px 'Cormorant Garamond','Tajawal',serif}
 @media(max-width:850px){.site .craft-process-grid,.site .customer-review-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.site .customer-gallery-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.admin-customer-gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.site .craft-process-grid,.site .customer-review-grid{grid-template-columns:1fr}.site .craft-process-card>img,.site .craft-process-card>video{height:220px}.site .customer-gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.site .customer-gallery-grid img{height:165px}.site .customer-review-form,.site .customer-gallery-form{grid-template-columns:1fr;padding:18px}.site .customer-review-form h3,.site .customer-gallery-form h3,.site .customer-review-form .primary,.site .customer-gallery-form .primary{grid-column:1}.admin-customer-gallery-grid{grid-template-columns:1fr}.admin-craft-row{flex-wrap:wrap}}
 @media(prefers-reduced-motion:reduce){.site .favorite-toggle{transition:none}}
+
+/* Custom design request and product option controls */
+.site .custom-design-builder{padding:clamp(42px,6vw,76px) clamp(18px,8vw,120px);background:#eee8dc}
+.site .custom-design-heading{max-width:680px;margin:0 auto 25px;text-align:center}
+.site .custom-design-heading h3{font:700 clamp(27px,4vw,36px) Amiri;color:#51483e;margin:10px 0}
+.site .custom-design-heading p{font-size:12px;line-height:1.9;color:#887d6f}
+.site .custom-design-form{max-width:900px;margin:0 auto;padding:clamp(18px,4vw,32px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;background:#fffdf9;border:1px solid #e4d9c9;border-radius:18px}
+.site .custom-design-form label{display:grid;gap:7px;font-size:11px;color:#756b5e}
+.site .custom-design-form input,.site .custom-design-form select,.site .custom-design-form textarea{width:100%;min-width:0;padding:12px;border:1px solid #e3d9ca;border-radius:10px;background:#fbf9f5;color:#51483e;font:inherit}
+.site .custom-design-full{grid-column:1/-1}
+.site .custom-design-form .primary{min-height:48px}
+.site .personalization-field select{width:100%;margin-top:8px;padding:12px;border:1px solid #e2d9cd;background:#fbf9f5;color:#51483e;border-radius:10px}
+.site .occasion-tile.is-selected{border-color:#a58d5b;background:#f2ecdf;box-shadow:0 8px 24px rgba(81,72,62,.08)}
+@media(max-width:620px){.site .custom-design-form{grid-template-columns:1fr;padding:18px}.site .custom-design-full{grid-column:1}}
