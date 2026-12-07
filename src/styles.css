@@ -1854,3 +1854,19 @@ footer>p{color:#E2D2B9;font:italic 20px 'Cormorant Garamond','Tajawal',serif}
  .admin-app .admin-image-actions{gap:2px}
  .admin-app .admin-image-actions button{min-width:31px;min-height:31px}
 }
+
+
+/* Bulk product image upload queue */
+.admin-upload-queue{display:grid;gap:10px;margin-top:16px;padding:14px;border:1px solid #e8dfd2;border-radius:14px;background:#fffdf9}
+.admin-upload-queue-head{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#51483e;font-size:13px}
+.admin-upload-queue-head span{color:#68745b;font-variant-numeric:tabular-nums}
+.admin-upload-queue-item{display:grid;gap:5px;padding:8px 0;border-bottom:1px solid #f0e9df}
+.admin-upload-queue-item:last-of-type{border-bottom:0}
+.admin-upload-queue-meta{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0}
+.admin-upload-queue-meta span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:65%;font-size:12px;color:#51483e}
+.admin-upload-queue-meta small{font-size:11px;color:#7b806f;white-space:nowrap}
+.admin-upload-progress{height:6px;overflow:hidden;border-radius:99px;background:#eee8df}
+.admin-upload-progress i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#a3ad98,#68745b);transition:width .2s ease}
+.admin-upload-error{color:#a34436;font-size:11px;overflow-wrap:anywhere}
+.admin-upload-queue .admin-export-button{justify-self:start;margin-top:4px}
+@media(max-width:600px){.admin-upload-queue{padding:11px}.admin-upload-queue-meta{align-items:flex-start;flex-direction:column;gap:3px}.admin-upload-queue-meta span{max-width:100%}}
