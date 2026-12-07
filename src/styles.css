@@ -1616,3 +1616,17 @@ footer>p{color:#E2D2B9;font:italic 20px 'Cormorant Garamond','Tajawal',serif}
 .occasion-tile>i{display:flex;align-items:center;gap:8px;margin-top:auto;padding-top:18px;font-style:normal;font-size:11px;color:#68745b}
 .occasion-tile>i svg{transform:scaleX(-1)}
 @media(max-width:760px){.occasion-guide{padding:60px 18px}.occasion-guide-grid{grid-template-columns:1fr;gap:11px}.occasion-tile{min-height:185px;padding:20px}.occasion-tile>b{margin-top:18px}}
+
+
+/* Compact official-brand social marks in the footer */
+.footer-brand-socials{display:flex;align-items:center;justify-content:center;gap:13px;margin:20px auto 13px}
+.footer-brand-socials .brand-social{width:42px;height:42px;display:grid;place-items:center;border-radius:50%;color:#fff;text-decoration:none;box-shadow:0 5px 16px rgba(35,30,24,.13);transition:transform .25s ease,box-shadow .25s ease}
+.footer-brand-socials .brand-social svg{width:21px;height:21px;display:block}
+.footer-brand-socials .brand-social:hover{transform:translateY(-3px) scale(1.06);box-shadow:0 9px 22px rgba(35,30,24,.2)}
+.footer-brand-socials .tiktok-brand{background:#111}
+.footer-brand-socials .tiktok-brand svg{filter:drop-shadow(2px 0 #25f4ee) drop-shadow(-2px 0 #fe2c55)}
+.footer-brand-socials .whatsapp-brand{background:#25D366}
+.footer-brand-socials .instagram-brand{background:radial-gradient(circle at 30% 110%,#feda75 0%,#fa7e1e 28%,#d62976 58%,#962fbf 78%,#4f5bd5 100%)}
+.footer-signature{margin-top:0}
+@media(max-width:760px){.footer-brand-socials{gap:12px;margin:18px auto 12px}.footer-brand-socials .brand-social{width:40px;height:40px}}
+@media(prefers-reduced-motion:reduce){.footer-brand-socials .brand-social{transition:none}.footer-brand-socials .brand-social:hover{transform:none}}
