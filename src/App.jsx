@@ -78,7 +78,7 @@ export default function App(){
   const [admin,setAdmin]=useState(location.hash==='#/admin'||location.pathname.startsWith(`${BASE_PATH}/admin`)||new URLSearchParams(location.search).get('admin')==='1');
   const [session,setSession]=useState(null);
   const [isOwner,setIsOwner]=useState(false);
-  const [email,setEmail]=useState('');
+  const [email,setEmail]=useState('hasandeeb2326@gmail.com');
   const [otpSent,setOtpSent]=useState(false);
   const [notice,setNotice]=useState('');
   const [busy,setBusy]=useState(false);
