@@ -12,3 +12,5 @@ Build command: `npm run build`
 Publish directory: `dist`
 
 The admin route is `/admin`. Access is gated by Supabase Auth and a matching row in `public.owner_accounts`. Never put a service-role key in browser environment variables.
+
+<!-- Trigger a fresh GitHub Pages deployment for the latest storefront update. -->
