@@ -2,6 +2,10 @@
 
 Arabic-first handmade gifts storefront built with React + Vite and Supabase.
 
+## Language and interface
+- Arabic customer-facing interface uses Modern Standard Arabic (الفصحى), not colloquial wording.
+- English remains available through the language switcher.
+
 ## Local development
 - Install dependencies with `npm install`
 - Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in the hosting environment.
