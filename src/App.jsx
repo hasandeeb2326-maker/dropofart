@@ -86,10 +86,37 @@ export default function App(){
   async function loadProducts(){
     setProductsLoading(true);
     if(!supabase){setProducts([]);setProductsLoading(false);return;}
-    const {data,error}=await supabase.from('products').select('*, product_images(id,url,storage_path,is_main,sort_order), categories(name_ar,name_en)').eq('status','published').order('created_at',{ascending:false});
-    if(error){setNotice('تعذّر تحميل المنتجات. تأكدي من إعدادات قاعدة البيانات.');setProductsLoading(false);return;}
-    setProducts((data||[]).map(p=>({...p,product_images:[...(p.product_images||[])].sort((a,b)=>(a.sort_order||0)-(b.sort_order||0)),image_url:p.product_images?.find(i=>i.is_main)?.url||p.product_images?.[0]?.url||'',category:p.categories?.name_ar||'',category_en:p.categories?.name_en||''})));
-    setProductsLoading(false);
+    try{
+      // Fetch each table separately: an unavailable nested PostgREST relationship
+      // must never make the entire public product catalogue disappear.
+      const {data:rows,error}=await supabase.from('products').select('*').eq('status','published').order('created_at',{ascending:false});
+      if(error)throw error;
+      const items=rows||[];
+      const productIds=items.map(p=>p.id).filter(Boolean);
+      const categoryIds=[...new Set(items.map(p=>p.category_id).filter(Boolean))];
+      const [imagesResult,categoriesResult]=await Promise.all([
+        productIds.length?supabase.from('product_images').select('id,product_id,url,storage_path,is_main,sort_order').in('product_id',productIds):Promise.resolve({data:[],error:null}),
+        categoryIds.length?supabase.from('categories').select('id,name_ar,name_en').in('id',categoryIds):Promise.resolve({data:[],error:null})
+      ]);
+      const imagesByProduct=new Map();
+      (imagesResult.data||[]).forEach(image=>{
+        const list=imagesByProduct.get(image.product_id)||[];
+        list.push(image);imagesByProduct.set(image.product_id,list);
+      });
+      const categoriesById=new Map((categoriesResult.data||[]).map(c=>[c.id,c]));
+      const hydrated=items.map(p=>{
+        const productImages=(imagesByProduct.get(p.id)||[]).sort((a,b)=>(a.sort_order||0)-(b.sort_order||0));
+        const mainImage=productImages.find(i=>i.is_main)||productImages[0];
+        const cat=categoriesById.get(p.category_id);
+        return {...p,product_images:productImages,image_url:mainImage?.url||p.image_url||'',category:cat?.name_ar||'',category_en:cat?.name_en||''};
+      });
+      setProducts(hydrated);
+      if(imagesResult.error||categoriesResult.error)setNotice('تم تحميل المنتجات، لكن تعذّر تحميل بعض تفاصيل الصور أو الفئات.');
+    }catch(error){
+      console.error('Product catalogue load failed:',error);
+      setProducts([]);
+      setNotice('تعذّر تحميل المنتجات. تحقّقي من اتصال قاعدة البيانات وصلاحية عرض المنتجات.');
+    }finally{setProductsLoading(false);}
   }
   async function loadSettings(){if(!supabase)return;const {data,error}=await supabase.from('store_settings').select('key,value');if(error)return;const values=Object.fromEntries((data||[]).map(row=>[row.key,row.value]));if(values.whatsapp_number){const number=String(values.whatsapp_number).replace(/[^0-9]/g,'');if(number)setWhatsapp(number);}setDeliveryFee(Math.max(0,Number(values.delivery_fee)||0));setInstagramUrl(values.instagram_url||'');setTiktokUrl(values.tiktok_url||'');setWorkingHours(values.working_hours||'');setDeliveryPolicy(values.delivery_policy||'');setPaymentPolicy(values.payment_policy||'');setReturnsPolicy(values.returns_policy||'');}
   async function loadCategories(){if(!supabase){setCategories([]);return;}const {data,error}=await supabase.from('categories').select('id,name_ar,name_en,image_url,sort_order').eq('is_active',true).order('sort_order',{ascending:true});if(!error)setCategories(data||[]);}
