@@ -186,6 +186,9 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
   const [deliveryPolicy, setDeliveryPolicy] = useState('');
   const [paymentPolicy, setPaymentPolicy] = useState('');
   const [returnsPolicy, setReturnsPolicy] = useState('');
+  const [heroImages,setHeroImages] = useState(['','','']);
+  const [heroFiles,setHeroFiles] = useState([null,null,null]);
+  const [heroPreviews,setHeroPreviews] = useState(['','','']);
   const [ownerEmailDraft, setOwnerEmailDraft] = useState(session?.user?.email || email || '');
   const [ownerPasswordDraft, setOwnerPasswordDraft] = useState('');
   const [ownerPasswordConfirm, setOwnerPasswordConfirm] = useState('');
@@ -232,6 +235,8 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
         setDeliveryPolicy(values.delivery_policy || '');
         setPaymentPolicy(values.payment_policy || '');
         setReturnsPolicy(values.returns_policy || '');
+        setHeroImages([values.hero_image_1 || '', values.hero_image_2 || '', values.hero_image_3 || '']);
+        setHeroFiles([null,null,null]);
       }
       if (m.error) setNotice('تعذّر تحميل الرسائل: '+m.error.message); else setMessages(m.data||[]);
       if (q.error) setNotice('تعذّر تحميل الطلبات المخصصة: '+q.error.message); else setCustomRequests(q.data||[]);
@@ -274,6 +279,11 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
     window.open(data.signedUrl,'_blank','noopener,noreferrer');
   }
   useEffect(() => { refresh(); }, [isOwner]);
+  useEffect(() => {
+    const urls = heroFiles.map(file => file ? URL.createObjectURL(file) : '');
+    setHeroPreviews(urls);
+    return () => urls.filter(Boolean).forEach(url => URL.revokeObjectURL(url));
+  }, [heroFiles]);
   useEffect(() => {
     const urls = selectedFiles.slice(0,24).map(file => URL.createObjectURL(file));
     setFilePreviews(urls);
@@ -820,9 +830,29 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
       { key: 'returns_policy', value: returnsPolicy.trim() }
     ];
     setBusy(true);
-    const { error } = await supabase.from('store_settings').upsert(values, { onConflict: 'key' });
-    setBusy(false);
-    setNotice(error ? 'تعذّر حفظ الإعدادات: ' + error.message : 'تم حفظ بيانات التواصل.');
+    try {
+      const heroKeys = ['hero_image_1','hero_image_2','hero_image_3'];
+      for (let index = 0; index < heroFiles.length; index++) {
+        const file = heroFiles[index];
+        if (!file) continue;
+        const prepared = await prepareProductImage(file);
+        const path = 'homepage/hero-' + (index + 1) + '-' + Date.now() + '.' + (prepared.type === 'image/webp' ? 'webp' : 'jpg');
+        const { error: uploadError } = await supabase.storage.from('product-images').upload(path, prepared, { upsert: true, contentType: prepared.type, cacheControl: '31536000' });
+        if (uploadError) throw new Error('تعذّر رفع صورة الواجهة رقم ' + (index + 1) + ': ' + uploadError.message);
+        const publicUrl = supabase.storage.from('product-images').getPublicUrl(path).data.publicUrl;
+        heroImages[index] = publicUrl;
+        values.push({ key: heroKeys[index], value: publicUrl });
+      }
+      const { error } = await supabase.from('store_settings').upsert(values, { onConflict: 'key' });
+      if (error) throw error;
+      setHeroImages([...heroImages]);
+      setHeroFiles([null,null,null]);
+      setNotice('تم حفظ إعدادات المتجر وصور الواجهة الرئيسية.');
+    } catch (error) {
+      setNotice('تعذّر حفظ الإعدادات: ' + (error?.message || 'حدث خطأ غير متوقع.'));
+    } finally {
+      setBusy(false);
+    }
   }
 
   if (!session || !isOwner) return (
@@ -1160,7 +1190,18 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
           <div className="admin-page-title"><div><span className="admin-kicker">{tx('إعدادات المتجر','STORE SETTINGS')}</span><h1>{tx('التواصل والإعدادات','Contact & settings')}</h1><p>{tx('عدّلي بيانات التواصل التي تظهر للزبائن.','Manage the contact details shown to customers.')}</p></div></div>
           <form className="admin-panel admin-settings-form" onSubmit={saveSettings}>
             <div className="admin-panel-head"><div><h2><MessageCircle size={19}/> {tx('قنوات التواصل','Contact channels')}</h2><p>{tx('تُستخدم هذه الروابط على واجهة المتجر وأزرار التواصل.','These details appear on the storefront and contact buttons.')}</p></div></div>
-            <label>رقم واتساب مع رمز البلد<input dir="ltr" value={whatsapp} onChange={e => setWhatsapp(e.target.value)} placeholder="+961 78 785 644"/></label>
+            <div className="admin-panel-head hero-settings-heading"><div><h2><ImageIcon size={19}/> صور الواجهة الرئيسية</h2><p>اختاري الصور الثلاث التي تظهر في التكوين الفني أعلى الموقع. هذه الصور مستقلة عن المنتجات ولا تنشئ منتجات تلقائياً.</p></div></div>
+            <div className="admin-hero-image-settings">
+              {heroImages.map((image,index)=><label className="admin-hero-image-slot" key={index}>
+                <span>الصورة الرئيسية {index+1}</span>
+                <div className="admin-hero-image-preview">{(heroPreviews[index] || image) ? <img src={heroPreviews[index] || image} alt={'معاينة الصورة '+(index+1)}/> : <ImageIcon/>}</div>
+                <input type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>setHeroFiles(current=>current.map((file,i)=>i===index?(e.target.files?.[0]||null):file))}/>
+                <small>{heroFiles[index]?.name || (image ? 'الصورة الحالية محفوظة' : 'لم تُحدّد صورة بعد')}</small>
+                {(image || heroFiles[index]) && <button type="button" className="admin-text-button" onClick={()=>{setHeroFiles(current=>current.map((file,i)=>i===index?null:file));setHeroImages(current=>current.map((url,i)=>i===index?'':url));}}>إزالة هذه الصورة</button>}
+              </label>)}
+            </div>
+            <p className="admin-image-help">تظهر الصور التي تختارينها هنا فقط. لا تُستخدم صور المنتجات تلقائياً في هذه المساحة.</p>
+                        <label>رقم واتساب مع رمز البلد<input dir="ltr" value={whatsapp} onChange={e => setWhatsapp(e.target.value)} placeholder="+961 78 785 644"/></label>
             <label>رسوم التوصيل بالدولار الأمريكي<input dir="ltr" type="number" min="0" step="0.25" value={deliveryFee} onChange={e=>setDeliveryFee(e.target.value)} placeholder="0"/><small>أدخلي 0 عند تقديم توصيل مجاني. ستُضاف الرسوم إلى إجمالي الطلب.</small></label>
             <label>رابط إنستغرام<input dir="ltr" type="url" value={instagramUrl} onChange={e=>setInstagramUrl(e.target.value)} placeholder="https://instagram.com/your-account"/></label>
             <label>رابط تيك توك<input dir="ltr" type="url" value={tiktokUrl} onChange={e=>setTiktokUrl(e.target.value)} placeholder="https://tiktok.com/@your-account"/></label>
