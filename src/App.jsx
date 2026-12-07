@@ -307,8 +307,8 @@ export default function App(){
     }finally{setBusy(false);}
   }
   async function setOwnerPassword(password){
-    if(!supabase||!session?.user||!isOwner){setNotice('يجب تفعيل حساب المالكة أولاً.');return;}
-    if(String(password||'').length<10){setNotice('اختاري كلمة مرور من 10 أحرف أو أكثر.');return;}
+    if(!supabase||!session?.user||!isOwner){setNotice('يجب تفعيل حساب المالكة أولاً.');return false;}
+    if(String(password||'').length<10){setNotice('اختاري كلمة مرور من 10 أحرف أو أكثر.');return false;}
     setBusy(true);setNotice('');
     try{
       const {data,error}=await supabase.auth.updateUser({
@@ -318,9 +318,11 @@ export default function App(){
       if(error)throw error;
       if(data?.user)setSession(current=>current?({...current,user:data.user}):current);
       if(data?.user?.email)localStorage.setItem('doa-owner-email',data.user.email);
-      setNotice('تم إنشاء كلمة المرور. يمكنك الآن الدخول لاحقاً بكلمة المرور فقط.');
+      setNotice('تم حفظ كلمة المرور. يمكنك الآن الدخول لاحقاً بالبريد وكلمة المرور.');
+      return true;
     }catch(error){
       setNotice('تعذّر حفظ كلمة المرور: '+(error?.message||'حاولي مجدداً.'));
+      return false;
     }finally{setBusy(false);}
   }
   async function signOut(){await supabase.auth.signOut();setIsOwner(false);setSession(null);goStore();}
