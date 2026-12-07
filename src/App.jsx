@@ -164,8 +164,16 @@ export default function App(){
       supabase.from('customer_gallery').select('id,review_id,customer_name,caption,image_path,status,created_at').eq('status','approved').order('created_at',{ascending:false}).limit(36),
       supabase.from('craft_stories').select('id,title_ar,title_en,description_ar,description_en,material_ar,material_en,media_url,media_type,sort_order').eq('is_published',true).order('sort_order').order('created_at',{ascending:false}).limit(20)
     ]);
-    if(!reviewsResult.error)setCustomerReviews((reviewsResult.data||[]).map(row=>({...row,image_url:row.image_path?supabase.storage.from('customer-gallery').getPublicUrl(row.image_path).data.publicUrl:''})));
-    if(!galleryResult.error)setCustomerGallery((galleryResult.data||[]).map(row=>({...row,image_url:supabase.storage.from('customer-gallery').getPublicUrl(row.image_path).data.publicUrl})));
+    const reviewRows=reviewsResult.data||[];
+    const galleryRows=galleryResult.data||[];
+    const imagePaths=[...new Set([...reviewRows,...galleryRows].map(row=>row.image_path).filter(Boolean))];
+    let approvedImageUrls={};
+    if(imagePaths.length){
+      const {data:mediaData,error:mediaError}=await supabase.functions.invoke('customer-media',{body:{paths:imagePaths}});
+      if(!mediaError&&mediaData?.urls)approvedImageUrls=mediaData.urls;
+    }
+    if(!reviewsResult.error)setCustomerReviews(reviewRows.map(row=>({...row,image_url:row.image_path?approvedImageUrls[row.image_path]||'':''})));
+    if(!galleryResult.error)setCustomerGallery(galleryRows.map(row=>({...row,image_url:row.image_path?approvedImageUrls[row.image_path]||'':''})));
     if(!craftResult.error)setCraftStories(craftResult.data||[]);
   }
   useEffect(()=>{loadProducts();loadSettings();loadCategories();loadCustomerContent();},[]);
