@@ -423,6 +423,24 @@ export default function App(){
       </div>
       <span className="hero-scroll-hint"><i></i>{lang==='ar'?'اكتشفي الحكاية':'SCROLL TO DISCOVER'}</span>
     </section>
+    <section className="trust-panel" aria-label={lang==='ar'?'ما يميز قطرة فن':'The Drop of Art difference'} data-reveal>
+      <div className="trust-item">
+        <span aria-hidden="true">✦</span>
+        <div><b>{lang==='ar'?'صناعة يدوية':'Handcrafted'}</b><small>{lang==='ar'?'اهتمام بكل تفصيل':'Care in every detail'}</small></div>
+      </div>
+      <div className="trust-item">
+        <span aria-hidden="true">◇</span>
+        <div><b>{lang==='ar'?'تفاصيل مخصصة':'Made personal'}</b><small>{lang==='ar'?'لمسات حسب فكرتك':'Personal touches'}</small></div>
+      </div>
+      <div className="trust-item">
+        <span aria-hidden="true">⌂</span>
+        <div><b>{lang==='ar'?'روح لبنانية':'Lebanese spirit'}</b><small>{lang==='ar'?'إبداع من لبنان':'Created in Lebanon'}</small></div>
+      </div>
+      <div className="trust-item">
+        <span aria-hidden="true">♡</span>
+        <div><b>{lang==='ar'?'تواصل مباشر':'Personal support'}</b><small>{lang==='ar'?'نحن هنا لمساعدتك':'Here to help you'}</small></div>
+      </div>
+    </section>
     <section className="craft-marquee" aria-label="Our collections" data-reveal><div className="craft-marquee-track">{Array.from({length:2}).map((_,i)=><span className="craft-marquee-set" key={i}>{['Gypsum Vases','Resin Art','Decorative Trays','Handmade Gifts'].map((item,j)=><b key={item}>{lang==='ar'?['مزهريات الجبس','فن الريزن','صواني ديكورية','هدايا يدوية'][j]:item}<i>✦</i></b>)}</span>)}</div></section>
     <section className="featured-vases" id="vases" data-reveal>
       <div className="featured-vases-heading"><div><span className="eyebrow">{lang==='ar'?'المجموعة الأولى':'THE SIGNATURE COLLECTION'}</span><h2>{lang==='ar'?'مزهريات الجبس':'Gypsum Vases'}</h2><p>{lang==='ar'?'أشكال فنية هادئة، صُنعت لتضيف لمسة دافئة إلى مساحتك.':'Sculptural forms and quiet details, made to bring warmth to your space.'}</p></div><a href="#shop">{lang==='ar'?'تصفّحي المجموعة':'Explore the collection'}<ArrowLeft size={16}/></a></div>
