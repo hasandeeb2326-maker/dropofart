@@ -562,9 +562,8 @@ export default function App(){
       </div>
       <div className="hero-vase-stage" data-reveal aria-label={lang==='ar'?'مزهرية فنية من الجبس':'Handmade gypsum vase composition'}>
         <div className="vase-arch"></div><span className="vase-stage-index">DISCOVER <i>—</i> GYPSUM & HANDMADE DECOR</span>
-        <figure className="vase-photo vase-photo-back"><img loading="lazy" decoding="async" src="https://images.pexels.com/photos/28287677/pexels-photo-28287677.jpeg?auto=compress&cs=tinysrgb&w=900" alt="Handmade gypsum flower ornaments"/></figure>
-        <figure className="vase-photo vase-photo-left"><img loading="lazy" decoding="async" src="https://images.pexels.com/photos/15752282/pexels-photo-15752282.jpeg?auto=compress&cs=tinysrgb&w=800" alt="Hand-decorated artisan vases"/></figure>
-        <figure className="vase-photo vase-photo-front"><img loading="lazy" decoding="async" src="https://images.pexels.com/photos/7302773/pexels-photo-7302773.jpeg?auto=compress&cs=tinysrgb&w=800" alt="Minimal handmade vase with botanical styling"/></figure>
+        {products.filter(p=>p.image_url).slice(0,3).map((product,index)=><figure className={'vase-photo '+['vase-photo-back','vase-photo-left','vase-photo-front'][index]} key={product.id}><img loading="lazy" decoding="async" src={product.image_url} alt={lang==='en'?(product.name_en||product.name_ar):product.name_ar}/></figure>)}
+        {products.filter(p=>p.image_url).length===0&&<figure className="vase-photo vase-photo-front hero-brand-placeholder"><img loading="lazy" decoding="async" src={BASE_PATH+'/drop-of-art-logo-v2.webp'} alt="DROP OF ART — by Hadeel"/></figure>}
         <span className="vase-caption">{lang==='ar'?'فنّ يسكن التفاصيل':'ART IN EVERY DETAIL'}</span>
       </div>
       <span className="hero-scroll-hint"><i></i>{lang==='ar'?'اكتشفي الحكاية':'SCROLL TO DISCOVER'}</span>
