@@ -73,7 +73,7 @@ export default function App(){
   const [placingOrder,setPlacingOrder]=useState(false);
   const [customer,setCustomer]=useState({name:'',phone:'',city:'',address:'',notes:''});
   const [messageForm,setMessageForm]=useState({name:'',phone:'',email:'',subject:'',message:''});
-  const [customForm,setCustomForm]=useState({name:'',phone:'',email:'',idea:'',size:'',colors:'',budget:''});
+  const [customForm,setCustomForm]=useState({name:'',phone:'',email:'',product_type:'',occasion:'',wording:'',date:'',idea:'',size:'',colors:'',budget:''});
   const [contactFile,setContactFile]=useState(null);
   const [customFile,setCustomFile]=useState(null);
   const [contactBusy,setContactBusy]=useState(false);
@@ -452,7 +452,7 @@ export default function App(){
   }
   async function submitCustomRequest(e){
     e.preventDefault();if(customBusy)return;setCustomBusy(true);setCustomNotice('');
-    try{await sendCustomerSubmission('custom_request',customForm,customFile);setCustomForm({name:'',phone:'',email:'',idea:'',size:'',colors:'',budget:''});setCustomFile(null);setWebsiteTrap('');setCustomNotice(lang==='ar'?'تم استلام طلبك المخصص. سنتواصل معك لمناقشة التفاصيل.':'Your custom request was received. We will contact you to discuss the details.');}
+    try{const requestPayload={...customForm,idea:[customForm.product_type&&('نوع القطعة: '+customForm.product_type),customForm.occasion&&('المناسبة: '+customForm.occasion),customForm.wording&&('الاسم أو العبارة: '+customForm.wording),customForm.date&&('التاريخ المطلوب: '+customForm.date),customForm.idea].filter(Boolean).join('\\n')};await sendCustomerSubmission('custom_request',requestPayload,customFile);setCustomForm({name:'',phone:'',email:'',product_type:'',occasion:'',wording:'',date:'',idea:'',size:'',colors:'',budget:''});setCustomFile(null);setWebsiteTrap('');setCustomNotice(lang==='ar'?'تم استلام طلبك المخصص. سنتواصل معك لمناقشة التفاصيل.':'Your custom request was received. We will contact you to discuss the details.');}
     catch(error){setCustomNotice(error.message|| (lang==='ar'?'تعذّر إرسال الطلب. حاولي مجدداً.':'Could not send the request. Please try again.'));}
     finally{setCustomBusy(false);}
   }
@@ -700,6 +700,26 @@ export default function App(){
           <div className="studio-note"><Sparkles size={17}/><span>{lang==='ar'?'كل قطعة مخصصة تبدأ بحوار، مش بنموذج طويل.':'Every custom piece starts with a conversation, not a long form.'}</span></div>
         </div>
       </div>
+      <section className="custom-design-builder" id="custom-design">
+        <div className="custom-design-heading"><span className="eyebrow">{lang==='ar'?'صمّمي قطعتك':'MAKE IT YOURS'}</span><h3>{lang==='ar'?'من فكرتك… لقطعة بتحكي عنك':'From your idea to a piece that feels like you'}</h3><p>{lang==='ar'?'اختاري التفاصيل الأساسية، وخبرينا عن فكرتك. منراجع الطلب ونتواصل معك قبل اعتماد التصميم.':'Choose the details and tell us your idea. We review every request and contact you before confirming the design.'}</p></div>
+        <form className="custom-design-form" onSubmit={submitCustomRequest}>
+          <label>{lang==='ar'?'اسمك':'Your name'}<input required maxLength="100" value={customForm.name} onChange={e=>setCustomForm(v=>({...v,name:e.target.value}))}/></label>
+          <label>{lang==='ar'?'رقم الهاتف':'Phone number'}<input required type="tel" value={customForm.phone} onChange={e=>setCustomForm(v=>({...v,phone:e.target.value}))}/></label>
+          <label>{lang==='ar'?'البريد الإلكتروني (اختياري)':'Email (optional)'}<input type="email" value={customForm.email} onChange={e=>setCustomForm(v=>({...v,email:e.target.value}))}/></label>
+          <label>{lang==='ar'?'نوع القطعة':'Piece type'}<select value={customForm.product_type} onChange={e=>setCustomForm(v=>({...v,product_type:e.target.value}))}><option value="">{lang==='ar'?'اختاري نوع القطعة':'Choose a type'}</option>{['فن الجفصين','ريزن','كونكريت','هدية مخصصة','توزيعات','ديكور منزلي','تصميم خاص'].map(x=><option key={x}>{x}</option>)}</select></label>
+          <label>{lang==='ar'?'المناسبة':'Occasion'}<select value={customForm.occasion} onChange={e=>setCustomForm(v=>({...v,occasion:e.target.value}))}><option value="">{lang==='ar'?'اختياري':'Optional'}</option>{['عيد ميلاد','خطوبة','زواج','مولود جديد','بيت جديد','هدية شخصية','مناسبة دينية','أخرى'].map(x=><option key={x}>{x}</option>)}</select></label>
+          <label>{lang==='ar'?'اللون أو الألوان':'Colour preferences'}<input value={customForm.colors} onChange={e=>setCustomForm(v=>({...v,colors:e.target.value}))} placeholder={lang==='ar'?'عاجي، زيتي، ذهبي…':'Ivory, sage, gold…'}/></label>
+          <label>{lang==='ar'?'الحجم أو المقاس':'Size'}<input value={customForm.size} onChange={e=>setCustomForm(v=>({...v,size:e.target.value}))}/></label>
+          <label>{lang==='ar'?'الاسم أو العبارة على القطعة':'Name or wording on the piece'}<input value={customForm.wording} onChange={e=>setCustomForm(v=>({...v,wording:e.target.value}))}/></label>
+          <label>{lang==='ar'?'التاريخ المطلوب':'Needed by date'}<input type="date" value={customForm.date} onChange={e=>setCustomForm(v=>({...v,date:e.target.value}))}/></label>
+          <label>{lang==='ar'?'الميزانية التقريبية':'Approximate budget'}<input value={customForm.budget} onChange={e=>setCustomForm(v=>({...v,budget:e.target.value}))} placeholder="$…"/></label>
+          <label className="custom-design-full">{lang==='ar'?'احكي لنا عن فكرتك':'Tell us about your idea'}<textarea required minLength="5" rows="4" value={customForm.idea} onChange={e=>setCustomForm(v=>({...v,idea:e.target.value}))}/></label>
+          <label className="custom-design-full">{lang==='ar'?'صورة مرجعية (اختياري)':'Reference image (optional)'}<input type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>setCustomFile(e.target.files?.[0]||null)}/></label>
+          <input className="customer-honeypot" tabIndex="-1" autoComplete="off" value={websiteTrap} onChange={e=>setWebsiteTrap(e.target.value)} aria-hidden="true"/>
+          <button className="primary custom-design-full" disabled={customBusy}>{customBusy?(lang==='ar'?'جارٍ إرسال الطلب…':'Sending request…'):(lang==='ar'?'إرسال فكرة التصميم':'Send my design idea')} <ArrowLeft size={16}/></button>
+          {customNotice&&<p className="customer-form-notice custom-design-full" role="status">{customNotice}</p>}
+        </form>
+      </section>
       <div className="faq-block"><div><span className="eyebrow">{lang==='ar'?'معلومات تهمك':'HELP & DETAILS'}</span><h3>{lang==='ar'?'أسئلة متكررة':'Frequently asked questions'}</h3></div><div className="faq-list">{faqItems.map(([question,answer],index)=><article className={faqOpen===index?'faq-item is-open':'faq-item'} key={question}><button type="button" onClick={()=>setFaqOpen(faqOpen===index?-1:index)} aria-expanded={faqOpen===index}><span>{question}</span><i>{faqOpen===index?'−':'+'}</i></button>{faqOpen===index&&<p>{answer}</p>}</article>)}</div></div>
     </section>
 
