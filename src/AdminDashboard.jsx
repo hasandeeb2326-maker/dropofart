@@ -499,7 +499,7 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
     if (accepted.length < incoming.length) setNotice('الحد الأقصى 200 صورة للقطعة الواحدة. أضيفي الباقي بعد حفظ هذه الدفعة.');
     const startIndex = selectedFiles.length;
     if (startIndex === 0 && editingImages.length === 0 && accepted.length) setSelectedMainIndex(0);
-    setUploadQueue(queue => [...queue, ...accepted.map(file=>({id:[file.name,file.size,file.lastModified].join('|'),name:file.name,status:'waiting',progress:0,error:''}))]);
+    setUploadQueue(queue => [...queue, ...accepted.map(file=>({id:crypto.randomUUID(),file,name:file.name,status:'waiting',progress:0,error:''}))]);
     setSelectedFiles([...selectedFiles, ...accepted]);
   }
 
@@ -516,7 +516,7 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
   function removeSelectedImage(index) {
     const removed = selectedFiles[index];
     setSelectedFiles(current => current.filter((_, i) => i !== index));
-    setUploadQueue(queue => queue.filter(item => !(item.name === removed?.name && item.status !== 'done')));
+    setUploadQueue(queue => queue.filter(item => item.file !== removed));
     setSelectedMainIndex(main => main === index ? (selectedFiles.length > 1 ? 0 : -1) : main > index ? main - 1 : main);
   }
 
@@ -600,7 +600,7 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
         const {error:clearMainError}=await supabase.from('product_images').update({is_main:false}).eq('product_id',result.data.id);
         if(clearMainError)throw new Error('تعذّر تحديث الصورة الرئيسية: '+clearMainError.message);
       }
-      const jobs=validFiles.map((file,index)=>({file,index,id:uploadQueue[index]?.id||[file.name,file.size,file.lastModified,index].join('|')}));
+      const jobs=validFiles.map((file,index)=>({file,index,id:uploadQueue.find(item=>item.file===file)?.id||[file.name,file.size,file.lastModified,index].join('|')}));
       let nextJob=0;
       const failures=[];
       const updateQueueItem=(id,patch)=>setUploadQueue(queue=>queue.map(item=>item.id===id?{...item,...patch}:item));
