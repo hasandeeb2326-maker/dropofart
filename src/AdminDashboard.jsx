@@ -75,7 +75,7 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
   const [orderFilter, setOrderFilter] = useState('all');
   const [categoryDraft, setCategoryDraft] = useState({ id: null, name_ar: '', name_en: '', image_url: '', sort_order: '0', is_active: true });
   const [editing, setEditing] = useState(null);
-  const blankForm = () => ({ name_ar: '', name_en: '', description_ar: '', description_en: '', material_ar: '', material_en: '', dimensions_ar: '', dimensions_en: '', care_ar: '', care_en: '', handmade_note_ar: '', handmade_note_en: '', is_featured: false, price: '', discount_price: '', stock_quantity: '0', category: categoriesFallback[0], image_url: '', allow_personalization: false, personalization_label: '', is_available: true, status: 'published' });
+  const blankForm = () => ({ name_ar: '', name_en: '', description_ar: '', description_en: '', material_ar: '', material_en: '', dimensions_ar: '', dimensions_en: '', care_ar: '', care_en: '', handmade_note_ar: '', handmade_note_en: '', is_featured: false, occasions: [], price: '', discount_price: '', stock_quantity: '0', category: categoriesFallback[0], image_url: '', allow_personalization: false, personalization_label: '', is_available: true, status: 'published' });
   const [form, setForm] = useState(blankForm);
 
   useEffect(() => { setOwnerEmailDraft(session?.user?.email || email || ''); }, [session?.user?.email, email]);
@@ -352,7 +352,7 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
 
   function editProduct(p) {
     setEditing(p.id);
-    setForm({ name_ar: p.name_ar || '', name_en: p.name_en || '', description_ar: p.description_ar || '', description_en: p.description_en || '', material_ar: p.material_ar || '', material_en: p.material_en || '', dimensions_ar: p.dimensions_ar || '', dimensions_en: p.dimensions_en || '', care_ar: p.care_ar || '', care_en: p.care_en || '', handmade_note_ar: p.handmade_note_ar || '', handmade_note_en: p.handmade_note_en || '', is_featured: Boolean(p.is_featured), price: String(p.price ?? ''), discount_price: String(p.discount_price ?? ''), stock_quantity: String(p.stock_quantity ?? 0), category: p.category || categoriesFallback[0], image_url: '', allow_personalization: Boolean(p.allow_personalization), personalization_label: p.personalization_label || '', is_available: p.is_available !== false, status: p.status || 'draft' });
+    setForm({ name_ar: p.name_ar || '', name_en: p.name_en || '', description_ar: p.description_ar || '', description_en: p.description_en || '', material_ar: p.material_ar || '', material_en: p.material_en || '', dimensions_ar: p.dimensions_ar || '', dimensions_en: p.dimensions_en || '', care_ar: p.care_ar || '', care_en: p.care_en || '', handmade_note_ar: p.handmade_note_ar || '', handmade_note_en: p.handmade_note_en || '', is_featured: Boolean(p.is_featured), occasions: Array.isArray(p.occasions)?p.occasions:[], price: String(p.price ?? ''), discount_price: String(p.discount_price ?? ''), stock_quantity: String(p.stock_quantity ?? 0), category: p.category || categoriesFallback[0], image_url: '', allow_personalization: Boolean(p.allow_personalization), personalization_label: p.personalization_label || '', is_available: p.is_available !== false, status: p.status || 'draft' });
     setSelectedFiles([]);setEditingImages(p.product_images || []);
     setSection('products');
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -386,6 +386,7 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
         handmade_note_ar: form.handmade_note_ar.trim() || null,
         handmade_note_en: form.handmade_note_en.trim() || null,
         is_featured: Boolean(form.is_featured),
+        occasions: Array.isArray(form.occasions)?form.occasions:[],
         price: Number(form.price),
         discount_price: form.discount_price ? Number(form.discount_price) : null,
         stock_quantity: Number(form.stock_quantity),
@@ -633,7 +634,8 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
               <label>سعر العرض (اختياري)<input type="number" min="0" step="0.01" value={form.discount_price} onChange={e => setForm({ ...form, discount_price: e.target.value })} placeholder="—"/></label>
               <label>الكمية المتوفرة<input type="number" min="0" step="1" required value={form.stock_quantity} onChange={e => setForm({ ...form, stock_quantity: e.target.value })}/></label>
               <label>التصنيف<select value={form.category} onChange={e => setForm({ ...form, category: e.target.value })}>{(activeCategories.length ? activeCategories.map(c => c.name_ar) : categoriesFallback).map(c => <option key={c}>{c}</option>)}</select></label>
-              <label className="admin-full">وصف القطعة بالعربية<textarea rows="3" value={form.description_ar} onChange={e => setForm({ ...form, description_ar: e.target.value })} placeholder="اكتبي وصفاً للخامات والتفاصيل وإرشادات العناية…"/></label>
+              <div className="admin-full admin-occasion-picker"><b>المناسبات المناسبة لهذه القطعة</b><small>اختاري المناسبات التي يمكن أن تظهر فيها القطعة ضمن اقتراحات الهدايا.</small><div>{occasionOptions.map(option=><label key={option.id}><input type="checkbox" checked={(form.occasions||[]).includes(option.id)} onChange={e=>setForm(f=>({...f,occasions:e.target.checked?[...(f.occasions||[]),option.id]:(f.occasions||[]).filter(x=>x!==option.id)}))}/>{en?option.en:option.ar}</label>)}</div></div>
+               <label className="admin-full">وصف القطعة بالعربية<textarea rows="3" value={form.description_ar} onChange={e => setForm({ ...form, description_ar: e.target.value })} placeholder="اكتبي وصفاً للخامات والتفاصيل وإرشادات العناية…"/></label>
               <label className="admin-full" dir="ltr">Product description<textarea rows="3" value={form.description_en} onChange={e => setForm({ ...form, description_en: e.target.value })} placeholder="Describe the materials, details and care…"/></label>
               <label>الخامة بالعربية<input value={form.material_ar} onChange={e=>setForm({...form,material_ar:e.target.value})} placeholder="جبس، ريزن، إيبوكسي…"/></label>
               <label dir="ltr">Material (English)<input value={form.material_en} onChange={e=>setForm({...form,material_en:e.target.value})} placeholder="Gypsum, resin, epoxy…"/></label>
