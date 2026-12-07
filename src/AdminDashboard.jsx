@@ -117,8 +117,13 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
       if (q.error) setNotice('تعذّر تحميل الطلبات المخصصة: '+q.error.message); else setCustomRequests(q.data||[]);
       if (ds.error) setNotice('تعذّر تحميل المبيعات: '+ds.error.message); else setDirectSales(ds.data||[]);
       if (ex.error) setNotice('تعذّر تحميل المصاريف: '+ex.error.message); else setExpenses(ex.data||[]);
-      if (!rv.error) setReviews(rv.data||[]); else setNotice('تعذّر تحميل التقييمات: '+rv.error.message);
-      if (!g.error) setGallery(g.data||[]); else setNotice('تعذّر تحميل صور الزبائن: '+g.error.message);
+      const signCustomerMedia=async rows=>Promise.all((rows||[]).map(async row=>{
+        if(!row.image_path)return {...row,image_url:''};
+        const {data,error}=await supabase.storage.from('customer-gallery').createSignedUrl(row.image_path,3600);
+        return {...row,image_url:error?'':(data?.signedUrl||'')};
+      }));
+      if (!rv.error) setReviews(await signCustomerMedia(rv.data)); else setNotice('تعذّر تحميل التقييمات: '+rv.error.message);
+      if (!g.error) setGallery(await signCustomerMedia(g.data)); else setNotice('تعذّر تحميل صور الزبائن: '+g.error.message);
       if (!cs.error) setCraftStories(cs.data||[]); else setNotice('تعذّر تحميل مراحل الصناعة: '+cs.error.message);
     } catch (error) {
       setNotice('تعذّر تحديث لوحة التحكم. تحققي من الاتصال ثم حاولي مجدداً.');
@@ -776,7 +781,7 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
           <div className="admin-page-title"><div><span className="admin-kicker">CUSTOMER VOICES</span><h1>تقييمات الزبائن</h1><p>كل تقييم جديد يبقى بانتظار موافقتك قبل ظهوره في المتجر.</p></div><span className="admin-count">{reviews.filter(r=>r.status==='pending').length} بانتظار المراجعة</span></div>
           <div className="customer-inbox-list">{reviews.map(review=><article className="customer-inbox-card" key={review.id}>
             <div className="customer-inbox-top"><div><b>{review.customer_name} · {'★'.repeat(review.rating)}{'☆'.repeat(5-review.rating)}</b><small>{review.title||'من دون عنوان'} · {new Date(review.created_at).toLocaleString('ar-LB')}</small></div><span className={'inbox-status review-status-'+review.status}>{({pending:'بانتظار الموافقة',approved:'منشور',rejected:'مرفوض',hidden:'مخفي'})[review.status]||review.status}</span></div>
-            <p>{review.comment}</p>{review.image_path&&<img className="admin-customer-photo" src={supabase.storage.from('customer-gallery').getPublicUrl(review.image_path).data.publicUrl} alt="صورة التقييم"/>}
+            <p>{review.comment}</p>{review.image_path&&<img className="admin-customer-photo" src={review.image_url} alt="صورة التقييم"/>}
             {review.product_id&&<small>منتج مرتبط: {adminProducts.find(p=>p.id===review.product_id)?.name_ar||'منتج'}</small>}
             {review.admin_reply&&<p className="review-owner-reply">رد قطرة فن: {review.admin_reply}</p>}
             <div className="customer-inbox-actions"><button className="admin-primary" onClick={()=>moderateReview(review,'approved')}><CheckCircle2 size={15}/> موافقة ونشر</button><button className="admin-text-button" onClick={()=>moderateReview(review,'hidden')}>إخفاء</button><button className="admin-text-button" onClick={()=>moderateReview(review,'rejected')}>رفض</button><button className="admin-text-button" onClick={()=>replyToReview(review)}>رد على التقييم</button><button className="admin-text-button danger" onClick={()=>deleteReview(review)}>حذف</button></div>
@@ -784,7 +789,7 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
         </section>}
         {section === 'gallery' && <section className="admin-content">
           <div className="admin-page-title"><div><span className="admin-kicker">CUSTOMER GALLERY</span><h1>قطرة فن ببيوتكم</h1><p>راجعي صور الزبائن ووافقي عليها قبل عرضها في المعرض.</p></div><span className="admin-count">{gallery.filter(g=>g.status==='pending').length} صور بانتظار المراجعة</span></div>
-          <div className="admin-customer-gallery-grid">{gallery.map(item=><article className="admin-customer-gallery-card" key={item.id}><img src={supabase.storage.from('customer-gallery').getPublicUrl(item.image_path).data.publicUrl} alt="صورة من زبون"/><div><b>{item.customer_name||'زبون قطرة فن'}</b><p>{item.caption||'من دون تعليق'}</p><small>{new Date(item.created_at).toLocaleString('ar-LB')}</small><span className={'inbox-status review-status-'+item.status}>{({pending:'بانتظار الموافقة',approved:'منشورة',rejected:'مرفوضة',hidden:'مخفية'})[item.status]||item.status}</span><div className="customer-inbox-actions"><button className="admin-primary" onClick={()=>moderateGallery(item,'approved')}>موافقة ونشر</button><button className="admin-text-button" onClick={()=>moderateGallery(item,'hidden')}>إخفاء</button><button className="admin-text-button" onClick={()=>moderateGallery(item,'rejected')}>رفض</button><button className="admin-text-button danger" onClick={()=>deleteGalleryItem(item)}>حذف</button></div></div></article>)}{gallery.length===0&&<div className="admin-empty-state"><ImagePlus/><b>لا توجد صور من الزبائن بعد</b><p>ستظهر الصور هنا بعد إرسالها من المتجر.</p></div>}</div>
+          <div className="admin-customer-gallery-grid">{gallery.map(item=><article className="admin-customer-gallery-card" key={item.id}><img src={item.image_url} alt="صورة من زبون"/><div><b>{item.customer_name||'زبون قطرة فن'}</b><p>{item.caption||'من دون تعليق'}</p><small>{new Date(item.created_at).toLocaleString('ar-LB')}</small><span className={'inbox-status review-status-'+item.status}>{({pending:'بانتظار الموافقة',approved:'منشورة',rejected:'مرفوضة',hidden:'مخفية'})[item.status]||item.status}</span><div className="customer-inbox-actions"><button className="admin-primary" onClick={()=>moderateGallery(item,'approved')}>موافقة ونشر</button><button className="admin-text-button" onClick={()=>moderateGallery(item,'hidden')}>إخفاء</button><button className="admin-text-button" onClick={()=>moderateGallery(item,'rejected')}>رفض</button><button className="admin-text-button danger" onClick={()=>deleteGalleryItem(item)}>حذف</button></div></div></article>)}{gallery.length===0&&<div className="admin-empty-state"><ImagePlus/><b>لا توجد صور من الزبائن بعد</b><p>ستظهر الصور هنا بعد إرسالها من المتجر.</p></div>}</div>
         </section>}
         {section === 'craft' && <section className="admin-content">
           <div className="admin-page-title"><div><span className="admin-kicker">HANDMADE JOURNAL</span><h1>من إيدينا لإلك</h1><p>أضيفي صوراً أو فيديوهات حقيقية لمراحل الصناعة والخامات والتفاصيل.</p></div></div>
