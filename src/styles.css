@@ -1278,3 +1278,169 @@ footer>p{color:#E2D2B9;font:italic 20px 'Cormorant Garamond','Tajawal',serif}
  .admin-panel{border-radius:10px}
  .admin-panel-head{padding:16px 14px}
 }
+
+
+/* ADMIN LAYOUT FIX — isolate the owner workspace from storefront styles */
+.admin-app,
+.admin-app * {
+  box-sizing: border-box;
+}
+.admin-app {
+  display: grid !important;
+  grid-template-columns: 255px minmax(0, 1fr) !important;
+  direction: rtl;
+  align-items: start;
+  width: 100%;
+  min-width: 0;
+  min-height: 100vh;
+  overflow-x: clip;
+}
+.admin-app > .admin-sidebar {
+  grid-column: 1;
+  grid-row: 1;
+  position: sticky;
+  inset-block-start: 0;
+  width: 255px;
+  min-width: 0;
+  max-width: 255px;
+  height: 100vh;
+  min-height: 100vh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  z-index: 40;
+}
+.admin-app > .admin-main {
+  grid-column: 2;
+  grid-row: 1;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: clip;
+}
+.admin-app .admin-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  width: 100%;
+  min-width: 0;
+}
+.admin-app .admin-content {
+  width: 100%;
+  min-width: 0;
+  max-width: 1480px;
+  margin-inline: auto;
+}
+.admin-app .admin-content > *,
+.admin-app .admin-panel,
+.admin-app .admin-welcome,
+.admin-app .admin-metrics,
+.admin-app .admin-insights {
+  min-width: 0;
+  max-width: 100%;
+}
+.admin-app .admin-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.admin-app img,
+.admin-app input,
+.admin-app select,
+.admin-app textarea {
+  max-width: 100%;
+}
+.admin-app .admin-product-row,
+.admin-app .admin-order-card,
+.admin-app .admin-category-row {
+  min-width: 0;
+  flex-wrap: wrap;
+}
+.admin-app table,
+.admin-app .admin-table-wrap {
+  max-width: 100%;
+}
+.admin-app .admin-table-wrap {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+@media (max-width: 1050px) {
+  .admin-app {
+    grid-template-columns: 220px minmax(0, 1fr) !important;
+  }
+  .admin-app > .admin-sidebar {
+    width: 220px;
+    max-width: 220px;
+  }
+  .admin-app .admin-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 760px) {
+  .admin-app {
+    display: block !important;
+    width: 100%;
+    min-height: 100vh;
+  }
+  .admin-app > .admin-sidebar {
+    position: fixed;
+    inset-block: 0;
+    inset-inline-start: auto;
+    inset-inline-end: 0;
+    width: min(285px, 86vw);
+    max-width: 86vw;
+    height: 100dvh;
+    min-height: 0;
+    transform: translateX(105%);
+    transition: transform .3s ease;
+    z-index: 100;
+  }
+  .admin-app > .admin-sidebar.is-open {
+    transform: translateX(0);
+  }
+  .admin-app > .admin-main {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+  .admin-app .admin-toolbar {
+    position: sticky;
+    top: 0;
+    height: 68px;
+    padding-inline: 12px;
+    gap: 10px;
+  }
+  .admin-app .admin-mobile-toggle {
+    display: inline-flex;
+    flex: 0 0 auto;
+  }
+  .admin-app .admin-toolbar > div {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+  .admin-app .admin-refresh {
+    flex: 0 0 auto;
+  }
+  .admin-app .admin-content {
+    width: 100%;
+    padding: 20px 13px 48px;
+  }
+  .admin-app .admin-welcome {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .admin-app .admin-welcome .admin-primary {
+    width: 100%;
+  }
+  .admin-app .admin-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+}
+@media (max-width: 380px) {
+  .admin-app .admin-metrics {
+    grid-template-columns: 1fr;
+  }
+  .admin-app .admin-toolbar > div span {
+    letter-spacing: .08em;
+  }
+}
