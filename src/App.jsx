@@ -532,6 +532,8 @@ export default function App(){
         <a href="#shop" onClick={()=>setMenuOpen(false)}>{copy.shop}</a>
         <a href="#story" onClick={()=>setMenuOpen(false)}>{copy.story}</a>
         <a href="#contact" onClick={()=>setMenuOpen(false)}>{copy.contact}</a>
+         <a href="#reviews" onClick={()=>setMenuOpen(false)}>{lang==='ar'?'آراء الزبائن':'Reviews'}</a>
+         <a href="#customer-gallery" onClick={()=>setMenuOpen(false)}>{lang==='ar'?'من بيوتكم':'Customer gallery'}</a>
       </nav>
       <div className="head-actions">
         <button className="language-toggle" onClick={()=>setLang(lang==='ar'?'en':'ar')} aria-label={copy.switchLanguage}>{lang==='ar'?'EN':'عربي'}</button>
@@ -726,6 +728,10 @@ export default function App(){
     <footer>
       <img className="footer-logo" src={BASE_PATH + '/drop-of-art-logo-v2.webp'} alt="Drop of Art by Hadeel"/>
       <p>{copy.slogan}</p>
+      <details className="privacy-policy">
+        <summary>{lang==='ar'?'سياسة الخصوصية':'Privacy policy'}</summary>
+        <p>{lang==='ar'?'نستخدم بيانات الاسم ورقم الهاتف والعنوان لتأكيد الطلبات والتواصل بشأنها فقط. لا تظهر معلومات التواصل للزوار. التقييمات وصور الزبائن لا تُنشر إلا بعد موافقة صاحبة قطرة فن. الصور والطلبات تُحفظ في قاعدة بيانات المتجر، وقد تفتح روابط واتساب خدمة خارجية عند اختيار التواصل.':'We use names, phone numbers and addresses to fulfil and follow up on orders. Contact details are not public. Customer reviews and photos are published only after owner approval. Orders and images are stored in the store database. WhatsApp links open an external service.'}</p>
+      </details>
       {workingHours&&<div className="footer-working-hours">{lang==='ar'?'ساعات العمل: ':'Working hours: '}{workingHours}</div>}
       <div className="footer-brand-socials" aria-label={lang==="ar"?"مواقع التواصل الاجتماعي":"Social media"}>
         {tiktokUrl&&<a className="brand-social tiktok-brand" href={tiktokUrl} target="_blank" rel="noreferrer" aria-label="TikTok" title="TikTok"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.6 7.1a6.8 6.8 0 0 1-4.2-1.5v8.1a6.2 6.2 0 1 1-5.4-6.1v3.3a2.9 2.9 0 1 0 2.1 2.8V2.5h3.3c.2 2 1.8 3.6 4.2 3.8v.8Z"/></svg></a>}
