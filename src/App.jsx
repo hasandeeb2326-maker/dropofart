@@ -69,6 +69,7 @@ export default function App(){
     }catch{return [];}
   });
   const [cartOpen,setCartOpen]=useState(false);
+  const [reviewsExpanded,setReviewsExpanded]=useState(false);
   const [checkoutOpen,setCheckoutOpen]=useState(false);
   const [placingOrder,setPlacingOrder]=useState(false);
   const [customer,setCustomer]=useState({name:'',phone:'',city:'',address:'',notes:''});
@@ -662,8 +663,8 @@ export default function App(){
     </section>
     <section className="customer-reviews-section" id="reviews" data-reveal>
       <div className="customer-section-heading"><span className="eyebrow">{lang==='ar'?'تجارب حقيقية من زبائننا':'REAL CUSTOMER EXPERIENCES'}</span><h2>{lang==='ar'?'ما رأيكم بقطرة فن؟ ❤️':'What do you think of Drop of Art? ❤️'}</h2><p>{lang==='ar'?'يساعدنا كل رأي على تطوير عملنا وتعزيز تواصلنا معكم.':'Every genuine review helps us grow and improve.'}</p></div>
-      <div className="review-summary"><strong>{customerReviews.length?(customerReviews.reduce((sum,r)=>sum+Number(r.rating),0)/customerReviews.length).toFixed(1):'—'}</strong><span className="review-summary-stars">★★★★★</span><small>{customerReviews.length} {lang==='ar'?'تقييم منشور':'published reviews'}</small></div>
-      <div className="customer-review-grid">{customerReviews.map(review=><article className="customer-review-card" key={review.id}><div className="review-stars" aria-label={review.rating+' / 5'}>{'★'.repeat(review.rating)}{'☆'.repeat(5-review.rating)}</div>{review.title&&<h3>{review.title}</h3>}<p>{review.comment}</p>{review.image_url&&<img src={review.image_url} loading="lazy" alt={lang==='ar'?'صورة أرفقها الزبون':'Customer shared product'}/>}<b>{review.customer_name}</b><small>{new Date(review.created_at).toLocaleDateString(lang==='ar'?'ar-LB':'en-US')}</small>{review.admin_reply&&<blockquote>{lang==='ar'?'رد قطرة فن: ':'Drop of Art reply: '}{review.admin_reply}</blockquote>}</article>)}</div>
+      <button type="button" className="review-summary review-summary-toggle" onClick={()=>setReviewsExpanded(v=>!v)} aria-expanded={reviewsExpanded}><strong>{customerReviews.length?(customerReviews.reduce((sum,r)=>sum+Number(r.rating),0)/customerReviews.length).toFixed(1):'—'}</strong><span className="review-summary-stars">★★★★★</span><small>{customerReviews.length} {lang==='ar'?'تقييم منشور':'published reviews'}</small><span className="review-toggle-action">{reviewsExpanded?(lang==='ar'?'إخفاء الآراء −':'Hide reviews −'):(lang==='ar'?'عرض آراء الزبائن +':'Read customer reviews +')}</span></button>
+      {reviewsExpanded&&<><div className="customer-review-grid">{customerReviews.map(review=><article className="customer-review-card" key={review.id}><div className="review-stars" aria-label={review.rating+' / 5'}>{'★'.repeat(review.rating)}{'☆'.repeat(5-review.rating)}</div>{review.title&&<h3>{review.title}</h3>}<p>{review.comment}</p>{review.image_url&&<img src={review.image_url} loading="lazy" alt={lang==='ar'?'صورة أرفقها الزبون':'Customer shared product'}/>}<b>{review.customer_name}</b><small>{new Date(review.created_at).toLocaleDateString(lang==='ar'?'ar-LB':'en-US')}</small>{review.admin_reply&&<blockquote>{lang==='ar'?'رد قطرة فن: ':'Drop of Art reply: '}{review.admin_reply}</blockquote>}</article>)}</div>
       <form className="customer-review-form" onSubmit={submitReview}>
         <h3>{lang==='ar'?'شاركونا تجربتكم':'Share your experience'}</h3>
         <label>{lang==='ar'?'اسمك':'Your name'}<input required maxLength="100" value={reviewForm.name} onChange={e=>setReviewForm(f=>({...f,name:e.target.value}))}/></label>
@@ -678,7 +679,7 @@ export default function App(){
         <button className="primary" disabled={reviewBusy}>{reviewBusy?(lang==='ar'?'جارٍ الإرسال…':'Sending…'):(lang==='ar'?'إرسال التقييم':'Submit review')}</button>
         {reviewNotice&&<p className="customer-form-notice" role="status">{reviewNotice}</p>}
         <small>{lang==='ar'?'لن يظهر التقييم أو الصورة للزوار قبل مراجعتها والموافقة عليها.':'Your review and photo stay private until approved by the store owner.'}</small>
-      </form>
+      </form></>}
     </section>
     <section className="customer-gallery-section" id="customer-gallery" data-reveal>
       <div className="customer-section-heading"><span className="eyebrow">{lang==='ar'?'صور من منازلكم':'FROM YOUR HOMES'}</span><h2>{lang==='ar'?'قطرة فن في منازلكم ❤️':'Drop of Art in your homes ❤️'}</h2><p>{lang==='ar'?'صور حقيقية من زبائننا، بعد استلام القطع.':'Real customer photos shared after receiving their pieces.'}</p></div>
