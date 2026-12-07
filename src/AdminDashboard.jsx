@@ -75,7 +75,7 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
   const [orderFilter, setOrderFilter] = useState('all');
   const [categoryDraft, setCategoryDraft] = useState({ id: null, name_ar: '', name_en: '', image_url: '', sort_order: '0', is_active: true });
   const [editing, setEditing] = useState(null);
-  const blankForm = () => ({ name_ar: '', name_en: '', description_ar: '', description_en: '', material_ar: '', material_en: '', dimensions_ar: '', dimensions_en: '', care_ar: '', care_en: '', handmade_note_ar: '', handmade_note_en: '', is_featured: false, occasions: [], price: '', discount_price: '', stock_quantity: '0', category: categoriesFallback[0], image_url: '', allow_personalization: false, personalization_label: '', is_available: true, status: 'published' });
+  const blankForm = () => ({ name_ar: '', name_en: '', description_ar: '', description_en: '', material_ar: '', material_en: '', dimensions_ar: '', dimensions_en: '', care_ar: '', care_en: '', handmade_note_ar: '', handmade_note_en: '', production_time_ar: '', production_time_en: '', color_options: '', is_featured: false, occasions: [], price: '', discount_price: '', stock_quantity: '0', category: categoriesFallback[0], image_url: '', allow_personalization: false, personalization_label: '', is_available: true, status: 'published' });
   const [form, setForm] = useState(blankForm);
 
   useEffect(() => { setOwnerEmailDraft(session?.user?.email || email || ''); }, [session?.user?.email, email]);
@@ -352,7 +352,7 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
 
   function editProduct(p) {
     setEditing(p.id);
-    setForm({ name_ar: p.name_ar || '', name_en: p.name_en || '', description_ar: p.description_ar || '', description_en: p.description_en || '', material_ar: p.material_ar || '', material_en: p.material_en || '', dimensions_ar: p.dimensions_ar || '', dimensions_en: p.dimensions_en || '', care_ar: p.care_ar || '', care_en: p.care_en || '', handmade_note_ar: p.handmade_note_ar || '', handmade_note_en: p.handmade_note_en || '', is_featured: Boolean(p.is_featured), occasions: Array.isArray(p.occasions)?p.occasions:[], price: String(p.price ?? ''), discount_price: String(p.discount_price ?? ''), stock_quantity: String(p.stock_quantity ?? 0), category: p.category || categoriesFallback[0], image_url: '', allow_personalization: Boolean(p.allow_personalization), personalization_label: p.personalization_label || '', is_available: p.is_available !== false, status: p.status || 'draft' });
+    setForm({ name_ar: p.name_ar || '', name_en: p.name_en || '', description_ar: p.description_ar || '', description_en: p.description_en || '', material_ar: p.material_ar || '', material_en: p.material_en || '', dimensions_ar: p.dimensions_ar || '', dimensions_en: p.dimensions_en || '', care_ar: p.care_ar || '', care_en: p.care_en || '', handmade_note_ar: p.handmade_note_ar || '', handmade_note_en: p.handmade_note_en || '', production_time_ar: p.production_time_ar || '', production_time_en: p.production_time_en || '', color_options: Array.isArray(p.color_options)?p.color_options.join(', '):'', is_featured: Boolean(p.is_featured), occasions: Array.isArray(p.occasions)?p.occasions:[], price: String(p.price ?? ''), discount_price: String(p.discount_price ?? ''), stock_quantity: String(p.stock_quantity ?? 0), category: p.category || categoriesFallback[0], image_url: '', allow_personalization: Boolean(p.allow_personalization), personalization_label: p.personalization_label || '', is_available: p.is_available !== false, status: p.status || 'draft' });
     setSelectedFiles([]);setEditingImages(p.product_images || []);
     setSection('products');
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -385,6 +385,9 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
         care_en: form.care_en.trim() || null,
         handmade_note_ar: form.handmade_note_ar.trim() || null,
         handmade_note_en: form.handmade_note_en.trim() || null,
+        production_time_ar: form.production_time_ar.trim() || null,
+        production_time_en: form.production_time_en.trim() || null,
+        color_options: String(form.color_options||'').split(',').map(x=>x.trim()).filter(Boolean).slice(0,20),
         is_featured: Boolean(form.is_featured),
         occasions: Array.isArray(form.occasions)?form.occasions:[],
         price: Number(form.price),
@@ -643,7 +646,10 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
               <label dir="ltr">Size / dimensions<input value={form.dimensions_en} onChange={e=>setForm({...form,dimensions_en:e.target.value})} placeholder="e.g. 18 cm height"/></label>
               <label className="admin-full">إرشادات العناية بالعربية<textarea rows="2" value={form.care_ar} onChange={e=>setForm({...form,care_ar:e.target.value})} placeholder="طريقة تنظيف القطعة والمحافظة عليها…"/></label>
               <label className="admin-full" dir="ltr">Care instructions<textarea rows="2" value={form.care_en} onChange={e=>setForm({...form,care_en:e.target.value})} placeholder="How to care for this piece…"/></label>
-              <label className="admin-full">ملاحظة الصناعة اليدوية بالعربية<textarea rows="2" value={form.handmade_note_ar} onChange={e=>setForm({...form,handmade_note_ar:e.target.value})} placeholder="تفاصيل تميّز هذه القطعة المصنوعة يدوياً…"/></label>
+              <label>مدة التجهيز بالعربية<input value={form.production_time_ar} onChange={e=>setForm({...form,production_time_ar:e.target.value})} placeholder="مثال: 3 إلى 5 أيام عمل"/></label>
+               <label dir="ltr">Preparation time (English)<input value={form.production_time_en} onChange={e=>setForm({...form,production_time_en:e.target.value})} placeholder="e.g. 3–5 working days"/></label>
+               <label className="admin-full">الألوان المتاحة (افصلي بينها بفاصلة)<input value={form.color_options} onChange={e=>setForm({...form,color_options:e.target.value})} placeholder="عاجي، زيتي، بيج، ذهبي"/></label>
+               <label className="admin-full">ملاحظة الصناعة اليدوية بالعربية<textarea rows="2" value={form.handmade_note_ar} onChange={e=>setForm({...form,handmade_note_ar:e.target.value})} placeholder="تفاصيل تميّز هذه القطعة المصنوعة يدوياً…"/></label>
               <label className="admin-full" dir="ltr">Handmade note<textarea rows="2" value={form.handmade_note_en} onChange={e=>setForm({...form,handmade_note_en:e.target.value})} placeholder="A note about the handmade process…"/></label>
               <label className="admin-full" dir="ltr">Image URL (optional)<input type="url" value={form.image_url} onChange={e => setForm({ ...form, image_url: e.target.value })} placeholder="https://…"/></label>
             </div>
