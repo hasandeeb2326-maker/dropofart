@@ -99,7 +99,19 @@ async function uploadProductImageResumable({ supabase, file, path, onProgress })
       const chunk=file.slice(offset,Math.min(offset+chunkSize,file.size));
       const response=await fetch(uploadUrl,{method:'PATCH',headers:{...headers,'Upload-Offset':String(offset),'Content-Type':'application/offset+octet-stream'},body:chunk});
       if(response.status===204){offset=Number(response.headers.get('Upload-Offset')||(offset+chunk.size));failures=0;onProgress(Math.min(file.size,offset),file.size);}
-      else if(response.status===409){failures++;}
+      else if(response.status===409){
+        const latest=await getOffset(uploadUrl);
+        if(latest.invalid)throw new Error('انتهت جلسة الرفع. أعيدي المحاولة لبدء جلسة جديدة.');
+        if(latest.offset<=offset){
+          failures++;
+          if(failures>5)throw new Error('تعذّر مزامنة جزء الصورة. أعيدي المحاولة.');
+          await wait([1000,2000,4000,8000,12000][failures-1]);
+        }else{
+          offset=latest.offset;
+          failures=0;
+          onProgress(Math.min(file.size,offset),file.size);
+        }
+      }
       else throw new Error('فشل رفع جزء من الصورة ('+response.status+'): '+(await response.text()).slice(0,160));
     }catch(error){
       failures++;
