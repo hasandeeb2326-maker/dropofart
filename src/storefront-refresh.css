@@ -1511,12 +1511,12 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .admin-owner-invite-panel .admin-account-help{max-width:650px}
 
 
-/* WhatsApp stays fixed while scrolling; channel belongs to footer social links */
-.floating-social-stack{position:fixed;right:20px;bottom:26px;z-index:50;display:flex;flex-direction:column;align-items:flex-end}
-.floating-social-stack .whatsapp-float{position:relative;right:auto;bottom:auto;min-height:60px;padding:0 19px;gap:11px;overflow:visible;border:1px solid rgba(255,255,255,.82);box-shadow:0 15px 38px rgba(0,0,0,.34),0 5px 13px rgba(0,0,0,.2),0 0 0 1px rgba(0,0,0,.08);animation:whatsappFloatIn .7s cubic-bezier(.2,.8,.2,1) both,whatsappVelvetShadow 3.6s ease-in-out 1s infinite}
-.whatsapp-brand-mark{width:29px;height:29px;flex:0 0 29px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.25))}
-.whatsapp-float:hover{transform:translateY(-3px);box-shadow:0 20px 48px rgba(0,0,0,.42),0 7px 18px rgba(0,0,0,.25)}
-.whatsapp-float:hover .whatsapp-brand-mark{animation:whatsappWiggle .55s ease}
+/* Keep the original WhatsApp pill design; pin it to the viewport while scrolling */
+.floating-social-stack{position:fixed;right:22px;bottom:22px;z-index:50;display:flex;flex-direction:column;align-items:flex-end}
+.floating-social-stack .whatsapp-float{position:relative;right:auto;bottom:auto;display:flex;align-items:center;gap:10px;min-height:58px;padding:0 19px;border-radius:999px;background:#218b55;color:white;box-shadow:0 12px 32px rgba(20,110,65,.28);font-size:13px;font-weight:700;transition:transform .22s ease,box-shadow .22s ease,background .22s ease;animation:none}
+.whatsapp-brand-mark{width:25px;height:25px;flex:0 0 25px}
+.floating-social-stack .whatsapp-float:hover{background:#176f43;transform:translateY(-3px);box-shadow:0 16px 36px rgba(20,110,65,.34)}
+.whatsapp-float:hover .whatsapp-brand-mark{animation:none}
 .footer-social-heading{margin:25px 0 13px;color:var(--olive,#68745b);font-size:13px;font-weight:700;letter-spacing:.08em}
 .footer-brand-socials{display:flex;align-items:center;justify-content:center;gap:13px}
 .footer-brand-socials .brand-social{animation:socialDropIn .7s cubic-bezier(.18,.8,.25,1) both;box-shadow:0 12px 27px rgba(0,0,0,.22),0 3px 8px rgba(0,0,0,.13);transition:transform .28s ease,box-shadow .28s ease}
@@ -1531,7 +1531,6 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .footer-channel-row .whatsapp-channel-float.is-ready{background:linear-gradient(135deg,#f8fbf3,#eaf0e4);border-color:#c4d0b8;color:#4c6543}
 .footer-channel-row .whatsapp-channel-float:hover{transform:translateY(-4px);box-shadow:0 19px 40px rgba(0,0,0,.31),0 6px 14px rgba(0,0,0,.17)}
 .footer-channel-row .whatsapp-channel-float[aria-disabled=true]{opacity:.78;cursor:default}
-@keyframes whatsappVelvetShadow{0%,100%{box-shadow:0 15px 38px rgba(0,0,0,.34),0 5px 13px rgba(0,0,0,.2),0 0 0 1px rgba(0,0,0,.08)}50%{box-shadow:0 19px 44px rgba(0,0,0,.43),0 7px 18px rgba(0,0,0,.25),0 0 0 7px rgba(37,211,102,.08)}}
 @keyframes socialDropIn{from{opacity:0;transform:translate3d(0,-18px,0) scale(.96);filter:blur(3px)}to{opacity:1;transform:translate3d(0,0,0) scale(1);filter:blur(0)}}
 @media(max-width:760px){.floating-social-stack{right:12px;bottom:17px}.floating-social-stack .whatsapp-float{min-height:54px;padding:0 15px}.footer-social-heading{margin-top:22px}}
-@media(prefers-reduced-motion:reduce){.floating-social-stack .whatsapp-float,.footer-brand-socials .brand-social,.footer-channel-row{animation:none}.whatsapp-float:hover .whatsapp-brand-mark{animation:none}}
+@media(prefers-reduced-motion:reduce){.footer-brand-socials .brand-social,.footer-channel-row{animation:none}}
