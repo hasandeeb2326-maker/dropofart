@@ -756,6 +756,8 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
   const newOrders = orders.filter(o => o.status === 'new').length;
   const unreadMessages = messages.filter(m => m.status === 'unread').length;
   const newCustomRequests = customRequests.filter(r => r.status === 'new').length;
+  const pendingReviews = reviews.filter(r => r.status === 'pending').length;
+  const pendingGallery = gallery.filter(item => item.status === 'pending').length;
   const pendingOrders = orders.filter(o => ['new','confirmed','preparing'].includes(o.status)).length;
   const unavailableProducts = adminProducts.filter(p => p.is_available === false).length;
   const publishedProducts = adminProducts.filter(p => p.status === 'published' && p.is_available).length;
@@ -782,6 +784,17 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
   const expenseAmount = monthExpenses.reduce((sum,row)=>sum+Number(row.amount||0),0);
   const netResult = manualIncome + webIncome - goodsCost - expenseAmount;
 
+  const weeklyActivity = Array.from({length:7},(_,index)=>{
+    const date=new Date(now);
+    date.setHours(0,0,0,0);
+    date.setDate(date.getDate()-(6-index));
+    const next=new Date(date);next.setDate(next.getDate()+1);
+    const count=orders.filter(order=>{const created=new Date(order.created_at);return created>=date&&created<next;}).length;
+    return {key:date.toISOString().slice(0,10),label:date.toLocaleDateString(en?'en-US':'ar-LB',{weekday:'short'}),count};
+  });
+  const weeklyMax=Math.max(1,...weeklyActivity.map(day=>day.count));
+  weeklyActivity.forEach(day=>{day.max=weeklyMax;});
+  
   const pipeline = [
     { key: 'new', label: 'جديد', count: orders.filter(o=>o.status==='new').length, tone: 'new' },
     { key: 'confirmed', label: 'مؤكد', count: orders.filter(o=>o.status==='confirmed').length, tone: 'confirmed' },
@@ -796,7 +809,7 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
         <div className="admin-side-brand"><img className="admin-side-mark admin-side-logo" src={`${import.meta.env.BASE_URL}drop-of-art-logo-v2.webp`} alt="قطرة فن"/><div><b>قطرة فن</b><small>DROP OF ART</small></div></div>
         <div className="admin-side-label">{tx("مساحة الإدارة","ADMIN WORKSPACE")}</div>
         <nav className="admin-side-nav">
-          {nav.map(item => <button key={item.id} className={section === item.id ? 'active' : ''} onClick={() => { setSection(item.id); setMobileNav(false); }}><item.icon size={18}/><span>{item.label}</span>{item.id === 'orders' && newOrders > 0 && <i>{newOrders}</i>}{item.id === 'messages' && unreadMessages > 0 && <i>{unreadMessages}</i>}{item.id === 'custom' && newCustomRequests > 0 && <i>{newCustomRequests}</i>}</button>)}
+          {nav.map(item => <button key={item.id} className={section === item.id ? 'active' : ''} onClick={() => { setSection(item.id); setMobileNav(false); }}><item.icon size={18}/><span>{item.label}</span>{item.id === 'orders' && newOrders > 0 && <i>{newOrders}</i>}{item.id === 'messages' && unreadMessages > 0 && <i>{unreadMessages}</i>}{item.id === 'custom' && newCustomRequests > 0 && <i>{newCustomRequests}</i>}{item.id === 'reviews' && pendingReviews > 0 && <i>{pendingReviews}</i>}{item.id === 'gallery' && pendingGallery > 0 && <i>{pendingGallery}</i>}</button>)}
         </nav>
         <div className="admin-side-bottom">
           <div className="admin-owner"><span>هـ</span><div><b>{tx("المالكة","Owner")}</b><small>{session.user?.email}</small></div></div>
@@ -826,6 +839,21 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
             <article><span><CalendarDays size={17}/></span><div><small>طلبات اليوم</small><b>{todayOrders}</b><em>وفق تاريخ تسجيل الطلب</em></div></article>
             <article><span><ChartNoAxesCombined size={17}/></span><div><small>{tx("مبيعات الشهر","Sales this month")}</small><b>{money(monthRevenue)}</b><em>{monthCompleted.length} طلباً مكتملًا هذا الشهر</em></div></article>
             <article><span><CircleDollarSign size={17}/></span><div><small>متوسط الطلب المكتمل</small><b>{money(averageOrderValue)}</b><em>هذا الشهر، من الطلبات المكتملة فقط</em></div></article>
+          </div>
+          <div className="admin-action-center">
+            <div className="admin-panel-head"><div><span className="admin-kicker">متابعة المتجر</span><h2>المهام التي تنتظر متابعتك</h2><p>الأرقام مأخوذة مباشرة من سجلات المتجر، وليست بيانات تجريبية.</p></div><span className="admin-action-total">{newOrders + unreadMessages + newCustomRequests + pendingReviews + pendingGallery}</span></div>
+            <div className="admin-action-grid">
+              <button onClick={()=>setSection('orders')}><span className="admin-action-icon"><ShoppingCart size={18}/></span><span><b>طلبات جديدة</b><small>طلبات تنتظر التأكيد</small></span><strong>{newOrders}</strong><i>←</i></button>
+              <button onClick={()=>setSection('messages')}><span className="admin-action-icon"><Mail size={18}/></span><span><b>رسائل غير مقروءة</b><small>رسائل العملاء الواردة</small></span><strong>{unreadMessages}</strong><i>←</i></button>
+              <button onClick={()=>setSection('custom')}><span className="admin-action-icon"><ClipboardList size={18}/></span><span><b>طلبات مخصصة جديدة</b><small>أفكار وتفاصيل حسب الطلب</small></span><strong>{newCustomRequests}</strong><i>←</i></button>
+              <button onClick={()=>setSection('reviews')}><span className="admin-action-icon"><Star size={18}/></span><span><b>تقييمات بانتظار الموافقة</b><small>لا تظهر قبل مراجعتها</small></span><strong>{pendingReviews}</strong><i>←</i></button>
+              <button onClick={()=>setSection('gallery')}><span className="admin-action-icon"><ImagePlus size={18}/></span><span><b>صور بانتظار الموافقة</b><small>صور الزبائن الخاصة</small></span><strong>{pendingGallery}</strong><i>←</i></button>
+            </div>
+          </div>
+          <div className="admin-panel admin-weekly-activity">
+            <div className="admin-panel-head"><div><span className="admin-kicker">نظرة سريعة</span><h2>حركة الطلبات خلال آخر 7 أيام</h2><p>عدد الطلبات المسجّلة يومياً، حسب تاريخ إنشائها.</p></div><button className="admin-text-button" onClick={()=>setSection('orders')}>كل الطلبات ←</button></div>
+            <div className="admin-week-bars">{weeklyActivity.map(day=><div className="admin-week-day" key={day.key}><b>{day.count}</b><span className="admin-week-track"><i style={{height:day.max ? Math.max(7,day.count/day.max*100)+'%' : '7%'}}/></span><small>{day.label}</small></div>)}</div>
+            {orders.length===0&&<p className="admin-week-empty">سيظهر النشاط هنا عند تسجيل أول طلب حقيقي.</p>}
           </div>
           <div className="admin-panel admin-pipeline">
             <div className="admin-panel-head"><div><h2>مسار الطلبات</h2><p>عدد الطلبات الفعلي في كل مرحلة.</p></div><button className="admin-text-button" onClick={()=>setSection('orders')}>إدارة الطلبات ←</button></div>
