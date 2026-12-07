@@ -600,7 +600,7 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
         const {error:clearMainError}=await supabase.from('product_images').update({is_main:false}).eq('product_id',result.data.id);
         if(clearMainError)throw new Error('تعذّر تحديث الصورة الرئيسية: '+clearMainError.message);
       }
-      const jobs=validFiles.map((file,index)=>({file,index,id:[file.name,file.size,file.lastModified].join('|')}));
+      const jobs=validFiles.map((file,index)=>({file,index,id:uploadQueue[index]?.id||[file.name,file.size,file.lastModified,index].join('|')}));
       let nextJob=0;
       const failures=[];
       const updateQueueItem=(id,patch)=>setUploadQueue(queue=>queue.map(item=>item.id===id?{...item,...patch}:item));
