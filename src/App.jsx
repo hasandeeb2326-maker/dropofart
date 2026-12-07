@@ -530,7 +530,6 @@ export default function App(){
           <article className="studio-step"><span>02</span><div><b>{lang==='ar'?'نرسم التفاصيل سوا':'Shape the details together'}</b><p>{lang==='ar'?'منناقش الألوان والخامات والمقاس واللمسات الخاصة.':'We discuss colours, materials, size and personal touches.'}</p></div></article>
           <article className="studio-step"><span>03</span><div><b>{lang==='ar'?'نبدأ بصناعة حكايتك':'We create your piece'}</b><p>{lang==='ar'?'بعد الاتفاق على التفاصيل، منبلّش بتحضير قطعتك بعناية.':'Once the details are agreed, we carefully begin making your piece.'}</p></div></article>
           <div className="studio-note"><Sparkles size={17}/><span>{lang==='ar'?'كل قطعة مخصصة تبدأ بحوار، مش بنموذج طويل.':'Every custom piece starts with a conversation, not a long form.'}</span></div>
-          <div className="studio-socials">{instagramUrl&&<a href={instagramUrl} target="_blank" rel="noreferrer"><Instagram size={16}/> Instagram</a>}{tiktokUrl&&<a href={tiktokUrl} target="_blank" rel="noreferrer"><Music2 size={16}/> TikTok</a>}</div>
         </div>
       </div>
       <div className="faq-block"><div><span className="eyebrow">{lang==='ar'?'معلومات تهمك':'HELP & DETAILS'}</span><h3>{lang==='ar'?'أسئلة متكررة':'Frequently asked questions'}</h3></div><div className="faq-list">{faqItems.map(([question,answer],index)=><article className={faqOpen===index?'faq-item is-open':'faq-item'} key={question}><button type="button" onClick={()=>setFaqOpen(faqOpen===index?-1:index)} aria-expanded={faqOpen===index}><span>{question}</span><i>{faqOpen===index?'−':'+'}</i></button>{faqOpen===index&&<p>{answer}</p>}</article>)}</div></div>
@@ -540,21 +539,16 @@ export default function App(){
       <img className="footer-logo" src={BASE_PATH + '/drop-of-art-logo-v2.webp'} alt="Drop of Art by Hadeel"/>
       <p>{copy.slogan}</p>
       {workingHours&&<div className="footer-working-hours">{lang==='ar'?'ساعات العمل: ':'Working hours: '}{workingHours}</div>}
-      <div className="footer-social-icons" aria-label={lang==="ar"?"مواقع التواصل الاجتماعي":"Social media"}>
-        {instagramUrl&&<a href={instagramUrl} target="_blank" rel="noreferrer" aria-label="Instagram" title="Instagram"><Instagram/></a>}
-        {tiktokUrl&&<a href={tiktokUrl} target="_blank" rel="noreferrer" aria-label="TikTok" title="TikTok"><Music2/></a>}
-        <a href={`https://wa.me/${whatsapp}`} target="_blank" rel="noreferrer" aria-label="WhatsApp" title="WhatsApp"><MessageCircle/></a>
+      <div className="footer-brand-socials" aria-label={lang==="ar"?"مواقع التواصل الاجتماعي":"Social media"}>
+        {tiktokUrl&&<a className="brand-social tiktok-brand" href={tiktokUrl} target="_blank" rel="noreferrer" aria-label="TikTok" title="TikTok"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.6 7.1a6.8 6.8 0 0 1-4.2-1.5v8.1a6.2 6.2 0 1 1-5.4-6.1v3.3a2.9 2.9 0 1 0 2.1 2.8V2.5h3.3c.2 2 1.8 3.6 4.2 3.8v.8Z"/></svg></a>}
+        <a className="brand-social whatsapp-brand" href={`https://wa.me/${whatsapp}`} target="_blank" rel="noreferrer" aria-label="WhatsApp" title="WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.2a9.6 9.6 0 0 0-8.2 14.6L2.5 22l5.4-1.4A9.8 9.8 0 1 0 12 2.2Zm0 17.3a7.6 7.6 0 0 1-3.9-1.1l-.3-.2-3.2.8.9-3.1-.2-.3A7.6 7.6 0 1 1 12 19.5Zm4.2-5.7c-.2-.1-1.4-.7-1.6-.8-.2-.1-.4-.1-.5.1l-.7.8c-.1.2-.3.2-.5.1a6.2 6.2 0 0 1-3.1-2.7c-.2-.3.2-.4.6-1 .1-.2 0-.3 0-.5l-.7-1.7c-.2-.4-.4-.4-.5-.4h-.5c-.2 0-.5.1-.7.3-.3.3-.9.9-.9 2.1s.9 2.4 1 2.6c.1.2 1.8 2.8 4.3 3.8 1.6.7 2.2.7 3 .6.5-.1 1.4-.6 1.6-1.2.2-.6.2-1.1.1-1.2-.1-.1-.3-.2-.5-.3Z"/></svg></a>
+        {instagramUrl&&<a className="brand-social instagram-brand" href={instagramUrl} target="_blank" rel="noreferrer" aria-label="Instagram" title="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" strokeWidth="2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" strokeWidth="2"/><circle cx="17.6" cy="6.6" r="1.2" fill="currentColor"/></svg></a>}
       </div>
       <div className="footer-signature" dir="ltr">By Hadeel Deeb</div>
       <small className="copyright">© 2026 DROP OF ART · MADE WITH LOVE IN LEBANON</small>
     </footer>
 
     <button className={`back-to-top${showTop?" is-visible":""}`} onClick={()=>window.scrollTo({top:0,behavior:"smooth"})} aria-label={lang==="ar"?"العودة إلى الأعلى":"Back to top"} tabIndex={showTop?0:-1}><ArrowUp size={19}/></button>
-
-    {(instagramUrl||tiktokUrl)&&<div className="social-rail" aria-label={lang==='ar'?'تابعينا على مواقع التواصل':'Follow us'}>
-      {instagramUrl&&<a className="social-rail-link instagram-social" href={instagramUrl} target="_blank" rel="noreferrer" aria-label="Instagram" title="Instagram"><Instagram size={19}/><span>Instagram</span></a>}
-      {tiktokUrl&&<a className="social-rail-link tiktok-social" href={tiktokUrl} target="_blank" rel="noreferrer" aria-label="TikTok" title="TikTok"><Music2 size={19}/><span>TikTok</span></a>}
-    </div>}
 
     <a className="whatsapp-float" href={`https://wa.me/${whatsapp}`} target="_blank" rel="noreferrer" aria-label={copy.whatsappChat} title={copy.whatsappChat}><MessageCircle size={25}/><span>{copy.chatNow}</span></a>
 
