@@ -60,6 +60,9 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
   const [deliveryPolicy, setDeliveryPolicy] = useState('');
   const [paymentPolicy, setPaymentPolicy] = useState('');
   const [returnsPolicy, setReturnsPolicy] = useState('');
+  const [ownerEmailDraft, setOwnerEmailDraft] = useState(session?.user?.email || email || '');
+  const [ownerPasswordDraft, setOwnerPasswordDraft] = useState('');
+  const [ownerPasswordConfirm, setOwnerPasswordConfirm] = useState('');
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState('all');
   const [orderSearch, setOrderSearch] = useState('');
@@ -68,6 +71,8 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
   const [editing, setEditing] = useState(null);
   const blankForm = () => ({ name_ar: '', name_en: '', description_ar: '', description_en: '', material_ar: '', material_en: '', dimensions_ar: '', dimensions_en: '', care_ar: '', care_en: '', handmade_note_ar: '', handmade_note_en: '', is_featured: false, price: '', discount_price: '', stock_quantity: '0', category: categoriesFallback[0], image_url: '', allow_personalization: false, personalization_label: '', is_available: true, status: 'published' });
   const [form, setForm] = useState(blankForm);
+
+  useEffect(() => { setOwnerEmailDraft(session?.user?.email || email || ''); }, [session?.user?.email, email]);
 
   async function refresh() {
     if (!supabase || !isOwner) return;
@@ -173,6 +178,14 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
     downloadCsv('drop-of-art-products.csv', rows);
   }
 
+  function exportFinance() {
+    const rows = [['النوع','التاريخ','المنتج / الوصف','الكمية','سعر الوحدة','تكلفة الوحدة','الإجمالي','طريقة الدفع','ملاحظات']];
+    monthSales.forEach(row => rows.push(['بيع مباشر',new Date(row.created_at).toLocaleString('en-CA'),row.product_name,row.quantity,row.unit_price,row.unit_cost,row.total,row.payment_method,row.notes||'']));
+    monthExpenses.forEach(row => rows.push(['مصروف',new Date(row.created_at).toLocaleString('en-CA'),row.description,'','','',row.amount,row.category,row.notes||'']));
+    monthCompleted.filter(inFinanceMonth).forEach(row => rows.push(['طلب موقع مكتمل',new Date(row.created_at).toLocaleString('en-CA'),row.order_number||row.id,'','','',row.total,row.payment_method,'']));
+    downloadCsv('drop-of-art-finance-'+financeMonth+'.csv', rows);
+  }
+
   async function setMainImage(productId, imageId) {
     setBusy(true);
     const clear = await supabase.from('product_images').update({ is_main: false }).eq('product_id', productId);
@@ -205,9 +218,10 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
     if(!name||!Number.isInteger(qty)||qty<1||!Number.isFinite(price)||price<0||!Number.isFinite(cost)||cost<0){setNotice('أدخلي اسم المنتج والكمية والسعر والتكلفة بشكل صحيح.');return;}
     if(product&&Number(product.stock_quantity)<qty){setNotice('المخزون المتوفر أقل من الكمية المباعة.');return;}
     setBusy(true); const result=await supabase.from('direct_sales').insert({product_id:product?.id||null,product_name:name,quantity:qty,unit_price:price,unit_cost:cost,payment_method:saleDraft.payment_method});
-    if(!result.error&&product){const stock=await supabase.from('products').update({stock_quantity:Number(product.stock_quantity)-qty}).eq('id',product.id);if(stock.error)setNotice('تم البيع لكن تعذّر تحديث المخزون: '+stock.error.message);}
+    let stockWarning='';
+    if(!result.error&&product){const stock=await supabase.from('products').update({stock_quantity:Number(product.stock_quantity)-qty}).eq('id',product.id);if(stock.error)stockWarning='تم تسجيل البيع، لكن تعذّر تحديث المخزون: '+stock.error.message;}
     setBusy(false); if(result.error){setNotice('تعذّر تسجيل البيع: '+result.error.message);return;}
-    setSaleDraft({product_id:'',product_name:'',quantity:'1',unit_price:'',unit_cost:'0',payment_method:'cash'});setNotice('تم تسجيل البيع.');await refresh();await loadProducts?.();
+    setSaleDraft({product_id:'',product_name:'',quantity:'1',unit_price:'',unit_cost:'0',payment_method:'cash'});setNotice(stockWarning||'تم تسجيل البيع وتحديث المخزون.');await refresh();await loadProducts?.();
   }
   async function saveExpense(e){e.preventDefault();const amount=Number(expenseDraft.amount);if(!expenseDraft.description.trim()||!Number.isFinite(amount)||amount<=0){setNotice('أدخلي وصف المصروف ومبلغاً صحيحاً.');return;}setBusy(true);const r=await supabase.from('store_expenses').insert({description:expenseDraft.description.trim(),category:expenseDraft.category,amount});setBusy(false);if(r.error){setNotice('تعذّر حفظ المصروف: '+r.error.message);return;}setExpenseDraft({description:'',category:'materials',amount:''});setNotice('تم تسجيل المصروف.');await refresh();}
   async function deleteFinanceRow(table,id){if(!window.confirm('تأكيد حذف السجل؟'))return;const r=await supabase.from(table).delete().eq('id',id);if(r.error){setNotice(r.error.message);return;}await refresh();}
@@ -367,6 +381,27 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
     setBusy(false);
     if (error) setNotice('تعذّر تحديث الطلب: ' + (error.message || 'حدث خطأ غير متوقع.'));
     else { setOrders(old => old.map(o => o.id === id ? { ...o, status } : o)); await refresh(); setNotice(status === 'cancelled' ? 'أُلغي الطلب وأُعيدت كمياته إلى المخزون.' : 'تم تحديث حالة الطلب.'); }
+  }
+
+  async function saveOwnerEmail(e) {
+    e.preventDefault();
+    const nextEmail=ownerEmailDraft.trim().toLowerCase();
+    const currentEmail=String(session?.user?.email||'').trim().toLowerCase();
+    if(!session?.user||!isOwner){setNotice('يجب تسجيل الدخول بحساب المالكة أولاً.');return;}
+    if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(nextEmail)){setNotice('أدخلي بريداً إلكترونياً صحيحاً.');return;}
+    if(nextEmail===currentEmail){setNotice('هذا هو البريد الحالي بالفعل.');return;}
+    setBusy(true);setNotice('');
+    const {error}=await supabase.auth.updateUser({email:nextEmail});
+    setBusy(false);
+    setNotice(error?'تعذّر طلب تغيير البريد: '+error.message:'تم إرسال طلب تغيير البريد. افتحي رسالة التأكيد المرسلة إلى البريد الجديد، وقد يطلب Supabase تأكيد البريد الحالي أيضاً. يبقى البريد القديم فعالاً حتى اكتمال التأكيد.');
+  }
+
+  async function saveOwnerPassword(e) {
+    e.preventDefault();
+    if(ownerPasswordDraft.length<10){setNotice('اختاري كلمة مرور من 10 أحرف أو أكثر.');return;}
+    if(ownerPasswordDraft!==ownerPasswordConfirm){setNotice('تأكيد كلمة المرور غير مطابق.');return;}
+    await setOwnerPassword(ownerPasswordDraft);
+    setOwnerPasswordDraft('');setOwnerPasswordConfirm('');
   }
 
   async function saveSettings(e) {
@@ -553,7 +588,7 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
         </section>}
 
         {section === 'finance' && <section className="admin-content finance-page">
-          <div className="admin-page-title"><div><span className="admin-kicker">{tx("إدارة الأموال","FINANCIAL MANAGEMENT")}</span><h1>{tx("المبيعات والحسابات","Sales & Finance")}</h1><p>{tx("سجّلي البيع والمصاريف وتابعي نتيجة كل شهر.","Record sales and expenses, then review each month's results.")}</p></div><label>اختيار الشهر <input type="month" value={financeMonth} onChange={e=>setFinanceMonth(e.target.value)}/></label></div>
+          <div className="admin-page-title"><div><span className="admin-kicker">{tx("إدارة الأموال","FINANCIAL MANAGEMENT")}</span><h1>{tx("المبيعات والحسابات","Sales & Finance")}</h1><p>{tx("سجّلي البيع والمصاريف وتابعي نتيجة كل شهر.","Record sales and expenses, then review each month's results.")}</p></div><div className="finance-toolbar"><label>{tx("اختيار الشهر","Select month")} <input type="month" value={financeMonth} onChange={e=>setFinanceMonth(e.target.value)}/></label><button type="button" className="admin-export-button" onClick={exportFinance}><FileDown size={16}/>{tx("تصدير كشف الشهر","Export monthly report")}</button></div></div>
           <div className="finance-metrics">
             <article><small>{tx("إجمالي المبيعات","Total sales")}</small><b>{money(manualIncome+webIncome)}</b><span>{tx("المبيعات المباشرة والطلبات المكتملة","Direct sales and completed orders")}</span></article>
             <article><small>{tx("تكلفة المنتجات المباعة","Cost of goods sold")}</small><b>{money(goodsCost)}</b><span>{tx("من تكلفة القطعة المدخلة عند البيع","Based on the unit cost entered for each sale")}</span></article>
@@ -643,6 +678,20 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
             <label>سياسة التعديل والإرجاع (اختياري)<textarea rows="3" value={returnsPolicy} onChange={e=>setReturnsPolicy(e.target.value)} placeholder="اكتبي الشروط التي تعتمدينها…"/></label>
             <button className="admin-primary" disabled={busy}>حفظ بيانات التواصل</button>
           </form>
+          <div className="admin-panel admin-account-panel">
+            <div className="admin-panel-head"><div><h2><LockKeyhole size={18}/> {tx("أمان حساب المالكة","Owner account security")}</h2><p>{tx("حدّثي البريد أو كلمة المرور من داخل الجلسة الآمنة.","Update the owner email or password from this secure signed-in session.")}</p></div></div>
+            <form className="admin-account-form" onSubmit={saveOwnerEmail}>
+              <label>{tx("البريد الحالي","Current email")}<input type="email" value={session?.user?.email||''} readOnly dir="ltr"/></label>
+              <label>{tx("البريد الجديد","New email address")}<input type="email" required value={ownerEmailDraft} onChange={e=>setOwnerEmailDraft(e.target.value)} placeholder="name@example.com" dir="ltr" autoComplete="email"/></label>
+              <button className="admin-primary" type="submit" disabled={busy}>{tx("طلب تغيير البريد","Request email change")}</button>
+            </form>
+            <form className="admin-account-form" onSubmit={saveOwnerPassword}>
+              <label>{needsPasswordSetup?tx("إنشاء كلمة مرور للدخول لاحقاً","Create a password for future sign-ins"):tx("كلمة مرور جديدة","New password")}<input type="password" minLength="10" required value={ownerPasswordDraft} onChange={e=>setOwnerPasswordDraft(e.target.value)} autoComplete="new-password" placeholder={tx("10 أحرف على الأقل","At least 10 characters")}/></label>
+              <label>{tx("تأكيد كلمة المرور","Confirm password")}<input type="password" minLength="10" required value={ownerPasswordConfirm} onChange={e=>setOwnerPasswordConfirm(e.target.value)} autoComplete="new-password"/></label>
+              <button className="admin-primary" type="submit" disabled={busy||!ownerPasswordDraft||!ownerPasswordConfirm}>{tx("حفظ كلمة المرور","Save password")}</button>
+            </form>
+            <p className="admin-account-help">{tx("لن تتغير صلاحيات المالكة، ولا يمكن لأي حساب آخر فتح لوحة الإدارة.","Owner permissions remain protected. Other accounts cannot access the dashboard.")}</p>
+          </div>
           <div className="admin-security-note"><LockKeyhole/><div><b>حساب المالكة محمي</b><p>لا يمكن إنشاء حساب جديد من هذه الصفحة؛ الرمز وحده لا يمنح صلاحية الإدارة إلا للحساب المصرّح له.</p></div></div>
         </section>}
       </main>
