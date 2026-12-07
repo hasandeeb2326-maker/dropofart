@@ -748,7 +748,7 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
     { id: 'messages', label: tx('رسائل الزبائن','Customer Messages'), icon: Mail },
     { id: 'custom', label: tx('الطلبات المخصصة','Custom Requests'), icon: ClipboardList },
     { id: 'reviews', label: tx('تقييمات الزبائن','Customer reviews'), icon: Star },
-    { id: 'gallery', label: tx('صور بيوتكم','Customer gallery'), icon: ImagePlus },
+    { id: 'gallery', label: tx('معرض العملاء','Customer gallery'), icon: ImagePlus },
     { id: 'craft', label: tx('من أيدينا إليك','Our craft process'), icon: ClipboardList },
     { id: 'categories', label: tx('التصنيفات','Categories'), icon: Tag },
     { id: 'settings', label: tx('الإعدادات','Settings'), icon: Settings }
