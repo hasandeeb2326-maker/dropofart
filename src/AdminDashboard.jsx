@@ -400,8 +400,8 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
     e.preventDefault();
     if(ownerPasswordDraft.length<10){setNotice('اختاري كلمة مرور من 10 أحرف أو أكثر.');return;}
     if(ownerPasswordDraft!==ownerPasswordConfirm){setNotice('تأكيد كلمة المرور غير مطابق.');return;}
-    await setOwnerPassword(ownerPasswordDraft);
-    setOwnerPasswordDraft('');setOwnerPasswordConfirm('');
+    const saved=await setOwnerPassword(ownerPasswordDraft);
+    if(saved){setOwnerPasswordDraft('');setOwnerPasswordConfirm('');}
   }
 
   async function saveSettings(e) {
@@ -545,9 +545,9 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
         </section>}
 
         {section === 'products' && <section className="admin-content">
-          <div className="admin-page-title"><div><span className="admin-kicker">كتالوج قطرة فن</span><h1>إدارة المنتجات</h1><p>أضيفي المنتجات الفنية وعدّلي تفاصيلها وحالة توفرها.</p></div></div>
+          <div className="admin-page-title"><div><span className="admin-kicker">{tx("كتالوج قطرة فن","DROP OF ART CATALOG")}</span><h1>{tx("إدارة المنتجات","Product management")}</h1><p>{tx("أضيفي المنتجات الفنية وعدّلي تفاصيلها وحالة توفرها.","Add handmade pieces, edit their details and manage availability.")}</p></div></div>
           <form className="admin-panel admin-product-editor" onSubmit={saveProduct}>
-            <div className="admin-panel-head"><div><h2>{editing ? 'تعديل بيانات المنتج' : 'إضافة قطعة جديدة'}</h2><p>الحقول الأساسية مطلوبة، ويمكن ترك الصور فارغة.</p></div><div className="admin-inline-actions"><button type="button" className="admin-text-button" onClick={openAIDescriptionHelper}>✨ مساعدة الذكاء الاصطناعي للوصف</button>{editing && <button type="button" className="admin-text-button" onClick={resetForm}>إلغاء التعديل</button>}</div></div>
+            <div className="admin-panel-head"><div><h2>{editing ? tx('تعديل بيانات المنتج','Edit product') : tx('إضافة قطعة جديدة','Add a new piece')}</h2><p>{tx('الحقول الأساسية مطلوبة، ويمكن ترك الصور فارغة.','Required fields are marked. Product photos are optional.')}</p></div><div className="admin-inline-actions"><button type="button" className="admin-text-button" onClick={openAIDescriptionHelper}>{tx('✨ مساعدة الذكاء الاصطناعي للوصف','✨ AI writing helper')}</button>{editing && <button type="button" className="admin-text-button" onClick={resetForm}>إلغاء التعديل</button>}</div></div>
             <p className="admin-ai-helper-note">يفتح ChatGPT في تبويب جديد باستخدام المعلومات التي أدخلتِها. راجعي النص قبل نشره، ثم انسخيه إلى حقول الاسم والوصف. لا تُرسل صور المنتجات تلقائياً.</p>
             <div className="admin-form-grid admin-modern-form-grid">
               <label>اسم القطعة بالعربية<input required value={form.name_ar} onChange={e => setForm({ ...form, name_ar: e.target.value })} placeholder="اسم القطعة بالعربية"/></label>
@@ -619,7 +619,7 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
           <div className="finance-note">مبيعات طلبات الموقع المكتملة لهذا الشهر: <b>{money(webIncome)}</b> — تُحتسب تلقائياً عند تحويل حالة الطلب إلى «مكتمل».</div>
         </section>}
         {section === 'orders' && <section className="admin-content">
-          <div className="admin-page-title"><div><span className="admin-kicker">طلبات العملاء</span><h1>إدارة الطلبات</h1><p>ابحثي عن الطلبات، راجعي بيانات التوصيل، وحدّثي حالة كل طلب.</p></div><button className="admin-export-button" onClick={exportOrders}><FileDown size={16}/> تصدير الطلبات CSV</button></div>
+          <div className="admin-page-title"><div><span className="admin-kicker">{tx('طلبات العملاء','CUSTOMER ORDERS')}</span><h1>{tx('إدارة الطلبات','Order management')}</h1><p>{tx('ابحثي عن الطلبات، راجعي بيانات التوصيل، وحدّثي حالة كل طلب.','Search orders, review delivery details and update each order status.')}</p></div><button className="admin-export-button" onClick={exportOrders}><FileDown size={16}/> تصدير الطلبات CSV</button></div>
           <div className="admin-order-filters"><label className="admin-search"><Search size={17}/><input value={orderSearch} onChange={e=>setOrderSearch(e.target.value)} placeholder="رقم الطلب أو اسم العميل أو الهاتف…"/></label><select value={orderFilter} onChange={e=>setOrderFilter(e.target.value)}><option value="all">كل الحالات</option>{Object.entries(statusLabels).map(([value,label])=><option value={value} key={value}>{label}</option>)}</select><span>{filteredOrders.length} من {orders.length} طلب</span></div>
           <div className="admin-panel">
             <div className="admin-panel-head"><div><h2>جميع الطلبات <span className="admin-count">{filteredOrders.length}</span></h2></div></div>
@@ -629,7 +629,7 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
 
 
         {section === 'categories' && <section className="admin-content">
-          <div className="admin-page-title"><div><span className="admin-kicker">تنظيم الكتالوج</span><h1>إدارة التصنيفات</h1><p>أضيفي التصنيفات وعدّلي أسماءها أو أخفي التصنيفات غير المستخدمة.</p></div></div>
+          <div className="admin-page-title"><div><span className="admin-kicker">{tx('تنظيم الكتالوج','CATALOG ORGANIZATION')}</span><h1>{tx('إدارة التصنيفات','Category management')}</h1><p>{tx('أضيفي التصنيفات وعدّلي أسماءها أو أخفي التصنيفات غير المستخدمة.','Add categories, edit their names or hide categories you no longer use.')}</p></div></div>
           <form className="admin-panel admin-category-form" onSubmit={saveCategory}>
             <div className="admin-panel-head"><div><h2>{categoryDraft.id?'تعديل التصنيف':'إضافة تصنيف جديد'}</h2><p>اسم التصنيف بالعربية مطلوب، والإنجليزية اختيارية.</p></div>{categoryDraft.id&&<button type="button" className="admin-text-button" onClick={()=>setCategoryDraft({id:null,name_ar:'',name_en:'',image_url:'',sort_order:'0',is_active:true})}>إلغاء التعديل</button>}</div>
             <div className="admin-form-grid"><label>الاسم بالعربية<input required value={categoryDraft.name_ar} onChange={e=>setCategoryDraft({...categoryDraft,name_ar:e.target.value})}/></label><label>الاسم بالإنجليزية<input dir="ltr" value={categoryDraft.name_en} onChange={e=>setCategoryDraft({...categoryDraft,name_en:e.target.value})}/></label><label className="admin-full">رابط صورة التصنيف (اختياري)<input dir="ltr" type="url" value={categoryDraft.image_url} onChange={e=>setCategoryDraft({...categoryDraft,image_url:e.target.value})} placeholder="https://…"/></label><label>ترتيب الظهور<input type="number" step="1" value={categoryDraft.sort_order} onChange={e=>setCategoryDraft({...categoryDraft,sort_order:e.target.value})}/></label><label className="admin-check"><input type="checkbox" checked={categoryDraft.is_active} onChange={e=>setCategoryDraft({...categoryDraft,is_active:e.target.checked})}/> ظاهر في المتجر</label></div>
@@ -640,7 +640,7 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
           </div>
         </section>}
         {section === 'messages' && <section className="admin-content">
-          <div className="admin-page-title"><div><span className="admin-kicker">تواصل العملاء</span><h1>رسائل الزبائن</h1><p>الرسائل الحقيقية المرسلة من نموذج التواصل في المتجر.</p></div><span className="admin-count">{unreadMessages} غير مقروءة</span></div>
+          <div className="admin-page-title"><div><span className="admin-kicker">{tx('تواصل العملاء','CUSTOMER CONTACT')}</span><h1>{tx('رسائل الزبائن','Customer messages')}</h1><p>{tx('الرسائل الحقيقية المرسلة من نموذج التواصل في المتجر.','Messages submitted through the storefront contact form.')}</p></div><span className="admin-count">{unreadMessages} غير مقروءة</span></div>
           <label className="admin-search inbox-search"><Search size={17}/><input value={messageSearch} onChange={e=>setMessageSearch(e.target.value)} placeholder="ابحثي بالاسم أو الهاتف أو الموضوع…"/></label>
           <div className="customer-inbox-list">
             {messages.filter(m=>[m.customer_name,m.phone,m.email,m.subject,m.message].some(v=>String(v||'').toLowerCase().includes(messageSearch.toLowerCase()))).map(message=><article className={'customer-inbox-card '+(message.status==='unread'?'is-unread':'')} key={message.id}>
@@ -652,7 +652,7 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
           </div>
         </section>}
         {section === 'custom' && <section className="admin-content">
-          <div className="admin-page-title"><div><span className="admin-kicker">تصاميم حسب الطلب</span><h1>الطلبات المخصصة</h1><p>راجعي أفكار الزبائن وتابعي حالة كل طلب.</p></div><span className="admin-count">{newCustomRequests} جديدة</span></div>
+          <div className="admin-page-title"><div><span className="admin-kicker">{tx('تصاميم حسب الطلب','CUSTOM DESIGNS')}</span><h1>{tx('الطلبات المخصصة','Custom requests')}</h1><p>{tx('راجعي أفكار الزبائن وتابعي حالة كل طلب.','Review customer ideas and track each request.')}</p></div><span className="admin-count">{newCustomRequests} جديدة</span></div>
           <label className="admin-search inbox-search"><Search size={17}/><input value={requestSearch} onChange={e=>setRequestSearch(e.target.value)} placeholder="ابحثي بالاسم أو الهاتف أو الفكرة…"/></label>
           <div className="customer-inbox-list">
             {customRequests.filter(r=>[r.customer_name,r.phone,r.email,r.idea,r.size,r.colors].some(v=>String(v||'').toLowerCase().includes(requestSearch.toLowerCase()))).map(request=><article className="customer-inbox-card" key={request.id}>
@@ -665,9 +665,9 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
           </div>
         </section>}
         {section === 'settings' && <section className="admin-content">
-          <div className="admin-page-title"><div><span className="admin-kicker">إعدادات المتجر</span><h1>التواصل والإعدادات</h1><p>عدّلي بيانات التواصل التي تظهر للزبائن.</p></div></div>
+          <div className="admin-page-title"><div><span className="admin-kicker">{tx('إعدادات المتجر','STORE SETTINGS')}</span><h1>{tx('التواصل والإعدادات','Contact & settings')}</h1><p>{tx('عدّلي بيانات التواصل التي تظهر للزبائن.','Manage the contact details shown to customers.')}</p></div></div>
           <form className="admin-panel admin-settings-form" onSubmit={saveSettings}>
-            <div className="admin-panel-head"><div><h2><MessageCircle size={19}/> قنوات التواصل</h2><p>تُستخدم هذه الروابط على واجهة المتجر وأزرار التواصل.</p></div></div>
+            <div className="admin-panel-head"><div><h2><MessageCircle size={19}/> {tx('قنوات التواصل','Contact channels')}</h2><p>{tx('تُستخدم هذه الروابط على واجهة المتجر وأزرار التواصل.','These details appear on the storefront and contact buttons.')}</p></div></div>
             <label>رقم واتساب مع رمز البلد<input dir="ltr" value={whatsapp} onChange={e => setWhatsapp(e.target.value)} placeholder="+961 78 785 644"/></label>
             <label>رسوم التوصيل بالدولار الأمريكي<input dir="ltr" type="number" min="0" step="0.25" value={deliveryFee} onChange={e=>setDeliveryFee(e.target.value)} placeholder="0"/><small>أدخلي 0 عند تقديم توصيل مجاني. ستُضاف الرسوم إلى إجمالي الطلب.</small></label>
             <label>رابط إنستغرام<input dir="ltr" type="url" value={instagramUrl} onChange={e=>setInstagramUrl(e.target.value)} placeholder="https://instagram.com/your-account"/></label>
@@ -676,7 +676,7 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
             <label>سياسة التوصيل (اختياري)<textarea rows="3" value={deliveryPolicy} onChange={e=>setDeliveryPolicy(e.target.value)} placeholder="اكتبي تفاصيل التوصيل الفعلية هنا…"/></label>
             <label>سياسة الدفع (اختياري)<textarea rows="3" value={paymentPolicy} onChange={e=>setPaymentPolicy(e.target.value)} placeholder="اكتبي طرق الدفع المتاحة…"/></label>
             <label>سياسة التعديل والإرجاع (اختياري)<textarea rows="3" value={returnsPolicy} onChange={e=>setReturnsPolicy(e.target.value)} placeholder="اكتبي الشروط التي تعتمدينها…"/></label>
-            <button className="admin-primary" disabled={busy}>حفظ بيانات التواصل</button>
+            <button className="admin-primary" disabled={busy}>{tx('حفظ بيانات التواصل','Save contact settings')}</button>
           </form>
           <div className="admin-panel admin-account-panel">
             <div className="admin-panel-head"><div><h2><LockKeyhole size={18}/> {tx("أمان حساب المالكة","Owner account security")}</h2><p>{tx("حدّثي البريد أو كلمة المرور من داخل الجلسة الآمنة.","Update the owner email or password from this secure signed-in session.")}</p></div></div>
