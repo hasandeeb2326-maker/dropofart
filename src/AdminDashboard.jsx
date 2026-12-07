@@ -182,6 +182,7 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
   const [deliveryFee, setDeliveryFee] = useState('0');
   const [instagramUrl, setInstagramUrl] = useState('');
   const [tiktokUrl, setTiktokUrl] = useState('');
+  const [whatsappChannelUrl,setWhatsappChannelUrl] = useState('');
   const [workingHours, setWorkingHours] = useState('');
   const [deliveryPolicy, setDeliveryPolicy] = useState('');
   const [paymentPolicy, setPaymentPolicy] = useState('');
@@ -233,6 +234,7 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
         setDeliveryFee(String(Math.max(0, Number(values.delivery_fee) || 0)));
         setInstagramUrl(values.instagram_url || '');
         setTiktokUrl(values.tiktok_url || '');
+        setWhatsappChannelUrl(values.whatsapp_channel_url || '');
         setWorkingHours(values.working_hours || '');
         setDeliveryPolicy(values.delivery_policy || '');
         setPaymentPolicy(values.payment_policy || '');
@@ -854,6 +856,7 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
       { key: 'delivery_fee', value: String(Number(fee.toFixed(2))) },
       { key: 'instagram_url', value: instagramUrl.trim() },
       { key: 'tiktok_url', value: tiktokUrl.trim() },
+      { key: 'whatsapp_channel_url', value: whatsappChannelUrl.trim() },
       { key: 'working_hours', value: workingHours.trim() },
       { key: 'delivery_policy', value: deliveryPolicy.trim() },
       { key: 'payment_policy', value: paymentPolicy.trim() },
@@ -1235,6 +1238,7 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
             <label>رسوم التوصيل بالدولار الأمريكي<input dir="ltr" type="number" min="0" step="0.25" value={deliveryFee} onChange={e=>setDeliveryFee(e.target.value)} placeholder="0"/><small>أدخلي 0 عند تقديم توصيل مجاني. ستُضاف الرسوم إلى إجمالي الطلب.</small></label>
             <label>رابط إنستغرام<input dir="ltr" type="url" value={instagramUrl} onChange={e=>setInstagramUrl(e.target.value)} placeholder="https://instagram.com/your-account"/></label>
             <label>رابط تيك توك<input dir="ltr" type="url" value={tiktokUrl} onChange={e=>setTiktokUrl(e.target.value)} placeholder="https://tiktok.com/@your-account"/></label>
+            <label>رابط قناة واتساب<input dir="ltr" type="url" value={whatsappChannelUrl} onChange={e=>setWhatsappChannelUrl(e.target.value)} placeholder="https://whatsapp.com/channel/…"/><small>الصقي رابط قناتك هنا، وسيظهر زر القناة بجانب زر واتساب العادي في الموقع.</small></label>
             <label>ساعات العمل (اختياري)<input value={workingHours} onChange={e=>setWorkingHours(e.target.value)} placeholder="مثال: يومياً 10 صباحاً – 6 مساءً"/></label>
             <label>سياسة التوصيل (اختياري)<textarea rows="3" value={deliveryPolicy} onChange={e=>setDeliveryPolicy(e.target.value)} placeholder="اكتبي تفاصيل التوصيل الفعلية هنا…"/></label>
             <label>سياسة الدفع (اختياري)<textarea rows="3" value={paymentPolicy} onChange={e=>setPaymentPolicy(e.target.value)} placeholder="اكتبي طرق الدفع المتاحة…"/></label>
