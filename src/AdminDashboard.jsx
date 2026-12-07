@@ -204,6 +204,34 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
     else { setNotice(category.is_active ? 'تم إخفاء التصنيف من المتجر.' : 'تم تفعيل التصنيف.'); await refresh(); }
   }
 
+  function openAIDescriptionHelper() {
+    const facts = [
+      ['اسم القطعة', form.name_ar],
+      ['Product name', form.name_en],
+      ['التصنيف', form.category],
+      ['الخامة', form.material_ar],
+      ['Material', form.material_en],
+      ['الأبعاد', form.dimensions_ar],
+      ['Dimensions', form.dimensions_en],
+      ['العناية', form.care_ar],
+      ['Care', form.care_en],
+      ['التخصيص', form.allow_personalization ? (form.personalization_label || 'متاح، التفاصيل غير محددة') : 'غير متاح']
+    ].filter(([, value]) => String(value || '').trim());
+    const prompt = [
+      'أنت كاتب محتوى لمتجر قطرة فن اللبناني للحرف اليدوية والهدايا.',
+      'اكتب محتوى منتج أنيقاً ودقيقاً بالعربية والإنجليزية.',
+      'اعتمد حصراً على المعلومات التالية. لا تخترع خامات أو ألواناً أو قياسات أو فوائد أو بلد صنع أو تفاصيل غير مذكورة.',
+      'إذا كانت المعلومات غير كافية، اتركها عامة ولا تفترضها.',
+      'أعطني 3 اقتراحات لاسم القطعة بالعربية والإنجليزية، ثم وصفاً قصيراً بالعربية ووصفاً مطابقاً بالإنجليزية.',
+      'النبرة دافئة وراقية وطبيعية، بلا مبالغة أو ادعاءات تسويقية كاذبة.',
+      '',
+      ...facts.map(([label, value]) => label + ': ' + value),
+      '',
+      'أعد النتيجة بعناوين واضحة حتى أستطيع نسخ الاسم والوصف إلى لوحة التحكم.'
+    ].join('\n');
+    window.open('https://chatgpt.com/?q=' + encodeURIComponent(prompt), '_blank', 'noopener,noreferrer');
+  }
+
   function resetForm() {
     setEditing(null);
     setForm({ ...blankForm(), category: activeCategories[0]?.name_ar || categoriesFallback[0] });
@@ -448,7 +476,8 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
         {section === 'products' && <section className="admin-content">
           <div className="admin-page-title"><div><span className="admin-kicker">كتالوج قطرة فن</span><h1>إدارة المنتجات</h1><p>أضيفي المنتجات الفنية وعدّلي تفاصيلها وحالة توفرها.</p></div></div>
           <form className="admin-panel admin-product-editor" onSubmit={saveProduct}>
-            <div className="admin-panel-head"><div><h2>{editing ? 'تعديل بيانات المنتج' : 'إضافة قطعة جديدة'}</h2><p>الحقول الأساسية مطلوبة، ويمكن ترك الصور فارغة.</p></div>{editing && <button type="button" className="admin-text-button" onClick={resetForm}>إلغاء التعديل</button>}</div>
+            <div className="admin-panel-head"><div><h2>{editing ? 'تعديل بيانات المنتج' : 'إضافة قطعة جديدة'}</h2><p>الحقول الأساسية مطلوبة، ويمكن ترك الصور فارغة.</p></div><div className="admin-inline-actions"><button type="button" className="admin-text-button" onClick={openAIDescriptionHelper}>✨ مساعدة الذكاء الاصطناعي للوصف</button>{editing && <button type="button" className="admin-text-button" onClick={resetForm}>إلغاء التعديل</button>}</div></div>
+            <p className="admin-ai-helper-note">يفتح ChatGPT في تبويب جديد باستخدام المعلومات التي أدخلتِها. راجعي النص قبل نشره، ثم انسخيه إلى حقول الاسم والوصف. لا تُرسل صور المنتجات تلقائياً.</p>
             <div className="admin-form-grid admin-modern-form-grid">
               <label>اسم القطعة بالعربية<input required value={form.name_ar} onChange={e => setForm({ ...form, name_ar: e.target.value })} placeholder="اسم القطعة بالعربية"/></label>
               <label>اسم القطعة بالإنجليزية<input dir="ltr" value={form.name_en} onChange={e => setForm({ ...form, name_en: e.target.value })} placeholder="Product name in English"/></label>
