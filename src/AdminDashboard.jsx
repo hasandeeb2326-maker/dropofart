@@ -364,9 +364,9 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
     if (!form.name_ar.trim() || Number(form.price) < 0 || Number(form.stock_quantity) < 0) {
       setNotice('يرجى إدخال اسم المنتج والسعر والكمية بصورة صحيحة.'); return;
     }
-    const validFiles = selectedFiles.filter(file => ['image/jpeg','image/png','image/webp'].includes(file.type) && file.size <= 8 * 1024 * 1024);
+    const validFiles = selectedFiles.filter(file => ['image/jpeg','image/png','image/webp'].includes(file.type) && file.size <= 5 * 1024 * 1024);
     if (validFiles.length !== selectedFiles.length) {
-      setNotice('الصور المقبولة JPG أو PNG أو WebP، وبحد أقصى 8MB للصورة الواحدة.'); return;
+      setNotice('الصور المقبولة JPG أو PNG أو WebP، وبحد أقصى 5MB للصورة الواحدة.'); return;
     }
     setBusy(true);
     try {
@@ -654,7 +654,7 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
               <label className="admin-full" dir="ltr">Image URL (optional)<input type="url" value={form.image_url} onChange={e => setForm({ ...form, image_url: e.target.value })} placeholder="https://…"/></label>
             </div>
             <div className="admin-upload-panel">
-              <div><b><ImagePlus size={17}/> صور القطعة</b><small>يمكن رفع عدة صور. JPEG أو PNG أو WebP، حتى 8MB لكل صورة.</small></div>
+              <div><b><ImagePlus size={17}/> صور القطعة</b><small>يمكن رفع عدة صور. JPEG أو PNG أو WebP، حتى 5MB لكل صورة.</small></div>
               <label className="admin-upload-button"><Upload size={18}/> اختيار الصور<input type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={e=>setSelectedFiles(Array.from(e.target.files||[]))}/></label>
               {editingImages.length>0&&<div className="admin-image-preview-grid">{editingImages.map(image=><div className={'admin-image-preview ' +(image.is_main?'is-main':'')} key={image.id}><img src={image.url} alt=""/><span>{image.is_main?'الصورة الرئيسية':'محفوظة'}</span><div className="admin-image-actions"><button type="button" title="تعيين كصورة رئيسية" onClick={()=>setMainImage(editing,image.id)} disabled={busy||image.is_main}><Star size={13}/></button><button type="button" title="حذف الصورة" onClick={()=>deleteImage(image)} disabled={busy}><Trash2 size={13}/></button></div></div>)}</div>}
               {selectedFiles.length>0&&<div className="admin-image-preview-grid">{selectedFiles.map((file,index)=><div className="admin-image-preview" key={file.name+index}><img src={filePreviews[index]} alt=""/><button type="button" onClick={()=>setSelectedFiles(old=>old.filter((_,i)=>i!==index))}><X size={13}/></button></div>)}</div>}
