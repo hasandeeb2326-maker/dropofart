@@ -457,6 +457,8 @@ export default function App(){
       </div>
     </header>
 
+    {cart.length>0&&<button type="button" className="mobile-cart-reopen" onClick={()=>setCartOpen(true)} aria-label={copy.cartTitle+' ('+cart.reduce((n,p)=>n+p.qty,0)+')'}><ShoppingBag aria-hidden="true"/><span>{lang==='ar'?'السلة':'Bag'}</span><b>{cart.reduce((n,p)=>n+p.qty,0)}</b></button>}
+
     <div className="brand-line-signature" aria-label="DROP OF ART">
       <span className="brand-line-caption">HANDMADE ART · LEBANON</span>
       <span className="brand-line-name">DROP OF ART</span>
