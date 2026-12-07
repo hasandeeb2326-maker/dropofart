@@ -1696,3 +1696,13 @@ footer>p{color:#E2D2B9;font:italic 20px 'Cormorant Garamond','Tajawal',serif}
   .site .product-card,.site .product-image-stack img,.site .cart-drawer,.site .product-modal{animation:none!important;transition:none!important}
   .site .product-card:hover{transform:none}
 }
+
+
+/* Make the shopping bag unmistakably visible on desktop and mobile */
+.site .header .head-actions{display:flex!important;align-items:center;gap:10px;flex:0 0 auto;position:relative;z-index:12}
+.site .header .cart-trigger{display:inline-flex!important;align-items:center;justify-content:center;gap:8px;position:relative;min-width:76px;min-height:44px;padding:9px 15px;border:1px solid #c6ad7a;border-radius:999px;background:#fffdf8;color:#51483e;box-shadow:0 3px 12px rgba(81,72,62,.08);white-space:nowrap;visibility:visible!important;opacity:1!important}
+.site .header .cart-trigger svg{display:block!important;width:19px;height:19px;flex:0 0 auto}
+.site .header .cart-trigger-label{display:inline!important;font-size:12px;font-weight:700;line-height:1}
+.site .header .cart-trigger i{top:-5px;right:-4px;min-width:20px;height:20px;border:2px solid #f8f5ef;font-weight:700}
+.site[dir="rtl"] .header .cart-trigger i{right:auto;left:-4px}
+@media(max-width:760px){.site .header .head-actions{gap:7px!important}.site .header .cart-trigger{min-width:76px!important;min-height:44px!important;padding:8px 13px!important;gap:7px!important}.site .header .cart-trigger-label{font-size:12px!important}.site .header .cart-trigger svg{width:19px!important;height:19px!important}}
