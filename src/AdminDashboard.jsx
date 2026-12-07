@@ -190,6 +190,8 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
   const [heroFiles,setHeroFiles] = useState([null,null,null]);
   const [heroPreviews,setHeroPreviews] = useState(['','','']);
   const [ownerEmailDraft, setOwnerEmailDraft] = useState(session?.user?.email || email || '');
+  const [ownerInviteBusy,setOwnerInviteBusy] = useState(false);
+  const [ownerInviteNotice,setOwnerInviteNotice] = useState('');
   const [ownerPasswordDraft, setOwnerPasswordDraft] = useState('');
   const [ownerPasswordConfirm, setOwnerPasswordConfirm] = useState('');
   const [search, setSearch] = useState('');
@@ -794,6 +796,34 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
     else { setOrders(old => old.map(o => o.id === id ? { ...o, status } : o)); await refresh(); setNotice(status === 'cancelled' ? 'أُلغي الطلب وأُعيدت كمياته إلى المخزون.' : 'تم تحديث حالة الطلب.'); }
   }
 
+  async function inviteAdditionalOwner() {
+    if (!supabase || !isOwner || !session?.user) {
+      setOwnerInviteNotice('يجب تسجيل الدخول بالبريد الأساسي للمالكة أولاً.');
+      return;
+    }
+    setOwnerInviteBusy(true);
+    setOwnerInviteNotice('');
+    try {
+      const { data, error } = await supabase.functions.invoke('invite-store-owner', {
+        body: { email: 'hdeeb253@gmail.com' }
+      });
+      if (error) throw new Error(error.message || 'تعذّر إرسال الدعوة.');
+      if (data?.error) throw new Error(data.error);
+      setOwnerInviteNotice(data?.alreadyVerified
+        ? 'هذا البريد موثّق بالفعل، وأُضيفت له صلاحية الدخول إلى لوحة التحكم. يمكنه تسجيل الدخول الآن.'
+        : 'تم إرسال دعوة الدخول إلى hdeeb253@gmail.com. افتحي رسالة الدعوة من ذلك البريد لقبولها، ثم سجّلي الدخول منه على الهاتف الآخر.');
+    } catch (error) {
+      const message = String(error?.message || '');
+      if (/email_address_not_authorized|not authorized|smtp/i.test(message)) {
+        setOwnerInviteNotice('رفض خادم البريد إرسال الدعوة إلى هذا العنوان. يلزم ضبط SMTP موثّق في إعدادات Supabase قبل إعادة الإرسال.');
+      } else {
+        setOwnerInviteNotice(message || 'تعذّر إرسال الدعوة. حاولي مرة أخرى.');
+      }
+    } finally {
+      setOwnerInviteBusy(false);
+    }
+  }
+
   async function saveOwnerEmail(e) {
     e.preventDefault();
     const nextEmail=ownerEmailDraft.trim().toLowerCase();
@@ -1224,6 +1254,15 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
               <button className="admin-primary" type="submit" disabled={busy||!ownerPasswordDraft||!ownerPasswordConfirm}>{tx("حفظ كلمة المرور","Save password")}</button>
             </form>
             <p className="admin-account-help">{tx("لن تتغير صلاحيات المالكة، ولا يمكن لأي حساب آخر فتح لوحة الإدارة.","Owner permissions remain protected. Other accounts cannot access the dashboard.")}</p>
+          </div>
+          <div className="admin-panel admin-owner-invite-panel">
+            <div className="admin-panel-head"><div><h2><LockKeyhole size={18}/> إضافة بريد ثانٍ للوحة التحكم</h2><p>إرسال دعوة خاصة إلى البريد الذي طلبتِ إضافته، دون فتح التسجيل العام أو منح الصلاحية لأي بريد آخر.</p></div></div>
+            <div className="admin-owner-invite-address" dir="ltr">hdeeb253@gmail.com</div>
+            <p className="admin-account-help">تُرسل الدعوة إلى صندوق البريد نفسه. بعد فتح رابط الدعوة وقبولها، يمكن استخدام هذا البريد لتسجيل الدخول من الهاتف الآخر.</p>
+            <button type="button" className="admin-primary" onClick={inviteAdditionalOwner} disabled={ownerInviteBusy}>
+              {ownerInviteBusy ? 'جارٍ إرسال الدعوة…' : 'إرسال دعوة الدخول لهذا البريد'}
+            </button>
+            {ownerInviteNotice && <p className="admin-owner-invite-notice" role="status">{ownerInviteNotice}</p>}
           </div>
           <div className="admin-panel admin-backup-panel">
             <div className="admin-panel-head"><div><h2><FileDown size={18}/> نسخة احتياطية للمتجر</h2><p>نزّلي ملف بيانات يشمل المنتجات والطلبات والتقييمات والمبيعات والإعدادات ومسارات الصور المرتبطة.</p></div></div>
