@@ -10,6 +10,36 @@ const categoriesFallback = ['فن الجفصين','عالم الريزن','إب�
 const occasionOptions = [{id:'birthday',ar:'عيد ميلاد',en:'Birthday'},{id:'engagement',ar:'خطوبة',en:'Engagement'},{id:'wedding',ar:'زواج',en:'Wedding'},{id:'newborn',ar:'مولود جديد',en:'New baby'},{id:'new-home',ar:'بيت جديد',en:'New home'},{id:'loved-one',ar:'لشخص عزيز',en:'Someone special'},{id:'religious',ar:'مناسبات دينية',en:'Religious occasions'},{id:'personal',ar:'هدية شخصية',en:'Personal gift'}];
 const statusLabels = { new: 'جديد', confirmed: 'تم التأكيد', preparing: 'قيد التجهيز', shipped: 'تم الشحن', completed: 'مكتمل', cancelled: 'ملغي' };
 
+async function prepareProductImage(file) {
+  if (!file || !['image/jpeg','image/png','image/webp'].includes(file.type)) throw new Error('الصور المقبولة فقط JPG أو PNG أو WebP.');
+  if (file.size > 15 * 1024 * 1024) throw new Error('حجم الصورة الأصلية أكبر من 15MB.');
+  if (typeof createImageBitmap !== 'function') {
+    if (file.size > 5 * 1024 * 1024) throw new Error('هذا المتصفح لا يدعم ضغط الصور تلقائياً. اختاري صورة أصغر من 5MB.');
+    return file;
+  }
+  let bitmap;
+  try { bitmap = await createImageBitmap(file); } catch { throw new Error('تعذّر قراءة إحدى الصور. جرّبي حفظها بصيغة JPG أو PNG ثم رفعها مجدداً.'); }
+  try {
+    const scale = Math.min(1, 2200 / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+    const context = canvas.getContext('2d', { alpha: false });
+    if (!context) throw new Error('تعذّر تجهيز الصورة على هذا الجهاز.');
+    context.fillStyle = '#ffffff'; context.fillRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    const encode = (type, quality) => new Promise(resolve => canvas.toBlob(resolve, type, quality));
+    let type = 'image/webp', blob = await encode(type, 0.86);
+    if (!blob || blob.type !== 'image/webp') { type = 'image/jpeg'; blob = await encode(type, 0.86); }
+    if (!blob) throw new Error('تعذّر ضغط إحدى الصور.');
+    if (blob.size > 5 * 1024 * 1024) blob = await encode(type, 0.68);
+    if (!blob || blob.size > 5 * 1024 * 1024) throw new Error('إحدى الصور بقيت أكبر من 5MB بعد الضغط. اختاري صورة أصغر.');
+    const base = file.name.replace(/\.[^.]+$/, '').replace(/[^a-zA-Z0-9_-]+/g, '-').slice(0, 55) || 'drop-of-art';
+    const extension = type === 'image/webp' ? 'webp' : 'jpg';
+    return new File([blob], base + '.' + extension, { type, lastModified: Date.now() });
+  } finally { bitmap.close?.(); }
+}
+
 function readableAdminNotice(value) {
   const fallback = 'حدث خطأ غير متوقع. تحققي من الاتصال وحاولي مرة أخرى.';
   if (typeof value === 'string') {
@@ -40,6 +70,7 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
   const [mobileNav, setMobileNav] = useState(false);
   const [adminProducts, setAdminProducts] = useState([]);
   const [selectedFiles, setSelectedFiles] = useState([]);
+  const [selectedMainIndex, setSelectedMainIndex] = useState(-1);
   const [filePreviews, setFilePreviews] = useState([]);
   const [editingImages, setEditingImages] = useState([]);
   const [orders, setOrders] = useState([]);
@@ -232,7 +263,7 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
     const set = clear.error ? clear : await supabase.from('product_images').update({ is_main: true }).eq('id', imageId);
     setBusy(false);
     if (set.error) setNotice('تعذّر تغيير الصورة الرئيسية: ' + set.error.message);
-    else { setNotice('تم تحديث الصورة الرئيسية.'); await refresh(); await loadProducts?.(); }
+    else { setEditingImages(rows => rows.map(row => ({ ...row, is_main: row.id === imageId }))); setNotice('تم تحديث الصورة الرئيسية.'); await refresh(); await loadProducts?.(); }
   }
 
   async function deleteImage(image) {
@@ -372,16 +403,55 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
     window.open('https://chatgpt.com/?q=' + encodeURIComponent(prompt), '_blank', 'noopener,noreferrer');
   }
 
+  function addProductFiles(event) {
+    const incoming = Array.from(event.target.files || []);
+    event.target.value = '';
+    if (!incoming.length) return;
+    if (incoming.some(file => !['image/jpeg','image/png','image/webp'].includes(file.type) || file.size > 15 * 1024 * 1024)) {
+      setNotice('اختاري صور JPG أو PNG أو WebP، وحجم الصورة الواحدة حتى 15MB قبل الضغط.'); return;
+    }
+    setSelectedFiles(current => {
+      const next = [...current, ...incoming].slice(0, 20);
+      if (current.length === 0 && editingImages.length === 0 && next.length) setSelectedMainIndex(0);
+      if (current.length + incoming.length > 20) setNotice('الحد الأقصى 20 صورة للقطعة الواحدة.');
+      return next;
+    });
+  }
+
+  function moveSelectedImage(index, direction) {
+    setSelectedFiles(current => {
+      const target = index + direction;
+      if (target < 0 || target >= current.length) return current;
+      const next = [...current]; [next[index], next[target]] = [next[target], next[index]];
+      setSelectedMainIndex(main => main === index ? target : main === target ? index : main);
+      return next;
+    });
+  }
+
+  function removeSelectedImage(index) {
+    setSelectedFiles(current => current.filter((_, i) => i !== index));
+    setSelectedMainIndex(main => main === index ? -1 : main > index ? main - 1 : main);
+  }
+
+  function moveSavedImage(index, direction) {
+    setEditingImages(current => {
+      const target = index + direction;
+      if (target < 0 || target >= current.length) return current;
+      const next = [...current]; [next[index], next[target]] = [next[target], next[index]];
+      return next.map((image, order) => ({ ...image, sort_order: order }));
+    });
+  }
+
   function resetForm() {
     setEditing(null);
     setForm({ ...blankForm(), category: activeCategories[0]?.name_ar || categoriesFallback[0] });
-    setSelectedFiles([]);setEditingImages([]);
+    setSelectedFiles([]);setSelectedMainIndex(-1);setEditingImages([]);
   }
 
   function editProduct(p) {
     setEditing(p.id);
     setForm({ name_ar: p.name_ar || '', name_en: p.name_en || '', description_ar: p.description_ar || '', description_en: p.description_en || '', material_ar: p.material_ar || '', material_en: p.material_en || '', dimensions_ar: p.dimensions_ar || '', dimensions_en: p.dimensions_en || '', care_ar: p.care_ar || '', care_en: p.care_en || '', handmade_note_ar: p.handmade_note_ar || '', handmade_note_en: p.handmade_note_en || '', production_time_ar: p.production_time_ar || '', production_time_en: p.production_time_en || '', color_options: Array.isArray(p.color_options)?p.color_options.join(', '):'', is_featured: Boolean(p.is_featured), occasions: Array.isArray(p.occasions)?p.occasions:[], price: String(p.price ?? ''), discount_price: String(p.discount_price ?? ''), stock_quantity: String(p.stock_quantity ?? 0), category: p.category || categoriesFallback[0], image_url: '', allow_personalization: Boolean(p.allow_personalization), personalization_label: p.personalization_label || '', is_available: p.is_available !== false, status: p.status || 'draft' });
-    setSelectedFiles([]);setEditingImages(p.product_images || []);
+    setSelectedFiles([]);setSelectedMainIndex(-1);setEditingImages(p.product_images || []);
     setSection('products');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -392,9 +462,10 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
     if (!form.name_ar.trim() || Number(form.price) < 0 || Number(form.stock_quantity) < 0) {
       setNotice('يرجى إدخال اسم المنتج والسعر والكمية بصورة صحيحة.'); return;
     }
-    const validFiles = selectedFiles.filter(file => ['image/jpeg','image/png','image/webp'].includes(file.type) && file.size <= 5 * 1024 * 1024);
+    if (selectedFiles.length > 20) { setNotice('الحد الأقصى 20 صورة للقطعة الواحدة.'); return; }
+    const validFiles = selectedFiles.filter(file => ['image/jpeg','image/png','image/webp'].includes(file.type) && file.size <= 15 * 1024 * 1024);
     if (validFiles.length !== selectedFiles.length) {
-      setNotice('الصور المقبولة JPG أو PNG أو WebP، وبحد أقصى 5MB للصورة الواحدة.'); return;
+      setNotice('الصور المقبولة JPG أو PNG أو WebP، وبحد أقصى 15MB قبل الضغط.'); return;
     }
     setBusy(true);
     try {
@@ -432,9 +503,19 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
         : await supabase.from('products').insert(payload).select('id').single();
       if (result.error) throw new Error('لم يتم حفظ المنتج: ' + result.error.message);
 
+      if (editingImages.length) {
+        const orderResults = await Promise.all(editingImages.map((image, index) => supabase.from('product_images').update({ sort_order: index }).eq('id', image.id)));
+        const orderError = orderResults.find(item => item.error)?.error;
+        if (orderError) throw new Error('تم حفظ بيانات القطعة لكن تعذّر حفظ ترتيب الصور: ' + orderError.message);
+      }
+      const preparedFiles = await Promise.all(validFiles.map(prepareProductImage));
+      if (selectedMainIndex >= 0 && editingImages.length) {
+        const { error: clearMainError } = await supabase.from('product_images').update({ is_main: false }).eq('product_id', result.data.id);
+        if (clearMainError) throw new Error('تعذّر تحديث الصورة الرئيسية: ' + clearMainError.message);
+      }
       const imageRows = [];
-      for (const [index, file] of validFiles.entries()) {
-        const safeName = file.name.toLowerCase().replace(/[^a-z0-9._-]+/g, '-').slice(-70) || 'product-image';
+      for (const [index, file] of preparedFiles.entries()) {
+        const safeName = file.name.toLowerCase().replace(/[^a-z0-9._-]+/g, '-').slice(-70) || 'product-image.webp';
         const path = `${result.data.id}/${Date.now()}-${index}-${safeName}`;
         const uploaded = await supabase.storage.from('product-images').upload(path, file, {
           cacheControl: '3600', upsert: false, contentType: file.type
@@ -443,7 +524,7 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
         const publicUrl = supabase.storage.from('product-images').getPublicUrl(uploaded.data.path).data.publicUrl;
         imageRows.push({
           product_id: result.data.id, url: publicUrl, storage_path: uploaded.data.path,
-          is_main: editingImages.length === 0 && index === 0,
+          is_main: selectedMainIndex >= 0 ? index === selectedMainIndex : editingImages.length === 0 && index === 0,
           sort_order: editingImages.length + index
         });
       }
@@ -626,7 +707,7 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
         {notice && <div className="admin-banner" role="status">{notice}<button onClick={() => setNotice('')}><X size={16}/></button></div>}
 
         {section === 'overview' && <section className="admin-content">
-          <div className="admin-welcome"><div><span className="admin-kicker">{tx("مساحة الإبداع","CREATIVE WORKSPACE")}</span><h1>{tx("مرحباً بعودتك، هاديل","Welcome back, Hadeel")} <span>✦</span></h1><p>{tx("إليكِ ملخص حالة المتجر والمهام التي تحتاج إلى متابعة.","Here is your store overview and the tasks that need attention.")}</p></div><button className="admin-primary" onClick={() => { resetForm(); setSection('products'); }}><Plus size={17}/> إضافة منتج</button></div>
+          <div className="admin-welcome"><div><span className="admin-kicker">{tx("مساحة الإبداع","CREATIVE WORKSPACE")}</span><h1>{tx("مرحباً بعودتك، هديل","Welcome back, Hadeel")} <span>✦</span></h1><p>{tx("إليكِ ملخص حالة المتجر والمهام التي تحتاج إلى متابعة.","Here is your store overview and the tasks that need attention.")}</p></div><button className="admin-primary" onClick={() => { resetForm(); setSection('products'); }}><Plus size={17}/> إضافة منتج</button></div>
           <div className="admin-metrics">
             <article className="metric-products"><span className="metric-icon sage"><Package/></span><small>المنتجات المنشورة</small><b>{publishedProducts}</b><em>{adminProducts.length} قطعة محفوظة بالمجموع</em></article>
             <article className="metric-orders"><span className="metric-icon gold"><ShoppingCart/></span><small>كل الطلبات</small><b>{orders.length}</b><em>{newOrders} طلب جديد</em></article>
@@ -682,10 +763,14 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
               <label className="admin-full" dir="ltr">Image URL (optional)<input type="url" value={form.image_url} onChange={e => setForm({ ...form, image_url: e.target.value })} placeholder="https://…"/></label>
             </div>
             <div className="admin-upload-panel">
-              <div><b><ImagePlus size={17}/> صور القطعة</b><small>يمكن رفع عدة صور. JPEG أو PNG أو WebP، حتى 5MB لكل صورة.</small></div>
-              <label className="admin-upload-button"><Upload size={18}/> اختيار الصور<input type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={e=>setSelectedFiles(Array.from(e.target.files||[]))}/></label>
-              {editingImages.length>0&&<div className="admin-image-preview-grid">{editingImages.map(image=><div className={'admin-image-preview ' +(image.is_main?'is-main':'')} key={image.id}><img src={image.url} alt=""/><span>{image.is_main?'الصورة الرئيسية':'محفوظة'}</span><div className="admin-image-actions"><button type="button" title="تعيين كصورة رئيسية" onClick={()=>setMainImage(editing,image.id)} disabled={busy||image.is_main}><Star size={13}/></button><button type="button" title="حذف الصورة" onClick={()=>deleteImage(image)} disabled={busy}><Trash2 size={13}/></button></div></div>)}</div>}
-              {selectedFiles.length>0&&<div className="admin-image-preview-grid">{selectedFiles.map((file,index)=><div className="admin-image-preview" key={file.name+index}><img src={filePreviews[index]} alt=""/><button type="button" onClick={()=>setSelectedFiles(old=>old.filter((_,i)=>i!==index))}><X size={13}/></button></div>)}</div>}
+              <div className="admin-image-manager-heading"><div><b><ImagePlus size={17}/> تجهيز صور القطعة</b><small>اختاري الصور من الهاتف أو الكاميرا. نضغطها تلقائياً إلى WebP ونخفّض أبعادها قبل الحفظ.</small></div><span className="admin-image-total">{editingImages.length + selectedFiles.length} صورة</span></div>
+              <div className="admin-image-source-actions">
+                <label className="admin-upload-button"><FolderOpen size={18}/> معرض الهاتف<input type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={addProductFiles}/></label>
+                <label className="admin-upload-button admin-camera-button"><ImagePlus size={18}/> الكاميرا<input type="file" accept="image/jpeg,image/png,image/webp" capture="environment" onChange={addProductFiles}/></label>
+              </div>
+              <p className="admin-image-help">حتى 20 صورة للقطعة الواحدة · 15MB للصورة قبل الضغط · أقصى ضلع 2200px · صيغة WebP عند دعمها · 5MB بعد الضغط. يمكنك تغيير الترتيب وتحديد الصورة الرئيسية.</p>
+              {editingImages.length>0&&<div className="admin-image-preview-grid">{editingImages.map((image,index)=><div className={'admin-image-preview ' +(image.is_main?'is-main':'')} key={image.id}><img src={image.url} alt=""/><span>{image.is_main?'الصورة الرئيسية':'صورة محفوظة'}</span><div className="admin-image-actions"><button type="button" title="تحريك للأعلى" onClick={()=>moveSavedImage(index,-1)} disabled={busy||index===0}><b>↑</b></button><button type="button" title="تحريك للأسفل" onClick={()=>moveSavedImage(index,1)} disabled={busy||index===editingImages.length-1}><b>↓</b></button><button type="button" title="تعيين كصورة رئيسية" onClick={()=>setMainImage(editing,image.id)} disabled={busy||image.is_main}><Star size={13}/></button><button type="button" title="حذف الصورة" onClick={()=>deleteImage(image)} disabled={busy}><Trash2 size={13}/></button></div></div>)}</div>}
+              {selectedFiles.length>0&&<div className="admin-image-preview-grid">{selectedFiles.map((file,index)=><div className={'admin-image-preview '+(selectedMainIndex===index?'is-main':'')} key={file.name+index}><img src={filePreviews[index]} alt="معاينة الصورة"/><span>{selectedMainIndex===index?'الصورة الرئيسية':'صورة جديدة'}</span><div className="admin-image-actions"><button type="button" title="تحريك للأعلى" onClick={()=>moveSelectedImage(index,-1)} disabled={index===0}><b>↑</b></button><button type="button" title="تحريك للأسفل" onClick={()=>moveSelectedImage(index,1)} disabled={index===selectedFiles.length-1}><b>↓</b></button><button type="button" title="تعيين كصورة رئيسية" onClick={()=>setSelectedMainIndex(index)}><Star size={13}/></button><button type="button" title="إزالة الصورة" onClick={()=>removeSelectedImage(index)}><Trash2 size={13}/></button></div></div>)}</div>}
             </div>
             <div className="admin-personalization-row">
               <label className="admin-check"><input type="checkbox" checked={form.allow_personalization} onChange={e=>setForm({...form,allow_personalization:e.target.checked})}/> المنتج قابل للتخصيص</label>
