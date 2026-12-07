@@ -1443,3 +1443,6 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 @media(prefers-reduced-motion:reduce){
  .hero-vase-stage .vase-photo,.hero-vase-stage .vase-photo img{animation:none!important;transition:none!important}
 }
+
+.admin-bulk-thumbs{display:flex;gap:7px;align-items:center;min-height:68px}
+.admin-bulk-thumbs img{width:58px;height:68px;object-fit:cover;border-radius:9px;border:1px solid #e5dccd;box-shadow:0 4px 12px rgba(65,54,39,.08)}
