@@ -155,6 +155,7 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
   const [adminProducts, setAdminProducts] = useState([]);
   const [selectedFiles, setSelectedFiles] = useState([]);
   const [bulkGroups, setBulkGroups] = useState([]);
+  const [bulkPreviewMap, setBulkPreviewMap] = useState({});
   const [bulkAnalyzing, setBulkAnalyzing] = useState(false);
   const [activeBulkGroup, setActiveBulkGroup] = useState(null);
   const [selectedMainIndex, setSelectedMainIndex] = useState(-1);
@@ -278,6 +279,12 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
     setFilePreviews(urls);
     return () => urls.forEach(url => URL.revokeObjectURL(url));
   }, [selectedFiles]);
+
+  useEffect(() => {
+    const entries = bulkGroups.map(group => [group.id, group.files.slice(0,3).map(file => URL.createObjectURL(file))]);
+    setBulkPreviewMap(Object.fromEntries(entries));
+    return () => entries.forEach(([,urls]) => urls.forEach(url => URL.revokeObjectURL(url)));
+  }, [bulkGroups]);
 
   const visibleProducts = useMemo(() => adminProducts.filter(p => {
     const needle = search.trim().toLocaleLowerCase();
@@ -571,7 +578,8 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
   }
 
   function useBulkGroup(group) {
-    const suggestedName = group.suggestedNameAr || 'قطعة جديدة';
+    const categoryNames = {'عالم الريزن':'قطعة فنية من الريزن','فن الجفصين':'قطعة فنية من الجبس','إبداعات الكونكريت':'قطعة ديكورية من الكونكريت','الشموع الفنية':'شمعة فنية','الهدايا المخصصة':'هدية مخصصة'};
+    const suggestedName = group.suggestedNameAr || categoryNames[group.suggestedCategory] || 'قطعة فنية جديدة';
     setEditing(null);
     setForm({ ...blankForm(), name_ar: suggestedName, name_en: group.suggestedNameEn || '', category: group.suggestedCategory || activeCategories[0]?.name_ar || categoriesFallback[0], stock_quantity: '1', status: 'published' });
     setSelectedFiles(group.files);
@@ -980,6 +988,7 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
               {bulkGroups.map((group,index)=><article className={'admin-bulk-group'+(activeBulkGroup===group.id?' is-active':'')} key={group.id}>
                 <div className="admin-bulk-group-top"><b>المجموعة {index+1}: {group.label}</b><span>{group.files.length} صور</span></div>
                 <p>اقتراح التصنيف: {group.suggestedCategory} · الصور المقترحة للمنتج: {group.files.length}</p>
+                <div className="admin-bulk-thumbs">{(bulkPreviewMap[group.id]||[]).map((url,thumbIndex)=><img key={url} src={url} alt={'معاينة الصورة '+(thumbIndex+1)}/>)}</div>
                 <div className="admin-bulk-file-list">{group.files.slice(0,5).map(file=><small key={file.name+file.lastModified}>{file.name}</small>)}{group.files.length>5&&<small>و {group.files.length-5} صور أخرى</small>}</div>
                 <button type="button" className="admin-primary" onClick={()=>useBulkGroup(group)}>استخدام هذه المجموعة لإضافة منتج</button>
               </article>)}
