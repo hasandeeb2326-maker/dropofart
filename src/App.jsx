@@ -56,11 +56,8 @@ export default function App(){
   const [customFile,setCustomFile]=useState(null);
   const [contactBusy,setContactBusy]=useState(false);
   const [customBusy,setCustomBusy]=useState(false);
-  const [newsletterBusy,setNewsletterBusy]=useState(false);
   const [contactNotice,setContactNotice]=useState('');
   const [customNotice,setCustomNotice]=useState('');
-  const [newsletterNotice,setNewsletterNotice]=useState('');
-  const [newsletterEmail,setNewsletterEmail]=useState('');
   const [faqOpen,setFaqOpen]=useState(0);
   const [websiteTrap,setWebsiteTrap]=useState('');
   const [whatsapp,setWhatsapp]=useState(WA);
@@ -320,12 +317,6 @@ export default function App(){
     catch(error){setCustomNotice(error.message|| (lang==='ar'?'تعذّر إرسال الطلب. حاولي مجدداً.':'Could not send the request. Please try again.'));}
     finally{setCustomBusy(false);}
   }
-  async function subscribeNewsletter(e){
-    e.preventDefault();if(newsletterBusy)return;setNewsletterBusy(true);setNewsletterNotice('');
-    try{await sendCustomerSubmission('newsletter',{email:newsletterEmail},null);setNewsletterEmail('');setNewsletterNotice(lang==='ar'?'تم تسجيل بريدك الإلكتروني بنجاح.':'You are subscribed successfully.');}
-    catch(error){setNewsletterNotice(error.message|| (lang==='ar'?'تعذّر التسجيل حالياً.':'Could not subscribe right now.'));}
-    finally{setNewsletterBusy(false);}
-  }
   const faqItems=lang==='ar'?[
     ['كيف يتم تأكيد الطلب والتوصيل؟',deliveryPolicy||'بعد إرسال الطلب، نتابع معك عبر واتساب لتأكيد القطع والعنوان وتفاصيل التوصيل قبل التجهيز.'],
     ['ما طرق الدفع المتاحة؟',paymentPolicy||'طريقة الدفع المعروضة حالياً هي الدفع عند الاستلام.'],
@@ -483,6 +474,34 @@ export default function App(){
       {!hasSupabaseConfig?<div className="empty"><Package/><h3>{copy.setupTitle}</h3><p>{copy.setupBody}</p></div>:productsLoading?<div className="product-skeleton-grid">{[0,1,2,3,4,5].map(i=><div className="product-skeleton" key={i}><i/><b/><span/></div>)}</div>:filtered.length===0?<div className="empty empty-catalog"><span className="empty-ornament"><Sparkles size={23}/></span><span className="empty-catalog-kicker">{lang==='ar'?'مجموعة قطرة فن':'THE DROP OF ART COLLECTION'}</span><h3>{query||category!=='الكل'?copy.emptyFilter:copy.emptyTitle}</h3><p>{query||category!=='الكل'?copy.emptyFilterBody:copy.emptyBody}</p><small>{copy.emptyNote}</small>{!query&&category==='الكل'&&<><div className="empty-catalog-details"><span>{lang==='ar'?'قطع يدوية':'HANDMADE PIECES'}</span><i>✦</i><span>{lang==='ar'?'طلبات مخصصة':'CUSTOM REQUESTS'}</span><i>✦</i><span>{lang==='ar'?'صُنع في لبنان':'MADE IN LEBANON'}</span></div><a className="empty-catalog-cta" href="#contact">{lang==='ar'?'اطلبي قطعة بتصميمك':'Request a custom piece'}<ArrowLeft size={15}/></a></>}</div>:<div className="product-grid">{filtered.map((p,index)=><article className="product-card" data-reveal style={{'--reveal-delay':`${Math.min(index,8)*65}ms`}} key={p.id}><button className={`product-visual${soldOut(p)?' is-sold-out':''}`} onClick={()=>openProduct(p)} aria-label={copy.details}><span className="product-image-stack">{p.image_url?<><img className="product-image-primary" loading="lazy" decoding="async" src={p.image_url} alt={lang==='en'?(p.name_en||p.name_ar):p.name_ar}/>{p.product_images?.filter(i=>i.url!==p.image_url)[0]&&<img className="product-image-secondary" loading="lazy" decoding="async" src={p.product_images.filter(i=>i.url!==p.image_url)[0].url} alt="" aria-hidden="true"/>}</>:<div className="placeholder-art"><Sparkles/></div>}</span><span className="product-card-badges">{soldOut(p)&&<i className="product-badge sold-out-badge">{lang==='ar'?'نفدت الكمية':'Sold out'}</i>}{!soldOut(p)&&p.is_featured&&<i className="product-badge featured-badge">{lang==='ar'?'مختارة':'Featured'}</i>}{!soldOut(p)&&isNewProduct(p)&&<i className="product-badge new-badge">{lang==='ar'?'جديد':'New'}</i>}</span><span className="product-view-label">{copy.details}<ArrowUpLeft size={15}/></span></button><div className="product-meta"><div className="product-copy"><span className="product-category">{lang==='en'?(p.category_en||categoryText(p.category)):p.category}</span><button className="product-title" onClick={()=>openProduct(p)}>{lang==='en'?(p.name_en||p.name_ar):p.name_ar}</button><p>{lang==='en'?(p.description_en||p.description_ar):p.description_ar}</p></div><div className="product-price">{p.discount_price&&Number(p.discount_price)<Number(p.price)?<><b>{money(p.discount_price)}</b><del>{money(p.price)}</del></>:<b>{money(p.price)}</b>}</div><button className="quick-add" disabled={soldOut(p)} onClick={()=>addToCart(p)}>{soldOut(p)?(lang==='ar'?'غير متوفرة حالياً':'Currently unavailable'):<><Plus size={16}/>{copy.add}</>}</button></div></article>)}</div>}
     </section>
 
+    <section className="occasion-guide" aria-label={lang==='ar'?'اختاري حسب المناسبة':'Find a piece for the moment'} data-reveal>
+      <div className="occasion-guide-head">
+        <span className="eyebrow">{lang==='ar'?'اختاري حسب المناسبة':'MADE FOR YOUR MOMENTS'}</span>
+        <h2>{lang==='ar'?'تفاصيل صغيرة… لمناسبات كبيرة':'Little details for meaningful moments'}</h2>
+        <p>{lang==='ar'?'من هدية بسيطة إلى ذكرى تبقى، اكتشفي اللمسة المناسبة.':'From a thoughtful gift to a keepsake, find a detail that feels just right.'}</p>
+      </div>
+      <div className="occasion-guide-grid">
+        <button type="button" className="occasion-tile" onClick={()=>{setCategory('الهدايا المخصصة');document.getElementById('shop')?.scrollIntoView({behavior:'smooth'});}}>
+          <span className="occasion-number">01</span><span className="occasion-symbol">✳</span>
+          <b>{lang==='ar'?'هدايا تشبه أصحابها':'Gifts with a personal touch'}</b>
+          <small>{lang==='ar'?'لأن أجمل هدية فيها تفصيل منك.':'A thoughtful detail makes a gift memorable.'}</small>
+          <i>{lang==='ar'?'اكتشفي الهدايا':'Explore gifts'} <ArrowLeft size={15}/></i>
+        </button>
+        <button type="button" className="occasion-tile" onClick={()=>{setCategory('توزيعات الأعراس والخطوبة');document.getElementById('shop')?.scrollIntoView({behavior:'smooth'});}}>
+          <span className="occasion-number">02</span><span className="occasion-symbol">◇</span>
+          <b>{lang==='ar'?'لحظات الفرح والمناسبات':'Celebrations & keepsakes'}</b>
+          <small>{lang==='ar'?'توزيعات وتفاصيل تخلّي الذكرى أقرب.':'Small keepsakes for days worth remembering.'}</small>
+          <i>{lang==='ar'?'شاهدي التوزيعات':'Explore favours'} <ArrowLeft size={15}/></i>
+        </button>
+        <button type="button" className="occasion-tile" onClick={()=>{setCategory('ديكورات المنزل');document.getElementById('shop')?.scrollIntoView({behavior:'smooth'});}}>
+          <span className="occasion-number">03</span><span className="occasion-symbol">⌂</span>
+          <b>{lang==='ar'?'لمسة فنية للبيت':'An artistic touch for home'}</b>
+          <small>{lang==='ar'?'قطع تضيف دفئاً وشخصية لمساحتك.':'Handmade accents that bring warmth to a space.'}</small>
+          <i>{lang==='ar'?'اكتشفي الديكور':'Explore décor'} <ArrowLeft size={15}/></i>
+        </button>
+      </div>
+    </section>
+
     <section className="story" id="story" data-reveal>
       <div className="story-logo-wrap"><img src={BASE_PATH + '/drop-of-art-logo-v2.webp'} alt="Drop of Art"/></div>
       <div><span className="eyebrow">{copy.ourStory}</span><h2>{copy.storyTitle}</h2><p>{copy.storyBody}</p><a className="story-cta" href="#brand-intro">{lang==='ar'?'اكتشفي قصتنا':'Our story'}<ArrowLeft size={16}/></a></div>
@@ -526,7 +545,6 @@ export default function App(){
         {tiktokUrl&&<a href={tiktokUrl} target="_blank" rel="noreferrer" aria-label="TikTok" title="TikTok"><Music2/></a>}
         <a href={`https://wa.me/${whatsapp}`} target="_blank" rel="noreferrer" aria-label="WhatsApp" title="WhatsApp"><MessageCircle/></a>
       </div>
-      <form className="newsletter-form" onSubmit={subscribeNewsletter}><label htmlFor="newsletter-email">{lang==='ar'?'رسائل خفيفة عن القطع الجديدة':'A little note when new pieces arrive'}</label><div><input id="newsletter-email" required type="email" maxLength={180} value={newsletterEmail} onChange={e=>setNewsletterEmail(e.target.value)} placeholder={lang==='ar'?'بريدك الإلكتروني':'Your email address'}/><button disabled={newsletterBusy}>{newsletterBusy?(lang==='ar'?'…':'…'):(lang==='ar'?'اشتركي':'Subscribe')}</button></div>{newsletterNotice&&<small role="status">{newsletterNotice}</small>}</form>
       <div className="footer-signature" dir="ltr">By Hadeel Deeb</div>
       <small className="copyright">© 2026 DROP OF ART · MADE WITH LOVE IN LEBANON</small>
     </footer>
