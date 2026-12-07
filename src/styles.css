@@ -1964,3 +1964,46 @@ footer>p{color:#E2D2B9;font:italic 20px 'Cormorant Garamond','Tajawal',serif}
  .admin-panel-head{align-items:flex-start}
  .admin-panel-head h2{font-size:19px}
 }
+
+
+/* Final mobile/header fix: keep the Arabic cart label fully readable */
+.site .header .head-actions{flex-shrink:0!important;min-width:max-content!important}
+.site .header .cart-trigger{
+  width:104px!important;min-width:104px!important;max-width:104px!important;
+  flex:0 0 104px!important;box-sizing:border-box!important;
+  padding:8px 12px!important;gap:8px!important;white-space:nowrap!important;
+  overflow:visible!important;
+}
+.site .header .cart-trigger-label{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  width:auto!important;min-width:34px!important;flex:0 0 auto!important;
+  font-family:inherit!important;font-size:13px!important;font-weight:800!important;
+  line-height:1.5!important;letter-spacing:0!important;white-space:nowrap!important;
+  word-break:keep-all!important;overflow:visible!important;text-overflow:clip!important;
+}
+.site .header .cart-trigger svg{flex:0 0 19px!important}
+.site .header .cart-trigger i{z-index:2}
+.site .header .favorite-header-trigger{flex:0 0 42px!important}
+@media(max-width:760px){
+ .site .header .head-actions{gap:7px!important}
+ .site .header .cart-trigger{width:100px!important;min-width:100px!important;max-width:100px!important;flex-basis:100px!important;min-height:44px!important;padding:7px 10px!important;gap:7px!important}
+ .site .header .cart-trigger-label{font-size:13px!important;min-width:34px!important}
+ .site .header .favorite-header-trigger{flex:0 0 38px!important}
+}
+@media(max-width:380px){
+ .site .header .cart-trigger{width:94px!important;min-width:94px!important;max-width:94px!important;flex-basis:94px!important;gap:5px!important;padding-inline:8px!important}
+ .site .header .cart-trigger-label{font-size:12px!important;min-width:32px!important}
+}
+
+/* Give each action a clear hierarchy instead of making every button identical */
+.site .hero-cta{background:linear-gradient(135deg,#c6ad7a,#ad9462)!important;color:#fffdf8!important;border-color:rgba(255,255,255,.45)!important;box-shadow:0 9px 22px rgba(173,148,98,.22)!important}
+.site .hero-cta:hover{background:linear-gradient(135deg,#b69c6a,#967d4f)!important}
+.site .hero-whatsapp-cta{border:1px solid rgba(104,116,91,.35)!important;background:rgba(255,253,248,.78)!important;color:#53634b!important;border-radius:999px!important;transition:transform .22s,background .22s,box-shadow .22s!important}
+.site .hero-whatsapp-cta:hover{transform:translateY(-2px)!important;background:#f0f3eb!important;box-shadow:0 8px 20px rgba(81,72,62,.1)!important}
+.site .quick-add{background:linear-gradient(135deg,#fffdf8,#f0ece3)!important;color:#59664f!important;border:1px solid #c9b98e!important;box-shadow:0 4px 13px rgba(81,72,62,.08)!important}
+.site .quick-add:hover{background:#e9eee3!important;color:#46563e!important}
+.site .product-modal-add,.site .cart-drawer .primary{background:linear-gradient(135deg,#59694f,#3f5239)!important;color:#fff!important}
+.site .cart-drawer .outline{background:transparent!important;color:#625a4e!important;border:1px solid #d9cdbb!important}
+.site .mobile-cart-reopen{min-width:104px!important;justify-content:center!important;white-space:nowrap!important}
+.site .mobile-cart-reopen span{font-size:13px!important;font-weight:800!important;line-height:1.5!important;white-space:nowrap!important;word-break:keep-all!important}
+@media(prefers-reduced-motion:reduce){.site .hero-cta,.site .hero-whatsapp-cta,.site .quick-add{transition:none!important}}
