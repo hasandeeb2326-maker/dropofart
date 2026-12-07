@@ -611,26 +611,14 @@ export default function App(){
         <h2>{lang==='ar'?'تفاصيل صغيرة… لمناسبات كبيرة':'Little details for meaningful moments'}</h2>
         <p>{lang==='ar'?'من هدية بسيطة إلى ذكرى تبقى، اكتشفي اللمسة المناسبة.':'From a thoughtful gift to a keepsake, find a detail that feels just right.'}</p>
       </div>
-      <div className="occasion-guide-grid">
-        <button type="button" className="occasion-tile" onClick={()=>{setCategory('الهدايا المخصصة');document.getElementById('shop')?.scrollIntoView({behavior:'smooth'});}}>
-          <span className="occasion-number">01</span><span className="occasion-symbol">✳</span>
-          <b>{lang==='ar'?'هدايا تشبه أصحابها':'Gifts with a personal touch'}</b>
-          <small>{lang==='ar'?'لأن أجمل هدية فيها تفصيل منك.':'A thoughtful detail makes a gift memorable.'}</small>
-          <i>{lang==='ar'?'اكتشفي الهدايا':'Explore gifts'} <ArrowLeft size={15}/></i>
-        </button>
-        <button type="button" className="occasion-tile" onClick={()=>{setCategory('توزيعات الأعراس والخطوبة');document.getElementById('shop')?.scrollIntoView({behavior:'smooth'});}}>
-          <span className="occasion-number">02</span><span className="occasion-symbol">◇</span>
-          <b>{lang==='ar'?'لحظات الفرح والمناسبات':'Celebrations & keepsakes'}</b>
-          <small>{lang==='ar'?'توزيعات وتفاصيل تخلّي الذكرى أقرب.':'Small keepsakes for days worth remembering.'}</small>
-          <i>{lang==='ar'?'شاهدي التوزيعات':'Explore favours'} <ArrowLeft size={15}/></i>
-        </button>
-        <button type="button" className="occasion-tile" onClick={()=>{setCategory('ديكورات المنزل');document.getElementById('shop')?.scrollIntoView({behavior:'smooth'});}}>
-          <span className="occasion-number">03</span><span className="occasion-symbol">⌂</span>
-          <b>{lang==='ar'?'لمسة فنية للبيت':'An artistic touch for home'}</b>
-          <small>{lang==='ar'?'قطع تضيف دفئاً وشخصية لمساحتك.':'Handmade accents that bring warmth to a space.'}</small>
-          <i>{lang==='ar'?'اكتشفي الديكور':'Explore décor'} <ArrowLeft size={15}/></i>
-        </button>
-      </div>
+      <div className="occasion-guide-grid">{[
+          ['birthday','عيد ميلاد','Birthday'],['engagement','خطوبة','Engagement'],['wedding','زواج','Wedding'],['newborn','مولود جديد','New baby'],
+          ['new-home','بيت جديد','New home'],['loved-one','لشخص عزيز','Someone special'],['religious','مناسبات دينية','Religious occasions'],['personal','هدية شخصية','Personal gift']
+        ].map(([key,ar,enLabel],index)=><button type="button" className={'occasion-tile'+(selectedOccasion===key?' is-selected':'')} key={key} onClick={()=>{setSelectedOccasion(key);setShowFavorites(false);setCategory('الكل');document.getElementById('shop')?.scrollIntoView({behavior:'smooth'});}}>
+          <span className="occasion-number">{String(index+1).padStart(2,'0')}</span><span className="occasion-symbol">✧</span>
+          <b>{lang==='ar'?ar:enLabel}</b><small>{lang==='ar'?'اكتشفي القطع التي تم تحديدها لهذه المناسبة.':'Explore products tagged for this occasion.'}</small>
+          <i>{lang==='ar'?'اكتشفي القطع':'Explore pieces'} <ArrowLeft size={15}/></i>
+        </button>)}</div>
     </section>
 
     <section className="story" id="story" data-reveal>
