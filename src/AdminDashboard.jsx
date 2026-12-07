@@ -841,9 +841,9 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
             <p className="admin-account-help">{tx("لن تتغير صلاحيات المالكة، ولا يمكن لأي حساب آخر فتح لوحة الإدارة.","Owner permissions remain protected. Other accounts cannot access the dashboard.")}</p>
           </div>
           <div className="admin-panel admin-backup-panel">
-            <div className="admin-panel-head"><div><h2><FileDown size={18}/> نسخة احتياطية للمتجر</h2><p>نزّلي ملفاً يحتوي على المنتجات والطلبات والتقييمات والصور المسجلة والمبيعات والإعدادات.</p></div></div>
+            <div className="admin-panel-head"><div><h2><FileDown size={18}/> نسخة احتياطية للمتجر</h2><p>نزّلي ملف بيانات يشمل المنتجات والطلبات والتقييمات والمبيعات والإعدادات ومسارات الصور المرتبطة.</p></div></div>
             <button type="button" className="admin-primary" onClick={exportStoreBackup} disabled={busy}><FileDown size={16}/> تنزيل نسخة JSON</button>
-            <p className="admin-account-help">ملف النسخة يحتوي على بيانات زبائن وطلبات خاصة. احتفظي به في مكان آمن ولا تشاركيه علناً.</p>
+            <p className="admin-account-help">الملف لا يحتوي على ملفات الصور والفيديو نفسها؛ تبقى محفوظة في التخزين. ويحتوي على بيانات زبائن وطلبات خاصة، فاحتفظي به في مكان آمن ولا تشاركيه علناً.</p>
           </div>
           <div className="admin-security-note"><LockKeyhole/><div><b>حساب المالكة محمي</b><p>لا يمكن إنشاء حساب جديد من هذه الصفحة؛ الرمز وحده لا يمنح صلاحية الإدارة إلا للحساب المصرّح له.</p></div></div>
         </section>}
