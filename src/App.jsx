@@ -210,11 +210,11 @@ export default function App(){
       localStorage.setItem('doa-owner-email',address);
       const {error}=await supabase.auth.signInWithOtp({
         email:address,
-        options:{shouldCreateUser:false}
+        options:{shouldCreateUser:false,emailRedirectTo:ADMIN_REDIRECT_URL}
       });
       if(error)throw error;
-      setOtpSent(true);
-      setNotice('تم إرسال رمز تحقق إلى بريد المالكة. أدخلي الرمز هنا لإكمال الدخول.');
+      setOtpSent(false);
+      setNotice('تم إرسال رابط الدخول إلى بريد المالكة. افتحي الرسالة واضغطي الرابط للعودة إلى لوحة التحكم.');
     }catch(error){
       const detail=String(error?.message||'');
       if(/unexpected_failure|500|smtp|email/i.test(detail)) setNotice('تعذّر إرسال رابط التفعيل لأن إعداد خادم البريد في Supabase فيه خطأ. يلزم تصحيح SMTP قبل أن يعمل التفعيل أو استعادة كلمة المرور.');
