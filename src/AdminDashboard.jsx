@@ -280,7 +280,7 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
     }
     setBusy(false);
     if (error) setNotice('تعذّر حذف الصورة: ' + error.message);
-    else { setNotice('تم حذف الصورة.'); await refresh(); await loadProducts?.(); }
+    else { setEditingImages(rows => { const next = rows.filter(row => row.id !== image.id); if (image.is_main && next[0]) next[0] = { ...next[0], is_main: true }; return next.map((row, index) => ({ ...row, sort_order: index })); }); setNotice('تم حذف الصورة.'); await refresh(); await loadProducts?.(); }
   }
 
   async function saveDirectSale(e) {
