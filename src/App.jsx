@@ -672,7 +672,7 @@ export default function App(){
         <div className="review-rating-field"><span>{lang==='ar'?'تقييمك':'Your rating'}</span><div>{[1,2,3,4,5].map(star=><button type="button" key={star} onClick={()=>setReviewForm(f=>({...f,rating:star}))} aria-label={star+' stars'}><Star size={24} fill={reviewForm.rating>=star?'currentColor':'none'}/></button>)}</div></div>
         <label>{lang==='ar'?'اكتبي رأيك':'Your review'}<textarea required minLength="5" maxLength="2000" rows="4" value={reviewForm.comment} onChange={e=>setReviewForm(f=>({...f,comment:e.target.value}))}/></label>
         <label>{lang==='ar'?'صورة للقطعة (اختياري)':'Product photo (optional)'}<input type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>setReviewFile(e.target.files?.[0]||null)}/></label>
-        {reviewFile&&<label className="review-share-gallery"><input type="checkbox" checked={reviewForm.share_to_gallery} onChange={e=>setReviewForm(f=>({...f,share_to_gallery:e.target.checked}))}/>{lang==='ar'?'أسمح بعرض الصورة في معرض «قطرة فن ببيوتكم» بعد الموافقة':'I allow this photo to appear in the customer gallery after approval'}</label>}
+        {reviewFile&&<label className="review-share-gallery"><input type="checkbox" checked={reviewForm.share_to_gallery} onChange={e=>setReviewForm(f=>({...f,share_to_gallery:e.target.checked}))}/>{lang==='ar'?'أسمح بعرض الصورة في معرض «قطرة فن في منازلكم» بعد الموافقة':'I allow this photo to appear in the customer gallery after approval'}</label>}
         <input className="customer-honeypot" tabIndex="-1" autoComplete="off" value={websiteTrap} onChange={e=>setWebsiteTrap(e.target.value)} aria-hidden="true"/>
         <button className="primary" disabled={reviewBusy}>{reviewBusy?(lang==='ar'?'جارٍ الإرسال…':'Sending…'):(lang==='ar'?'إرسال التقييم':'Submit review')}</button>
         {reviewNotice&&<p className="customer-form-notice" role="status">{reviewNotice}</p>}
@@ -680,7 +680,7 @@ export default function App(){
       </form>
     </section>
     <section className="customer-gallery-section" id="customer-gallery" data-reveal>
-      <div className="customer-section-heading"><span className="eyebrow">{lang==='ar'?'من بيوتكم':'FROM YOUR HOMES'}</span><h2>{lang==='ar'?'قطرة فن ببيوتكم ❤️':'Drop of Art in your homes ❤️'}</h2><p>{lang==='ar'?'صور حقيقية من زبائننا، بعد استلام القطع.':'Real customer photos shared after receiving their pieces.'}</p></div>
+      <div className="customer-section-heading"><span className="eyebrow">{lang==='ar'?'من بيوتكم':'FROM YOUR HOMES'}</span><h2>{lang==='ar'?'قطرة فن في منازلكم ❤️':'Drop of Art in your homes ❤️'}</h2><p>{lang==='ar'?'صور حقيقية من زبائننا، بعد استلام القطع.':'Real customer photos shared after receiving their pieces.'}</p></div>
       <div className="customer-gallery-grid">{customerGallery.map(item=><article key={item.id}><img src={item.image_url} loading="lazy" alt={item.caption||'Drop of Art customer photo'}/><div>{item.customer_name&&<b>{item.customer_name}</b>}{item.caption&&<p>{item.caption}</p>}</div></article>)}</div>
       <form className="customer-gallery-form" onSubmit={submitGallery}>
         <h3>{lang==='ar'?'شاركونا صورة قطعتكم في بيتكم':'Share your piece at home'}</h3>
@@ -704,7 +704,7 @@ export default function App(){
           <small className="studio-response-note">{lang==='ar'?'تواصُل مباشر وبسيط عبر واتساب':'A simple, direct conversation on WhatsApp'}</small>
         </div>
         <div className="studio-journey">
-          <article className="studio-step"><span>01</span><div><b>{lang==='ar'?'شارِكينا الفكرة':'Share your idea'}</b><p>{lang==='ar'?'أخبرينا عن المناسبة أو القطعة التي تتخيلينها.':'Tell us about the occasion or the piece you imagine.'}</p></div></article>
+          <article className="studio-step"><span>01</span><div><b>{lang==='ar'?'شارِكينا فكرتك':'Share your idea'}</b><p>{lang==='ar'?'أخبرينا عن المناسبة أو القطعة التي تتخيلينها.':'Tell us about the occasion or the piece you imagine.'}</p></div></article>
           <article className="studio-step"><span>02</span><div><b>{lang==='ar'?'نرسم التفاصيل معاً':'Shape the details together'}</b><p>{lang==='ar'?'نناقش الألوان والخامات والمقاس واللمسات الخاصة.':'We discuss colours, materials, size and personal touches.'}</p></div></article>
           <article className="studio-step"><span>03</span><div><b>{lang==='ar'?'نبدأ بصناعة حكايتك':'We create your piece'}</b><p>{lang==='ar'?'بعد الاتفاق على التفاصيل، نبدأ بتحضير قطعتك بعناية.':'Once the details are agreed, we carefully begin making your piece.'}</p></div></article>
           <div className="studio-note"><Sparkles size={17}/><span>{lang==='ar'?'تبدأ كل قطعة مخصصة بحوار، لا بنموذج طويل.':'Every custom piece starts with a conversation, not a long form.'}</span></div>
@@ -723,7 +723,7 @@ export default function App(){
           <label>{lang==='ar'?'الاسم أو العبارة على القطعة':'Name or wording on the piece'}<input value={customForm.wording} onChange={e=>setCustomForm(v=>({...v,wording:e.target.value}))}/></label>
           <label>{lang==='ar'?'التاريخ المطلوب':'Needed by date'}<input type="date" value={customForm.date} onChange={e=>setCustomForm(v=>({...v,date:e.target.value}))}/></label>
           <label>{lang==='ar'?'الميزانية التقريبية':'Approximate budget'}<input value={customForm.budget} onChange={e=>setCustomForm(v=>({...v,budget:e.target.value}))} placeholder="$…"/></label>
-          <label className="custom-design-full">{lang==='ar'?'احكي لنا عن فكرتك':'Tell us about your idea'}<textarea required minLength="5" rows="4" value={customForm.idea} onChange={e=>setCustomForm(v=>({...v,idea:e.target.value}))}/></label>
+          <label className="custom-design-full">{lang==='ar'?'أخبرينا عن فكرتك':'Tell us about your idea'}<textarea required minLength="5" rows="4" value={customForm.idea} onChange={e=>setCustomForm(v=>({...v,idea:e.target.value}))}/></label>
           <label className="custom-design-full">{lang==='ar'?'صورة مرجعية (اختياري)':'Reference image (optional)'}<input type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>setCustomFile(e.target.files?.[0]||null)}/></label>
           <input className="customer-honeypot" tabIndex="-1" autoComplete="off" value={websiteTrap} onChange={e=>setWebsiteTrap(e.target.value)} aria-hidden="true"/>
           <button className="primary custom-design-full" disabled={customBusy}>{customBusy?(lang==='ar'?'جارٍ إرسال الطلب…':'Sending request…'):(lang==='ar'?'إرسال فكرة التصميم':'Send my design idea')} <ArrowLeft size={16}/></button>
