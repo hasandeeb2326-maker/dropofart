@@ -31,8 +31,9 @@ function readableAdminNotice(value) {
 }
 
 
-export default function AdminDashboard({ supabase, session, isOwner, email, setEmail, otpSent, resetLogin, notice, setNotice, busy, setBusy, signInWithGoogle, signInWithEmail, signInWithPassword, setOwnerPassword, needsPasswordSetup, signOut, loadProducts, storePath = '/' }) {
+export default function AdminDashboard({ supabase, session, isOwner, email, setEmail, otpSent, resetLogin, notice, setNotice, busy, setBusy, signInWithGoogle, signInWithEmail, verifyOwnerOtp, signInWithPassword, setOwnerPassword, needsPasswordSetup, signOut, loadProducts, storePath = '/' }) {
   const [section, setSection] = useState('overview');
+  const [ownerOtp, setOwnerOtp] = useState('');
   const [mobileNav, setMobileNav] = useState(false);
   const [adminProducts, setAdminProducts] = useState([]);
   const [selectedFiles, setSelectedFiles] = useState([]);
@@ -373,11 +374,12 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
         <div className="admin-logo-fallback" hidden aria-label="قطرة فن DROP OF ART"><strong>قطرة فن</strong><span>DROP OF ART</span><small>by Hadeel</small></div>
         <span className="admin-kicker">DROP OF ART · PRIVATE SPACE</span>
         <h1>{session && !isOwner ? 'هذا الحساب غير مخوّل' : 'دخول المالكة'}</h1>
-        <p className="admin-login-intro">{session && !isOwner ? 'هذا البريد ليس حساب المالكة المعتمد.' : 'اكتبي بريد المالكة، وسنرسل رابط دخول آمن. بعد فتح الرابط ستظهر لوحة التحكم مباشرة.'}</p>
+        <p className="admin-login-intro">{session && !isOwner ? 'هذا البريد ليس حساب المالكة المعتمد.' : 'أدخلي بريد المالكة، وسنرسل رمز تحقق لمرة واحدة. لا تشاركي الرمز مع أي شخص.'}</p>
         {!session && <form className="admin-email-login" onSubmit={e=>{e.preventDefault();signInWithEmail();}}>
           <label htmlFor="owner-email-login">البريد الإلكتروني</label>
           <input id="owner-email-login" name="email" type="email" autoComplete="email" inputMode="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="البريد الإلكتروني" required />
-          <button className="admin-google-login" type="submit" disabled={busy}><span>{busy?'جارٍ إرسال رابط الدخول…':'إرسال رابط الدخول إلى بريدي'}</span></button>
+          {!otpSent && <button className="admin-google-login" type="submit" disabled={busy}><span>{busy?'جارٍ إرسال رمز التحقق…':'إرسال رمز التحقق إلى بريدي'}</span></button>}
+          {otpSent && <><label htmlFor="owner-otp">رمز التحقق من البريد</label><input id="owner-otp" name="token" inputMode="numeric" autoComplete="one-time-code" value={ownerOtp} onChange={e=>setOwnerOtp(e.target.value)} placeholder="أدخلي الرمز" required/><button className="admin-google-login" type="button" disabled={busy||!ownerOtp.trim()} onClick={()=>verifyOwnerOtp(ownerOtp)}><span>{busy?'جارٍ التحقق…':'تأكيد الرمز والدخول'}</span></button><button type="button" className="admin-text-button" onClick={()=>{setOwnerOtp('');resetLogin();}}>إعادة إرسال الرمز</button></>}
         </form>}
         {notice && <div className="admin-auth-guidance" role="status" aria-live="polite"><span className="admin-auth-guidance-mark" aria-hidden="true">!</span><p className="admin-notice">{readableAdminNotice(notice)}</p></div>}
         <small className="admin-login-foot"><LockKeyhole size={13}/> دخول خاص بحساب المالكة فقط · لا يمكن للحسابات الأخرى إدارة المتجر</small>
