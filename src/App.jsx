@@ -210,16 +210,30 @@ export default function App(){
       localStorage.setItem('doa-owner-email',address);
       const {error}=await supabase.auth.signInWithOtp({
         email:address,
-        options:{emailRedirectTo:ADMIN_REDIRECT_URL,shouldCreateUser:false}
+        options:{shouldCreateUser:false}
       });
       if(error)throw error;
       setOtpSent(true);
-      setNotice('تم إرسال رابط التفعيل الأول إلى بريد المالكة. افتحيه مرة واحدة، ثم أنشئي كلمة مرور للدخول لاحقاً دون بريد.');
+      setNotice('تم إرسال رمز تحقق إلى بريد المالكة. أدخلي الرمز هنا لإكمال الدخول.');
     }catch(error){
       const detail=String(error?.message||'');
       if(/unexpected_failure|500|smtp|email/i.test(detail)) setNotice('تعذّر إرسال رابط التفعيل لأن إعداد خادم البريد في Supabase فيه خطأ. يلزم تصحيح SMTP قبل أن يعمل التفعيل أو استعادة كلمة المرور.');
       else setNotice(detail||'تعذّر إرسال رابط التفعيل. تحققي من إعدادات البريد في Supabase.');
     }finally{setBusy(false);}
+  }
+
+  async function verifyOwnerOtp(token){
+    if(!supabase){setNotice('إعدادات قاعدة البيانات غير مكتملة.');return;}
+    const address=email.trim().toLowerCase();
+    const code=String(token||'').trim().replace(/\\s/g,'');
+    if(!address||!code){setNotice('أدخلي البريد ورمز التحقق.');return;}
+    setBusy(true);setNotice('');
+    try{
+      const {error}=await supabase.auth.verifyOtp({email:address,token:code,type:'email'});
+      if(error)throw error;
+      setOtpSent(false);
+    }catch(error){setNotice('تعذّر التحقق من الرمز: '+(error?.message||'تأكدي من الرمز وحاولي مجدداً.'));}
+    finally{setBusy(false);}
   }
   async function signInWithPassword(password, emailOverride=''){
     if(!supabase){setNotice('إعدادات قاعدة البيانات غير مكتملة.');return;}
@@ -373,7 +387,7 @@ export default function App(){
       setPlacingOrder(false);
     }
   }
-  if(admin)return <Suspense fallback={<main className="admin-login-page"><div className="admin-login-card"><span className="admin-kicker">DROP OF ART</span><h1>جارٍ فتح مساحة المالكة…</h1></div></main>}><AdminDashboard supabase={supabase} session={session} isOwner={isOwner} email={email} setEmail={setEmail} otpSent={otpSent} resetLogin={()=>{setOtpSent(false);setNotice('')}} notice={notice} setNotice={setNotice} busy={busy} setBusy={setBusy} signInWithGoogle={signInWithGoogle} signInWithEmail={signInWithEmail} signInWithPassword={signInWithPassword} setOwnerPassword={setOwnerPassword} needsPasswordSetup={Boolean(session?.user && session.user.user_metadata?.password_login_enabled !== true)} signOut={signOut} loadProducts={loadProducts} storePath={STORE_PATH}/></Suspense>;
+  if(admin)return <Suspense fallback={<main className="admin-login-page"><div className="admin-login-card"><span className="admin-kicker">DROP OF ART</span><h1>جارٍ فتح مساحة المالكة…</h1></div></main>}><AdminDashboard supabase={supabase} session={session} isOwner={isOwner} email={email} setEmail={setEmail} otpSent={otpSent} resetLogin={()=>{setOtpSent(false);setNotice('')}} notice={notice} setNotice={setNotice} busy={busy} setBusy={setBusy} signInWithGoogle={signInWithGoogle} signInWithEmail={signInWithEmail} verifyOwnerOtp={verifyOwnerOtp} signInWithPassword={signInWithPassword} setOwnerPassword={setOwnerPassword} needsPasswordSetup={Boolean(session?.user && session.user.user_metadata?.password_login_enabled !== true)} signOut={signOut} loadProducts={loadProducts} storePath={STORE_PATH}/></Suspense>;
   return <div className="site" dir={direction} lang={lang}>
     {introVisible&&<div className="doa-intro-loader" role="status" aria-label="DROP OF ART"><img src={BASE_PATH + '/drop-of-art-logo-v2.webp'} alt=""/><span>DROP OF ART</span><i/></div>}
     <span className="doa-cursor" aria-hidden="true"/>
