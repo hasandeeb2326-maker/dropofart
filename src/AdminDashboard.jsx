@@ -40,6 +40,78 @@ async function prepareProductImage(file) {
   } finally { bitmap.close?.(); }
 }
 
+
+function base64Utf8(value) {
+  const bytes = new TextEncoder().encode(String(value));
+  let binary = '';
+  for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+  return btoa(binary);
+}
+function productImageStoragePath(productId, file, index) {
+  const source = [file.name, file.size, file.lastModified, index].join('|');
+  let hash = 2166136261;
+  for (let i = 0; i < source.length; i++) { hash ^= source.charCodeAt(i); hash = Math.imul(hash, 16777619); }
+  const safeName = file.name.toLowerCase().replace(/[^a-z0-9._-]+/g, '-').slice(-64) || 'product-image';
+  return productId + '/' + (hash >>> 0).toString(16) + '-' + safeName;
+}
+async function uploadProductImageResumable({ supabase, file, path, onProgress }) {
+  const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+  if (sessionError || !session?.access_token) throw new Error('انتهت جلسة الإدارة. سجّلي الدخول مجدداً ثم أعيدي المحاولة.');
+  const projectRef = new URL(supabase.supabaseUrl).hostname.split('.')[0];
+  const endpoint = 'https://' + projectRef + '.storage.supabase.co/storage/v1/upload/resumable';
+  const resumeKey = 'doa-tus:' + path + ':' + file.size + ':' + file.lastModified;
+  const headers = { authorization: 'Bearer ' + session.access_token, apikey: supabase.supabaseKey, 'Tus-Resumable': '1.0.0' };
+  const metadata = [['bucketName','product-images'],['objectName',path],['contentType',file.type || 'image/jpeg'],['cacheControl','31536000']]
+    .map(([key,value]) => key + ' ' + base64Utf8(value)).join(',');
+  const wait = ms => new Promise(resolve => window.setTimeout(resolve,ms));
+  const createUpload = async () => {
+    const response = await fetch(endpoint,{method:'POST',headers:{...headers,'Upload-Length':String(file.size),'Upload-Metadata':metadata,'x-upsert':'true'}});
+    if(!response.ok) throw new Error('تعذّر بدء رفع الصورة ('+response.status+'): '+(await response.text()).slice(0,160));
+    const location=response.headers.get('Location');
+    if(!location) throw new Error('لم يُرجع التخزين رابط جلسة الرفع.');
+    const url=new URL(location,endpoint).toString();
+    try{sessionStorage.setItem(resumeKey,url);}catch{}
+    return url;
+  };
+  const getOffset=async url=>{
+    const response=await fetch(url,{method:'HEAD',headers});
+    if(!response.ok)return {invalid:true,status:response.status};
+    return {offset:Number(response.headers.get('Upload-Offset')||0)};
+  };
+  let uploadUrl=null;
+  try{uploadUrl=sessionStorage.getItem(resumeKey);}catch{}
+  if(uploadUrl){
+    const head=await getOffset(uploadUrl);
+    if(head.invalid){try{sessionStorage.removeItem(resumeKey);}catch{} uploadUrl=null;}
+    else onProgress(Math.min(file.size,head.offset),file.size);
+  }
+  if(!uploadUrl)uploadUrl=await createUpload();
+  let offset=0, failures=0;
+  const chunkSize=6*1024*1024;
+  while(offset<file.size){
+    const head=await getOffset(uploadUrl);
+    if(head.invalid){
+      if(head.status===404||head.status===410){try{sessionStorage.removeItem(resumeKey);}catch{} uploadUrl=await createUpload();offset=0;}
+      else throw new Error('تعذّر استكمال جلسة رفع الصورة ('+head.status+').');
+    }else offset=head.offset;
+    if(offset>=file.size)break;
+    try{
+      const chunk=file.slice(offset,Math.min(offset+chunkSize,file.size));
+      const response=await fetch(uploadUrl,{method:'PATCH',headers:{...headers,'Upload-Offset':String(offset),'Content-Type':'application/offset+octet-stream'},body:chunk});
+      if(response.status===204){offset=Number(response.headers.get('Upload-Offset')||(offset+chunk.size));failures=0;onProgress(Math.min(file.size,offset),file.size);}
+      else if(response.status===409){failures++;}
+      else throw new Error('فشل رفع جزء من الصورة ('+response.status+'): '+(await response.text()).slice(0,160));
+    }catch(error){
+      failures++;
+      if(failures>5)throw new Error(error?.message||'انقطع الاتصال بعد عدة محاولات. أعيدي المحاولة لاستكمال الرفع.');
+      await wait([1000,2000,4000,8000,12000][failures-1]);
+    }
+  }
+  onProgress(file.size,file.size);
+  try{sessionStorage.removeItem(resumeKey);}catch{}
+  return path;
+}
+
 function readableAdminNotice(value) {
   const fallback = 'حدث خطأ غير متوقع. تحققي من الاتصال وحاولي مرة أخرى.';
   if (typeof value === 'string') {
@@ -71,6 +143,7 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
   const [adminProducts, setAdminProducts] = useState([]);
   const [selectedFiles, setSelectedFiles] = useState([]);
   const [selectedMainIndex, setSelectedMainIndex] = useState(-1);
+  const [uploadQueue, setUploadQueue] = useState([]);
   const [filePreviews, setFilePreviews] = useState([]);
   const [editingImages, setEditingImages] = useState([]);
   const [orders, setOrders] = useState([]);
@@ -412,9 +485,10 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
     }
     if (selectedFiles.length === 0 && editingImages.length === 0) setSelectedMainIndex(0);
     setSelectedFiles(current => {
-      const next = [...current, ...incoming].slice(0, 20);
-      if (current.length + incoming.length > 20) setNotice('الحد الأقصى 20 صورة للقطعة الواحدة.');
-      return next;
+      const accepted = incoming.slice(0, Math.max(0, 200 - editingImages.length - current.length));
+      if (accepted.length < incoming.length) setNotice('الحد الأقصى 200 صورة للقطعة الواحدة. أضيفي الباقي بعد حفظ هذه الدفعة.');
+      setUploadQueue(queue => [...queue, ...accepted.map((file,index)=>({id:[file.name,file.size,file.lastModified,current.length+index].join('|'),name:file.name,status:'waiting',progress:0,error:''}))]);
+      return [...current, ...accepted];
     });
   }
 
@@ -429,7 +503,9 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
   }
 
   function removeSelectedImage(index) {
+    const removed = selectedFiles[index];
     setSelectedFiles(current => current.filter((_, i) => i !== index));
+    setUploadQueue(queue => queue.filter(item => !(item.name === removed?.name && item.status !== 'done')));
     setSelectedMainIndex(main => main === index ? (selectedFiles.length > 1 ? 0 : -1) : main > index ? main - 1 : main);
   }
 
@@ -445,13 +521,13 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
   function resetForm() {
     setEditing(null);
     setForm({ ...blankForm(), category: activeCategories[0]?.name_ar || categoriesFallback[0] });
-    setSelectedFiles([]);setSelectedMainIndex(-1);setEditingImages([]);
+    setSelectedFiles([]);setSelectedMainIndex(-1);setEditingImages([]);setUploadQueue([]);
   }
 
   function editProduct(p) {
     setEditing(p.id);
     setForm({ name_ar: p.name_ar || '', name_en: p.name_en || '', description_ar: p.description_ar || '', description_en: p.description_en || '', material_ar: p.material_ar || '', material_en: p.material_en || '', dimensions_ar: p.dimensions_ar || '', dimensions_en: p.dimensions_en || '', care_ar: p.care_ar || '', care_en: p.care_en || '', handmade_note_ar: p.handmade_note_ar || '', handmade_note_en: p.handmade_note_en || '', production_time_ar: p.production_time_ar || '', production_time_en: p.production_time_en || '', color_options: Array.isArray(p.color_options)?p.color_options.join(', '):'', is_featured: Boolean(p.is_featured), occasions: Array.isArray(p.occasions)?p.occasions:[], price: String(p.price ?? ''), discount_price: String(p.discount_price ?? ''), stock_quantity: String(p.stock_quantity ?? 0), category: p.category || categoriesFallback[0], image_url: '', allow_personalization: Boolean(p.allow_personalization), personalization_label: p.personalization_label || '', is_available: p.is_available !== false, status: p.status || 'draft' });
-    setSelectedFiles([]);setSelectedMainIndex(-1);setEditingImages(p.product_images || []);
+    setSelectedFiles([]);setSelectedMainIndex(-1);setEditingImages(p.product_images || []);setUploadQueue([]);
     setSection('products');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -462,7 +538,7 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
     if (!form.name_ar.trim() || Number(form.price) < 0 || Number(form.stock_quantity) < 0) {
       setNotice('يرجى إدخال اسم المنتج والسعر والكمية بصورة صحيحة.'); return;
     }
-    if (selectedFiles.length > 20) { setNotice('الحد الأقصى 20 صورة للقطعة الواحدة.'); return; }
+    if (editingImages.length + selectedFiles.length > 200) { setNotice('الحد الأقصى 200 صورة للقطعة الواحدة.'); return; }
     const validFiles = selectedFiles.filter(file => ['image/jpeg','image/png','image/webp'].includes(file.type) && file.size <= 15 * 1024 * 1024);
     if (validFiles.length !== selectedFiles.length) {
       setNotice('الصور المقبولة JPG أو PNG أو WebP، وبحد أقصى 15MB قبل الضغط.'); return;
@@ -503,38 +579,58 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
         : await supabase.from('products').insert(payload).select('id').single();
       if (result.error) throw new Error('لم يتم حفظ المنتج: ' + result.error.message);
 
+      setEditing(result.data.id);
       if (editingImages.length) {
-        const orderResults = await Promise.all(editingImages.map((image, index) => supabase.from('product_images').update({ sort_order: index }).eq('id', image.id)));
-        const orderError = orderResults.find(item => item.error)?.error;
-        if (orderError) throw new Error('تم حفظ بيانات القطعة لكن تعذّر حفظ ترتيب الصور: ' + orderError.message);
+        const orderResults = await Promise.all(editingImages.map((image,index)=>supabase.from('product_images').update({sort_order:index}).eq('id',image.id)));
+        const orderError=orderResults.find(item=>item.error)?.error;
+        if(orderError)throw new Error('تم حفظ بيانات القطعة لكن تعذّر حفظ ترتيب الصور: '+orderError.message);
       }
-      const preparedFiles = [];
-      for (const file of validFiles) preparedFiles.push(await prepareProductImage(file));
-      if (selectedMainIndex >= 0 && editingImages.length) {
-        const { error: clearMainError } = await supabase.from('product_images').update({ is_main: false }).eq('product_id', result.data.id);
-        if (clearMainError) throw new Error('تعذّر تحديث الصورة الرئيسية: ' + clearMainError.message);
+      if(selectedMainIndex>=0&&editingImages.length){
+        const {error:clearMainError}=await supabase.from('product_images').update({is_main:false}).eq('product_id',result.data.id);
+        if(clearMainError)throw new Error('تعذّر تحديث الصورة الرئيسية: '+clearMainError.message);
       }
-      const imageRows = [];
-      for (const [index, file] of preparedFiles.entries()) {
-        const safeName = file.name.toLowerCase().replace(/[^a-z0-9._-]+/g, '-').slice(-70) || 'product-image.webp';
-        const path = `${result.data.id}/${Date.now()}-${index}-${safeName}`;
-        const uploaded = await supabase.storage.from('product-images').upload(path, file, {
-          cacheControl: '3600', upsert: false, contentType: file.type
-        });
-        if (uploaded.error) throw new Error('حُفظت بيانات القطعة لكن تعذّر رفع إحدى الصور: ' + uploaded.error.message);
-        const publicUrl = supabase.storage.from('product-images').getPublicUrl(uploaded.data.path).data.publicUrl;
-        imageRows.push({
-          product_id: result.data.id, url: publicUrl, storage_path: uploaded.data.path,
-          is_main: selectedMainIndex >= 0 ? index === selectedMainIndex : editingImages.length === 0 && index === 0,
-          sort_order: editingImages.length + index
-        });
-      }
-      if (form.image_url.trim() && !validFiles.length) {
-        imageRows.push({ product_id: result.data.id, url: form.image_url.trim(), storage_path: null, is_main: editingImages.length === 0, sort_order: editingImages.length });
-      }
-      if (imageRows.length) {
-        const { error: imageError } = await supabase.from('product_images').insert(imageRows);
-        if (imageError) throw new Error('حُفظت بيانات القطعة لكن تعذّر ربط صورها: ' + imageError.message);
+      const jobs=validFiles.map((file,index)=>({file,index,id:[file.name,file.size,file.lastModified,index].join('|')}));
+      let nextJob=0;
+      const failures=[];
+      const updateQueueItem=(id,patch)=>setUploadQueue(queue=>queue.map(item=>item.id===id?{...item,...patch}:item));
+      const uploadWorker=async()=>{
+        while(true){
+          const jobIndex=nextJob++;
+          if(jobIndex>=jobs.length)return;
+          const {file,index,id}=jobs[jobIndex];
+          updateQueueItem(id,{status:'preparing',progress:0,error:''});
+          try{
+            const prepared=await prepareProductImage(file);
+            const path=productImageStoragePath(result.data.id,file,index);
+            const {data:existingImage,error:existingError}=await supabase.from('product_images').select('id').eq('storage_path',path).maybeSingle();
+            if(existingError)throw existingError;
+            const isMain=selectedMainIndex>=0?index===selectedMainIndex:editingImages.length===0&&index===0;
+            if(existingImage){
+              const {error}=await supabase.from('product_images').update({is_main:isMain,sort_order:editingImages.length+index}).eq('id',existingImage.id);
+              if(error)throw error;
+              updateQueueItem(id,{status:'done',progress:100,error:''});
+              continue;
+            }
+            updateQueueItem(id,{status:'uploading',progress:0});
+            await uploadProductImageResumable({supabase,file:prepared,path,onProgress:(sent,total)=>updateQueueItem(id,{status:'uploading',progress:total?Math.round(sent/total*100):0})});
+            const publicUrl=supabase.storage.from('product-images').getPublicUrl(path).data.publicUrl;
+            const {data:insertedImage,error:insertError}=await supabase.from('product_images').insert({
+              product_id:result.data.id,url:publicUrl,storage_path:path,is_main:isMain,sort_order:editingImages.length+index
+            }).select('id,url,storage_path,is_main,sort_order').single();
+            if(insertError)throw new Error('اكتمل رفع الصورة لكن تعذّر ربطها بالمنتج: '+insertError.message);
+            setEditingImages(rows=>[...rows,insertedImage]);
+            updateQueueItem(id,{status:'done',progress:100,error:''});
+          }catch(error){
+            failures.push(error);
+            updateQueueItem(id,{status:'failed',error:error?.message||'فشل رفع الصورة.'});
+          }
+        }
+      };
+      if(jobs.length)await Promise.all(Array.from({length:Math.min(2,jobs.length)},()=>uploadWorker()));
+      if(failures.length)throw new Error('تم رفع '+(jobs.length-failures.length)+' من '+jobs.length+' صورة. بقيت '+failures.length+' صور فاشلة؛ اضغطي «إعادة محاولة الصور الفاشلة» لاستكمالها من دون إعادة رفع الصور المكتملة.');
+      if(form.image_url.trim()&&!validFiles.length&&editingImages.length===0){
+        const {error:imageError}=await supabase.from('product_images').insert({product_id:result.data.id,url:form.image_url.trim(),storage_path:null,is_main:true,sort_order:0});
+        if(imageError)throw new Error('حُفظ المنتج لكن تعذّر ربط رابط الصورة: '+imageError.message);
       }
 
       setNotice(editing ? 'تم تحديث القطعة وصورها بنجاح.' : 'تمت إضافة القطعة بنجاح.');
