@@ -410,9 +410,9 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
     if (incoming.some(file => !['image/jpeg','image/png','image/webp'].includes(file.type) || file.size > 15 * 1024 * 1024)) {
       setNotice('اختاري صور JPG أو PNG أو WebP، وحجم الصورة الواحدة حتى 15MB قبل الضغط.'); return;
     }
+    if (selectedFiles.length === 0 && editingImages.length === 0) setSelectedMainIndex(0);
     setSelectedFiles(current => {
       const next = [...current, ...incoming].slice(0, 20);
-      if (current.length === 0 && editingImages.length === 0 && next.length) setSelectedMainIndex(0);
       if (current.length + incoming.length > 20) setNotice('الحد الأقصى 20 صورة للقطعة الواحدة.');
       return next;
     });
@@ -430,7 +430,7 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
 
   function removeSelectedImage(index) {
     setSelectedFiles(current => current.filter((_, i) => i !== index));
-    setSelectedMainIndex(main => main === index ? -1 : main > index ? main - 1 : main);
+    setSelectedMainIndex(main => main === index ? (selectedFiles.length > 1 ? 0 : -1) : main > index ? main - 1 : main);
   }
 
   function moveSavedImage(index, direction) {
@@ -508,7 +508,8 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
         const orderError = orderResults.find(item => item.error)?.error;
         if (orderError) throw new Error('تم حفظ بيانات القطعة لكن تعذّر حفظ ترتيب الصور: ' + orderError.message);
       }
-      const preparedFiles = await Promise.all(validFiles.map(prepareProductImage));
+      const preparedFiles = [];
+      for (const file of validFiles) preparedFiles.push(await prepareProductImage(file));
       if (selectedMainIndex >= 0 && editingImages.length) {
         const { error: clearMainError } = await supabase.from('product_images').update({ is_main: false }).eq('product_id', result.data.id);
         if (clearMainError) throw new Error('تعذّر تحديث الصورة الرئيسية: ' + clearMainError.message);
