@@ -1588,3 +1588,14 @@ footer>p{color:#E2D2B9;font:italic 20px 'Cormorant Garamond','Tajawal',serif}
 .admin-app .finance-row>strong{white-space:nowrap}
 @media(max-width:950px){.admin-app .finance-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-app .finance-columns{grid-template-columns:1fr}}
 @media(max-width:560px){.admin-app .finance-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.admin-app .finance-metrics article{padding:13px 10px}.admin-app .finance-metrics b{font-size:20px}.admin-app .finance-page>.admin-page-title{align-items:stretch;flex-direction:column}.admin-app .finance-page>.admin-page-title>label{justify-content:space-between}.admin-app .finance-form>.admin-panel-head{padding:15px 14px 3px}.admin-app .finance-form>label{margin-inline:14px}.admin-app .finance-form>.admin-primary,.admin-app .finance-form>b{margin-inline:14px}.admin-app .finance-row{padding:11px 12px;gap:8px}}
+
+
+/* Bilingual owner dashboard and refined micro-interactions */
+.admin-toolbar-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.admin-language-toggle{min-height:40px;padding:0 13px;border:1px solid #ded5c8;border-radius:9px;background:#fff;color:#51483e;font:inherit;font-size:11px;font-weight:700;cursor:pointer;transition:background .22s ease,border-color .22s ease,transform .22s ease}
+.admin-language-toggle:hover{background:#f3efe7;border-color:#bda77f;transform:translateY(-1px)}
+.admin-app button,.admin-app a{transition:transform .2s ease,background-color .2s ease,border-color .2s ease,box-shadow .2s ease}
+.admin-app button:active{transform:translateY(1px)}
+.admin-app[dir="ltr"] .admin-side-brand,.admin-app[dir="ltr"] .admin-side-nav button,.admin-app[dir="ltr"] .admin-owner,.admin-app[dir="ltr"] .admin-toolbar>div{text-align:left}
+.admin-app[dir="ltr"] .finance-form>label{text-align:left}
+@media(max-width:760px){.admin-toolbar-actions{margin-inline-start:auto}.admin-language-toggle{min-height:38px;padding-inline:10px}.admin-app .admin-toolbar{flex-wrap:wrap}}
