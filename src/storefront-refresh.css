@@ -1502,3 +1502,10 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
  .product-modal-description{font-size:12px}
 }
 @media(prefers-reduced-motion:reduce){.product-modal-main img{transition:none}}
+
+
+/* Secure second-owner invitation card */
+.admin-owner-invite-panel{border-color:rgba(198,173,122,.42);background:linear-gradient(140deg,#fffdf9,#f4efe5)}
+.admin-owner-invite-address{display:inline-flex;align-items:center;min-height:44px;margin:4px 0 10px;padding:0 15px;border:1px solid #e5ddd1;border-radius:10px;background:#fff;color:#51483e;font-size:13px;letter-spacing:.02em}
+.admin-owner-invite-notice{margin:14px 0 0;padding:12px 14px;border-radius:11px;background:#edf1e9;color:#526247;font-size:12px;line-height:1.9}
+.admin-owner-invite-panel .admin-account-help{max-width:650px}
