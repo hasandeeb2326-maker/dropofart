@@ -42,6 +42,11 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
   const [orders, setOrders] = useState([]);
   const [messages, setMessages] = useState([]);
   const [customRequests, setCustomRequests] = useState([]);
+  const [directSales, setDirectSales] = useState([]);
+  const [expenses, setExpenses] = useState([]);
+  const [financeMonth, setFinanceMonth] = useState(new Date().toISOString().slice(0,7));
+  const [saleDraft, setSaleDraft] = useState({product_id:'',product_name:'',quantity:'1',unit_price:'',unit_cost:'0',payment_method:'cash'});
+  const [expenseDraft, setExpenseDraft] = useState({description:'',category:'materials',amount:''});
   const [messageSearch, setMessageSearch] = useState('');
   const [requestSearch, setRequestSearch] = useState('');
   const [categories, setCategories] = useState([]);
@@ -66,13 +71,15 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
     if (!supabase || !isOwner) return;
     setBusy(true);
     try {
-      const [p, o, c, w, m, q] = await Promise.all([
+      const [p, o, c, w, m, q, ds, ex] = await Promise.all([
         supabase.from('products').select('*, product_images(id,url,storage_path,is_main,sort_order), categories(name_ar,name_en)').order('created_at', { ascending: false }),
         supabase.from('orders').select('*').order('created_at', { ascending: false }).limit(100),
         supabase.from('categories').select('id,name_ar,name_en,image_url,sort_order,is_active').order('sort_order'),
         supabase.from('store_settings').select('key,value'),
         supabase.from('customer_messages').select('*').order('created_at',{ascending:false}).limit(200),
-        supabase.from('custom_requests').select('*').order('created_at',{ascending:false}).limit(200)
+        supabase.from('custom_requests').select('*').order('created_at',{ascending:false}).limit(200),
+        supabase.from('direct_sales').select('*').order('created_at',{ascending:false}).limit(1000),
+        supabase.from('store_expenses').select('*').order('created_at',{ascending:false}).limit(1000)
       ]);
       if (p.error) setNotice('تعذّر تحميل المنتجات: ' + p.error.message);
       else setAdminProducts((p.data || []).map(x => ({ ...x, product_images: [...(x.product_images || [])].sort((a,b)=>(a.sort_order||0)-(b.sort_order||0)), image_url: x.product_images?.find(i => i.is_main)?.url || x.product_images?.[0]?.url || '', category: x.categories?.name_ar || '', category_en: x.categories?.name_en || '' })));
@@ -92,6 +99,8 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
       }
       if (m.error) setNotice('تعذّر تحميل الرسائل: '+m.error.message); else setMessages(m.data||[]);
       if (q.error) setNotice('تعذّر تحميل الطلبات المخصصة: '+q.error.message); else setCustomRequests(q.data||[]);
+      if (ds.error) setNotice('تعذّر تحميل المبيعات: '+ds.error.message); else setDirectSales(ds.data||[]);
+      if (ex.error) setNotice('تعذّر تحميل المصاريف: '+ex.error.message); else setExpenses(ex.data||[]);
     } catch (error) {
       setNotice('تعذّر تحديث لوحة التحكم. تحققي من الاتصال ثم حاولي مجدداً.');
     } finally {
@@ -188,6 +197,18 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
     else { setNotice('تم حذف الصورة.'); await refresh(); await loadProducts?.(); }
   }
 
+  async function saveDirectSale(e) {
+    e.preventDefault(); const product=adminProducts.find(p=>p.id===saleDraft.product_id);
+    const name=product?.name_ar||saleDraft.product_name.trim(), qty=Number(saleDraft.quantity), price=Number(saleDraft.unit_price), cost=Number(saleDraft.unit_cost||0);
+    if(!name||!Number.isInteger(qty)||qty<1||!Number.isFinite(price)||price<0||!Number.isFinite(cost)||cost<0){setNotice('أدخلي اسم المنتج والكمية والسعر والتكلفة بشكل صحيح.');return;}
+    if(product&&Number(product.stock_quantity)<qty){setNotice('المخزون المتوفر أقل من الكمية المباعة.');return;}
+    setBusy(true); const result=await supabase.from('direct_sales').insert({product_id:product?.id||null,product_name:name,quantity:qty,unit_price:price,unit_cost:cost,payment_method:saleDraft.payment_method});
+    if(!result.error&&product){const stock=await supabase.from('products').update({stock_quantity:Number(product.stock_quantity)-qty}).eq('id',product.id);if(stock.error)setNotice('تم البيع لكن تعذّر تحديث المخزون: '+stock.error.message);}
+    setBusy(false); if(result.error){setNotice('تعذّر تسجيل البيع: '+result.error.message);return;}
+    setSaleDraft({product_id:'',product_name:'',quantity:'1',unit_price:'',unit_cost:'0',payment_method:'cash'});setNotice('تم تسجيل البيع.');await refresh();await loadProducts?.();
+  }
+  async function saveExpense(e){e.preventDefault();const amount=Number(expenseDraft.amount);if(!expenseDraft.description.trim()||!Number.isFinite(amount)||amount<=0){setNotice('أدخلي وصف المصروف ومبلغاً صحيحاً.');return;}setBusy(true);const r=await supabase.from('store_expenses').insert({description:expenseDraft.description.trim(),category:expenseDraft.category,amount});setBusy(false);if(r.error){setNotice('تعذّر حفظ المصروف: '+r.error.message);return;}setExpenseDraft({description:'',category:'materials',amount:''});setNotice('تم تسجيل المصروف.');await refresh();}
+  async function deleteFinanceRow(table,id){if(!window.confirm('تأكيد حذف السجل؟'))return;const r=await supabase.from(table).delete().eq('id',id);if(r.error){setNotice(r.error.message);return;}await refresh();}
   async function saveCategory(e) {
     e.preventDefault();
     if (!categoryDraft.name_ar.trim()) { setNotice('يرجى إدخال اسم التصنيف باللغة العربية.'); return; }
@@ -391,6 +412,7 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
     { id: 'overview', label: 'الرئيسية', icon: LayoutDashboard },
     { id: 'products', label: 'المنتجات', icon: Package },
     { id: 'orders', label: 'الطلبات', icon: ShoppingCart },
+    { id: 'finance', label: 'المبيعات والحسابات', icon: CircleDollarSign },
     { id: 'messages', label: 'رسائل الزبائن', icon: Mail },
     { id: 'custom', label: 'الطلبات المخصصة', icon: ClipboardList },
     { id: 'categories', label: 'التصنيفات', icon: Tag },
