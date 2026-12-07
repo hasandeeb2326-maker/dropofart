@@ -738,7 +738,7 @@ export default function App(){
       <p>{copy.slogan}</p>
       <details className="privacy-policy">
         <summary>{lang==='ar'?'سياسة الخصوصية':'Privacy policy'}</summary>
-        <p>{lang==='ar'?'نستخدم بيانات الاسم ورقم الهاتف والعنوان لتأكيد الطلبات والتواصل بشأنها فقط. لا تظهر معلومات التواصل للزوار. التقييمات وصور الزبائن لا تُنشر إلا بعد موافقة صاحبة قطرة فن. الصور والطلبات تُحفظ في قاعدة بيانات المتجر، وقد تفتح روابط واتساب خدمة خارجية عند اختيار التواصل.':'We use names, phone numbers and addresses to fulfil and follow up on orders. Contact details are not public. Customer reviews and photos are published only after owner approval. Orders and images are stored in the store database. WhatsApp links open an external service.'}</p>
+        <p>{lang==='ar'?'نستخدم بيانات الاسم ورقم الهاتف والعنوان لتأكيد الطلبات والتواصل بشأنها فقط. لا تظهر معلومات التواصل للزوار. التقييمات وصور الزبائن لا تُنشر إلا بعد موافقة صاحبة قطرة فن. صور الزبائن تُحفظ في مساحة تخزين خاصة ولا تُتاح للزوار إلا بعد الموافقة، والطلبات محفوظة في قاعدة بيانات محمية. وقد تفتح روابط واتساب خدمة خارجية عند اختيار التواصل.':'We use names, phone numbers and addresses to fulfil and follow up on orders. Contact details are not public. Customer reviews and photos are published only after owner approval. Customer photos are stored privately and are not available to visitors until approved. Orders are stored in a protected database. WhatsApp links open an external service.'}</p>
       </details>
       {workingHours&&<div className="footer-working-hours">{lang==='ar'?'ساعات العمل: ':'Working hours: '}{workingHours}</div>}
       <div className="footer-brand-socials" aria-label={lang==="ar"?"مواقع التواصل الاجتماعي":"Social media"}>
