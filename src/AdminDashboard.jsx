@@ -154,6 +154,9 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
   const [mobileNav, setMobileNav] = useState(false);
   const [adminProducts, setAdminProducts] = useState([]);
   const [selectedFiles, setSelectedFiles] = useState([]);
+  const [bulkGroups, setBulkGroups] = useState([]);
+  const [bulkAnalyzing, setBulkAnalyzing] = useState(false);
+  const [activeBulkGroup, setActiveBulkGroup] = useState(null);
   const [selectedMainIndex, setSelectedMainIndex] = useState(-1);
   const [uploadQueue, setUploadQueue] = useState([]);
   const [filePreviews, setFilePreviews] = useState([]);
@@ -488,6 +491,99 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
     window.open('https://chatgpt.com/?q=' + encodeURIComponent(prompt), '_blank', 'noopener,noreferrer');
   }
 
+  async function analyzeBulkImages(event) {
+    const incoming = Array.from(event.target.files || []);
+    event.target.value = '';
+    if (!incoming.length) return;
+    const files = incoming.slice(0, 100);
+    if (incoming.length > 100) setNotice('تم اختيار أول 100 صورة فقط. يمكنك إضافة دفعة أخرى لاحقاً.');
+    if (files.some(file => !['image/jpeg','image/png','image/webp'].includes(file.type) || file.size > 25 * 1024 * 1024)) {
+      setNotice('اختاري صور JPG أو PNG أو WebP، وبحجم لا يتجاوز 25MB للصورة الواحدة.');
+      return;
+    }
+    setBulkAnalyzing(true);
+    setBulkGroups([]);
+    try {
+      const rows = [];
+      for (const file of files) {
+        const stem = file.name.replace(/\\.[^.]+$/, '').replace(/\\s*\\(\\d+\\)$/, '').replace(/[_-]\\d+$/, '').replace(/[_-]+/g, ' ').trim();
+        const generic = /^(img|dsc|pxl|image|photo|whatsapp image|screenshot)\\s*[-_ ]*\\d*$/i.test(stem) || !stem;
+        let hash = '';
+        if (typeof createImageBitmap === 'function') {
+          try {
+            const bitmap = await createImageBitmap(file);
+            const canvas = document.createElement('canvas');
+            canvas.width = 8; canvas.height = 8;
+            const context = canvas.getContext('2d', { willReadFrequently: true });
+            context.drawImage(bitmap, 0, 0, 8, 8);
+            const pixels = context.getImageData(0, 0, 8, 8).data;
+            let total = 0;
+            const gray = [];
+            for (let i = 0; i < pixels.length; i += 4) {
+              const value = Math.round((pixels[i] * 0.299 + pixels[i+1] * 0.587 + pixels[i+2] * 0.114));
+              gray.push(value); total += value;
+            }
+            const average = total / gray.length;
+            hash = gray.map(value => value >= average ? '1' : '0').join('');
+            bitmap.close?.();
+          } catch { hash = ''; }
+        }
+        rows.push({ file, stem, generic, hash });
+      }
+      const groups = [];
+      const distance = (a,b) => {
+        if (!a || !b || a.length !== b.length) return 99;
+        let count = 0;
+        for (let i=0;i<a.length;i++) if (a[i] !== b[i]) count++;
+        return count;
+      };
+      rows.forEach((row,index) => {
+        let group = groups.find(item =>
+          (!row.generic && !item.generic && item.key === row.stem.toLocaleLowerCase()) ||
+          (row.hash && item.hashes.some(hash => distance(row.hash,hash) <= 11))
+        );
+        if (!group) {
+          group = { id: crypto.randomUUID(), key: row.stem.toLocaleLowerCase(), generic: row.generic, label: row.generic ? 'مجموعة مقترحة ' + (groups.length+1) : row.stem, files: [], hashes: [], suggestedCategory: '', suggestedNameAr: '', suggestedNameEn: '' };
+          groups.push(group);
+        }
+        group.files.push(row.file);
+        if (row.hash) group.hashes.push(row.hash);
+      });
+      groups.forEach(group => {
+        const label = group.label;
+        if (/[\\u0600-\\u06FF]/.test(label)) group.suggestedNameAr = label;
+        else if (/[a-z]/i.test(label) && !group.generic) group.suggestedNameEn = label;
+        const key = label.toLocaleLowerCase();
+        group.suggestedCategory = /ريزن|resin/i.test(key) ? 'عالم الريزن'
+          : /جبس|جفصين|gypsum/i.test(key) ? 'فن الجفصين'
+          : /كونكريت|خرسانة|concrete/i.test(key) ? 'إبداعات الكونكريت'
+          : /شمعة|شموع|candle/i.test(key) ? 'الشموع الفنية'
+          : /هدية|هدايا|gift/i.test(key) ? 'الهدايا المخصصة'
+          : activeCategories[0]?.name_ar || categoriesFallback[0];
+      });
+      setBulkGroups(groups);
+      setNotice('اكتمل تحليل الصور. راجعي المجموعات قبل إضافة المنتجات؛ الاقتراحات تعتمد على أسماء الملفات والتشابه البصري وليست حكماً نهائياً.');
+    } catch (error) {
+      setNotice('تعذّر تحليل الصور: ' + (error?.message || 'حاولي اختيار الصور مجدداً.'));
+    } finally {
+      setBulkAnalyzing(false);
+    }
+  }
+
+  function useBulkGroup(group) {
+    const suggestedName = group.suggestedNameAr || 'قطعة جديدة';
+    setEditing(null);
+    setForm({ ...blankForm(), name_ar: suggestedName, name_en: group.suggestedNameEn || '', category: group.suggestedCategory || activeCategories[0]?.name_ar || categoriesFallback[0], stock_quantity: '1', status: 'published' });
+    setSelectedFiles(group.files);
+    setSelectedMainIndex(0);
+    setEditingImages([]);
+    setUploadQueue(group.files.map(file=>({id:crypto.randomUUID(),file,name:file.name,status:'waiting',progress:0,error:''})));
+    setActiveBulkGroup(group.id);
+    setSection('products');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    setNotice('تم تجهيز المنتج من المجموعة. راجعي الاسم والتصنيف، ثم أدخلي السعر والكمية قبل الحفظ.');
+  }
+
   function addProductFiles(event) {
     const incoming = Array.from(event.target.files || []);
     event.target.value = '';
@@ -533,6 +629,7 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
     setEditing(null);
     setForm({ ...blankForm(), category: activeCategories[0]?.name_ar || categoriesFallback[0] });
     setSelectedFiles([]);setSelectedMainIndex(-1);setEditingImages([]);setUploadQueue([]);
+    setActiveBulkGroup(null);
   }
 
   function editProduct(p) {
@@ -645,6 +742,7 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
       }
 
       setNotice(editing ? 'تم تحديث القطعة وصورها بنجاح.' : 'تمت إضافة القطعة بنجاح.');
+      if (activeBulkGroup) { const finishedGroup = activeBulkGroup; setBulkGroups(groups => groups.filter(group => group.id !== finishedGroup)); setActiveBulkGroup(null); }
       resetForm();
       await refresh();
       await loadProducts?.();
@@ -872,6 +970,21 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
 
         {section === 'products' && <section className="admin-content">
           <div className="admin-page-title"><div><span className="admin-kicker">{tx("كتالوج قطرة فن","DROP OF ART CATALOG")}</span><h1>{tx("إدارة المنتجات","Product management")}</h1><p>{tx("أضيفي المنتجات الفنية وعدّلي تفاصيلها وحالة توفرها.","Add handmade pieces, edit their details and manage availability.")}</p></div></div>
+          <section className="admin-panel admin-bulk-assistant">
+            <div className="admin-panel-head"><div><span className="admin-kicker">SMART PHOTO ORGANIZER</span><h2>إضافة منتجات من مجموعة صور</h2><p>اختاري حتى 100 صورة دفعة واحدة. سيقترح المنظّم مجموعات بناءً على تشابه الصور وأسماء الملفات، ثم تراجعين كل مجموعة قبل إنشاء المنتج.</p></div></div>
+            <label className="admin-upload-button admin-bulk-pick"><FolderOpen size={18}/> اختيار حتى 100 صورة<input type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={analyzeBulkImages}/></label>
+            <p className="admin-image-help">يتم التحليل داخل المتصفح دون إرسال الصور إلى خدمة ذكاء اصطناعي خارجية. قد تحتاج المجموعات إلى تعديل يدوي، خصوصاً إذا كانت أسماء الصور عامة مثل IMG_1234.</p>
+            {bulkAnalyzing && <div className="admin-bulk-progress">جارٍ تحليل الصور وتجميع المتشابه منها…</div>}
+            {bulkGroups.length > 0 && <div className="admin-bulk-groups">
+              <div className="admin-bulk-summary"><b>{bulkGroups.length} مجموعات مقترحة</b><span>{bulkGroups.reduce((sum,group)=>sum+group.files.length,0)} صورة</span></div>
+              {bulkGroups.map((group,index)=><article className={'admin-bulk-group'+(activeBulkGroup===group.id?' is-active':'')} key={group.id}>
+                <div className="admin-bulk-group-top"><b>المجموعة {index+1}: {group.label}</b><span>{group.files.length} صور</span></div>
+                <p>اقتراح التصنيف: {group.suggestedCategory} · الصور المقترحة للمنتج: {Math.min(group.files.length,8)}</p>
+                <div className="admin-bulk-file-list">{group.files.slice(0,5).map(file=><small key={file.name+file.lastModified}>{file.name}</small>)}{group.files.length>5&&<small>و {group.files.length-5} صور أخرى</small>}</div>
+                <button type="button" className="admin-primary" onClick={()=>useBulkGroup(group)}>استخدام هذه المجموعة لإضافة منتج</button>
+              </article>)}
+            </div>}
+          </section>
           <form className="admin-panel admin-product-editor" onSubmit={saveProduct}>
             <div className="admin-panel-head"><div><h2>{editing ? tx('تعديل بيانات المنتج','Edit product') : tx('إضافة قطعة جديدة','Add a new piece')}</h2><p>{tx('الحقول الأساسية مطلوبة، ويمكن ترك الصور فارغة.','Required fields are marked. Product photos are optional.')}</p></div><div className="admin-inline-actions"><button type="button" className="admin-text-button" onClick={openAIDescriptionHelper}>{tx('✨ مساعدة الذكاء الاصطناعي للوصف','✨ AI writing helper')}</button>{editing && <button type="button" className="admin-text-button" onClick={resetForm}>إلغاء التعديل</button>}</div></div>
             <p className="admin-ai-helper-note">يفتح ChatGPT في تبويب جديد باستخدام المعلومات التي أدخلتِها. راجعي النص قبل نشره، ثم انسخيه إلى حقول الاسم والوصف. لا تُرسل صور المنتجات تلقائياً.</p>
