@@ -95,6 +95,7 @@ export default function App(){
   const [heroImages,setHeroImages]=useState(['','','']);
   const [menuOpen,setMenuOpen]=useState(false);
   const [showTop,setShowTop]=useState(false);
+  const [showWhatsApp,setShowWhatsApp]=useState(false);
   const [headerScrolled,setHeaderScrolled]=useState(false);
   const [introVisible,setIntroVisible]=useState(()=>!sessionStorage.getItem('doa-intro-seen') && location.hash!=='#/admin' && !new URLSearchParams(location.search).has('admin'));
   const [admin,setAdmin]=useState(location.hash==='#/admin'||location.pathname.startsWith(`${BASE_PATH}/admin`)||new URLSearchParams(location.search).get('admin')==='1');
@@ -228,6 +229,7 @@ export default function App(){
         const max=root.scrollHeight-window.innerHeight;
         root.style.setProperty('--page-progress',max>0?String(window.scrollY/max):'0');
         setShowTop(window.scrollY>520);
+        setShowWhatsApp(window.scrollY>140);
         setHeaderScrolled(window.scrollY>28);
         frame=0;
       });
@@ -762,7 +764,7 @@ export default function App(){
 
     <button className={`back-to-top${showTop?" is-visible":""}`} onClick={()=>window.scrollTo({top:0,behavior:"smooth"})} aria-label={lang==="ar"?"العودة إلى الأعلى":"Back to top"} tabIndex={showTop?0:-1}><ArrowUp size={19}/></button>
 
-    <a className="whatsapp-float whatsapp-fixed" href={`https://wa.me/${whatsapp}`} target="_blank" rel="noreferrer" aria-label={copy.whatsappChat} title={copy.whatsappChat}>
+    <a className={`whatsapp-float whatsapp-fixed${showWhatsApp?" is-visible":""}`} href={`https://wa.me/${whatsapp}`} target="_blank" rel="noreferrer" aria-label={copy.whatsappChat} title={copy.whatsappChat}>
         <svg className="whatsapp-brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M16.02 3.2c-7.06 0-12.8 5.72-12.8 12.76 0 2.25.6 4.45 1.73 6.39L3.1 28.8l6.62-1.73a12.82 12.82 0 0 0 6.3 1.65h.01c7.04 0 12.77-5.73 12.77-12.77 0-3.41-1.33-6.62-3.75-9.03a12.7 12.7 0 0 0-9.03-3.72Zm0 23.35h-.01a10.6 10.6 0 0 1-5.4-1.48l-.39-.23-3.93 1.03 1.05-3.83-.25-.4a10.57 10.57 0 0 1-1.62-5.68c0-5.83 4.74-10.57 10.57-10.57 2.82 0 5.47 1.1 7.46 3.1a10.5 10.5 0 0 1 3.1 7.47c0 5.83-4.74 10.59-10.58 10.59Zm5.8-7.93c-.32-.16-1.9-.94-2.2-1.05-.3-.1-.52-.16-.74.16-.22.33-.84 1.05-1.03 1.27-.19.22-.38.25-.7.08-.33-.16-1.38-.5-2.63-1.6-.97-.86-1.62-1.92-1.81-2.25-.19-.32-.02-.5.14-.66.14-.14.32-.38.49-.57.16-.19.21-.33.32-.54.11-.22.05-.41-.03-.57-.08-.16-.73-1.75-1-2.4-.26-.63-.53-.55-.73-.56l-.62-.01c-.22 0-.57.08-.87.4-.3.33-1.14 1.11-1.14 2.7 0 1.6 1.17 3.14 1.33 3.36.16.22 2.3 3.5 5.57 4.9.78.34 1.39.55 1.86.7.78.25 1.49.21 2.05.13.63-.1 1.9-.78 2.17-1.54.27-.76.27-1.41.19-1.55-.08-.14-.3-.22-.62-.38Z"/></svg>
         <span>{copy.chatNow}</span>
       </a>
