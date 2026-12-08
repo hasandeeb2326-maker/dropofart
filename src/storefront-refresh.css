@@ -1578,3 +1578,18 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
  .site .floating-social-stack .whatsapp-float{min-height:52px!important;padding:0 14px!important}
  .site .floating-social-stack .whatsapp-float span{display:inline-block!important}
 }
+
+
+/* WhatsApp button is fixed directly to the viewport (not its wrapper) */
+.site .floating-social-stack{position:static!important;display:contents!important}
+.site .floating-social-stack .whatsapp-float{
+ position:fixed!important;right:14px!important;left:auto!important;
+ bottom:calc(14px + env(safe-area-inset-bottom,0px))!important;
+ z-index:99999!important;visibility:visible!important;opacity:1!important;
+ pointer-events:auto!important;
+}
+@media(max-width:650px){
+ .site .floating-social-stack .whatsapp-float{
+  right:12px!important;bottom:calc(12px + env(safe-area-inset-bottom,0px))!important;
+ }
+}
