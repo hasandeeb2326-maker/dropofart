@@ -1616,3 +1616,19 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
  .site > a.whatsapp-fixed{right:12px!important;bottom:calc(12px + env(safe-area-inset-bottom,0px))!important;min-height:52px!important;padding:0 14px!important}
  .site > a.whatsapp-fixed span{display:inline-block!important}
 }
+
+
+/* Scroll reveal for the floating WhatsApp contact button */
+.site > a.whatsapp-fixed{
+ opacity:0!important;visibility:hidden!important;pointer-events:none!important;
+ transform:translate3d(120%,0,0)!important;
+ transition:opacity 420ms ease,transform 520ms cubic-bezier(.2,.8,.2,1),visibility 0s linear 520ms!important;
+}
+.site > a.whatsapp-fixed.is-visible{
+ opacity:1!important;visibility:visible!important;pointer-events:auto!important;
+ transform:translate3d(0,0,0)!important;
+ transition:opacity 420ms ease,transform 520ms cubic-bezier(.2,.8,.2,1),visibility 0s!important;
+}
+@media(prefers-reduced-motion:reduce){
+ .site > a.whatsapp-fixed{transition:none!important;transform:none!important;}
+}
