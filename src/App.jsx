@@ -569,58 +569,47 @@ export default function App(){
 
     {cart.length>0&&<button type="button" className="mobile-cart-reopen" onClick={()=>setCartOpen(true)} aria-label={copy.cartTitle+' ('+cart.reduce((n,p)=>n+p.qty,0)+')'}><ShoppingBag aria-hidden="true"/><span>{lang==='ar'?'السلة':'Bag'}</span><b>{cart.reduce((n,p)=>n+p.qty,0)}</b></button>}
 
-    <div className="brand-line-signature" aria-label="DROP OF ART">
-      <span className="brand-line-caption">HANDMADE ART · LEBANON</span>
-      <span className="brand-line-name">DROP OF ART</span>
-      <span className="brand-line-index">EST. WITH CARE <i>✳</i> UNIQUE BY NATURE</span>
-      <span className="brand-line-rule" aria-hidden="true"></span>
-    </div>
-
-    <section className="hero hero-modern luxury-hero">
-      <div className="hero-atmosphere" aria-hidden="true"><i/><i/><i/><i/><i/></div>
-      <div className="hero-copy">
-        <span className="eyebrow" data-reveal style={{"--reveal-delay":"100ms"}}><span className="eyebrow-rule"></span>{lang==='ar'?'فنّ يدوي، بروح لبنانية':'HANDCRAFTED IN LEBANON'}</span>
-        <h1 data-reveal style={{"--reveal-delay":"200ms"}}>{lang==='ar'?<><span className="hero-word">لكل قطعة حكاية،</span><br/><em className="hero-word">وكل تفصيل فيه فن.</em></>:<><span className="hero-word">Every piece</span><br/><em className="hero-word">tells a story.</em></>}</h1>
-        <p data-reveal style={{"--reveal-delay":"300ms"}}>{lang==='ar'?'قطع جبس وريزن وهدايا مصنوعة يدوياً، بتفاصيل مدروسة ولمسة شخصية تبقى معك.':'Handmade gypsum, resin art and thoughtful gifts, shaped with care and made to become part of your story.'}</p>
-        <div className="hero-actions" data-reveal style={{"--reveal-delay":"400ms"}}>
-          <a className="primary hero-cta" href="#shop">{lang==='ar'?'اكتشفي المتجر':'Explore the collection'}<ArrowLeft size={17}/></a>
-          <a className="hero-whatsapp-cta" href={`https://wa.me/${whatsapp}?text=${encodeURIComponent(lang==='ar'?'مرحباً، أود الاستفسار عن قطع قطرة فن.':'Hello, I would love to know more about Drop of Art pieces.')}`} target="_blank" rel="noreferrer"><MessageCircle size={17}/>{lang==='ar'?'اطلبي عبر واتساب':'Order on WhatsApp'}</a>
+    <section className="doa-hero" data-reveal>
+      <div className="doa-hero-copy">
+        <div className="doa-hero-kicker"><span className="doa-kicker-mark">✳</span><span>{lang==='ar'?'فنّ يدوي من لبنان':'HANDMADE IN LEBANON'}</span><i></i><small>DROP OF ART</small></div>
+        <h1>{lang==='ar'?<>حين تلتقي الحِرفة<br/><em>بالتفاصيل التي تشبهك.</em></>:<>Where craft meets<br/><em>the details that feel like you.</em></>}</h1>
+        <p>{lang==='ar'?'قطع فنية وهدايا مصنوعة يدوياً من الجبس والريزن والكونكريت، بتصاميم تحمل لمستك وترافق لحظاتك.':'Handmade art and thoughtful gifts in gypsum, resin and concrete — designed to bring a personal touch to the moments that matter.'}</p>
+        <div className="doa-hero-actions">
+          <a className="doa-button-primary" href="#shop">{lang==='ar'?'اكتشفي المجموعة':'Explore the collection'}<ArrowLeft size={17}/></a>
+          <a className="doa-button-secondary" href="#contact">{lang==='ar'?'صمّمي قطعتك':'Create your own piece'}<ArrowUpLeft size={16}/></a>
         </div>
-        <div className="hero-note" data-reveal style={{"--reveal-delay":"500ms"}}>{lang==='ar'?'مصنوعة على مهل، لتبقى طويلاً.':'Thoughtfully made. Beautifully kept.'}</div>
+        <div className="doa-hero-signature"><span>01</span><i></i><p>{lang==='ar'?'كل قطعة إلها حكاية، وكل تفصيل فيه لمسة فن.':'Every piece has a story. Every detail has an artistic touch.'}</p></div>
       </div>
-      <div className="hero-vase-stage" data-reveal aria-label={lang==='ar'?'مزهرية فنية من الجبس':'Handmade gypsum vase composition'}>
-        <div className="vase-arch"></div><span className="vase-stage-index">DISCOVER <i>—</i> GYPSUM & HANDMADE DECOR</span>
-        {displayHeroImages.map((image,index)=><figure className={'vase-photo '+['vase-photo-back','vase-photo-left','vase-photo-front'][index]} key={'hero-slot-'+index}>{image?<img loading={index===0?'eager':'lazy'} fetchPriority={index===0?'high':'auto'} decoding="async" src={image} alt={lang==='ar'?'صورة من أعمال قطرة فن':'A Drop of Art creation'}/>:<div className="hero-slot-empty"><ImageIcon/><span>{lang==='ar'?'الصورة '+(index+1):'Photo '+(index+1)}</span></div>}</figure>)}
-        <span className="vase-caption">{lang==='ar'?'فنّ يسكن التفاصيل':'ART IN EVERY DETAIL'}</span>
-        <p className="hero-photo-credit">{lang==='ar'?'صور فنية إلهامية من مصوّرين على Pexels':'Editorial inspiration photos by Pexels photographers'} · <a href="https://www.pexels.com/photo/28287677/" target="_blank" rel="noreferrer">Gypsum art</a> · <a href="https://www.pexels.com/photo/a-person-making-a-resin-art-7256635/" target="_blank" rel="noreferrer">Resin art</a> · <a href="https://www.pexels.com/photo/handmade-decorative-vases-on-table-16680893/" target="_blank" rel="noreferrer">Decor</a></p>
+      <div className="doa-hero-visual">
+        <div className="doa-hero-orbit doa-orbit-one"></div><div className="doa-hero-orbit doa-orbit-two"></div>
+        <figure className="doa-hero-photo doa-hero-photo-main">
+          {displayHeroImages[0]?<img src={displayHeroImages[0]} alt={lang==='ar'?'تفاصيل فنية من عالم الحِرف اليدوية':'An editorial view of handmade art'} fetchPriority="high" decoding="async"/>:<div className="doa-hero-placeholder"><Sparkles/><span>DROP OF ART</span></div>}
+        </figure>
+        <figure className="doa-hero-photo doa-hero-photo-side">
+          {displayHeroImages[1]?<img src={displayHeroImages[1]} alt={lang==='ar'?'إلهام من فن الريزن والديكور':'Resin and decor inspiration'} loading="lazy" decoding="async"/>:<div className="doa-hero-placeholder"><Sparkles/></div>}
+        </figure>
+        <figure className="doa-hero-photo doa-hero-photo-small">
+          {displayHeroImages[2]?<img src={displayHeroImages[2]} alt={lang==='ar'?'تفاصيل من عالم القطع الفنية':'Details from the world of art'} loading="lazy" decoding="async"/>:<div className="doa-hero-placeholder"><Sparkles/></div>}
+        </figure>
+        <div className="doa-hero-seal"><span>MADE</span><b>WITH</b><span>CARE</span><i>✳</i></div>
+        <div className="doa-hero-visual-caption"><span>THE ART OF GIVING</span><i>—</i><span>LEBANON</span></div>
       </div>
-      <span className="hero-scroll-hint"><i></i>{lang==='ar'?'اكتشفي الحكاية':'SCROLL TO DISCOVER'}</span>
+      <div className="doa-hero-bottomline"><span>GYPSUM · RESIN · CONCRETE</span><i></i><span>{lang==='ar'?'صناعة يدوية بلمسة شخصية':'HANDCRAFTED WITH A PERSONAL TOUCH'}</span></div>
     </section>
-    <section className="atelier-gallery" aria-label={lang==='ar'?'إلهام من عالم الجبس والريزن':'Gypsum and resin inspiration'} data-reveal>
-      <div className="atelier-gallery-heading">
-        <span className="eyebrow"><span className="eyebrow-rule"></span>{lang==='ar'?'من عالم الحِرف اليدوية':'A WORLD OF HANDCRAFT'}</span>
-        <h2>{lang==='ar'?'ملمس الفن… وجمال التفاصيل':'The beauty of making, in every detail'}</h2>
-        <p>{lang==='ar'?'اكتشفي إلهاماً من الجبس والريزن والديكور المصنوع بعناية.':'Explore inspiration from gypsum, resin and thoughtfully crafted decor.'}</p>
+
+    <section className="doa-category-index" id="collections" aria-label={lang==='ar'?'تصفّحي حسب الفئة':'Browse by category'} data-reveal>
+      <div className="doa-category-heading">
+        <div><span className="doa-section-kicker">{lang==='ar'?'اكتشفي عالم قطرة فن':'DISCOVER DROP OF ART'}</span><h2>{lang==='ar'?'لكل فكرة، فئة من الفن':'A collection for every idea'}</h2><p>{lang==='ar'?'اختاري نوع القطع التي تبحثين عنها وابدئي الاستكشاف.':'Choose the kind of piece you have in mind and start exploring.'}</p></div>
+        <a href="#shop">{lang==='ar'?'كل القطع':'All pieces'}<ArrowLeft size={16}/></a>
       </div>
-      <div className="atelier-gallery-grid">
-        <a className="atelier-gallery-card atelier-gallery-card-tall" href="https://www.pexels.com/photo/28287677/" target="_blank" rel="noreferrer">
-          <img src="https://images.pexels.com/photos/28287677/pexels-photo-28287677.jpeg?auto=compress&cs=tinysrgb&w=1000" alt={lang==='ar'?'زخارف زهور يدوية من الجبس':'Handmade gypsum flower ornaments'} loading="lazy"/>
-          <span><small>01 / GYPSUM</small><b>{lang==='ar'?'فن الجبس':'Gypsum artistry'}</b></span>
-        </a>
-        <a className="atelier-gallery-card" href="https://www.pexels.com/photo/a-person-making-a-resin-art-7256635/" target="_blank" rel="noreferrer">
-          <img src="https://images.pexels.com/photos/7256635/pexels-photo-7256635.jpeg?auto=compress&cs=tinysrgb&w=900" alt={lang==='ar'?'حرفة تشكيل فن الريزن':'Resin art in progress'} loading="lazy"/>
-          <span><small>02 / RESIN</small><b>{lang==='ar'?'فن الريزن':'Resin art'}</b></span>
-        </a>
-        <a className="atelier-gallery-card" href="https://www.pexels.com/photo/fresh-flowers-in-transparent-epoxy-resin-6858596/" target="_blank" rel="noreferrer">
-          <img src="https://images.pexels.com/photos/6858596/pexels-photo-6858596.jpeg?auto=compress&cs=tinysrgb&w=900" alt={lang==='ar'?'زهور محفوظة داخل الريزن الشفاف':'Flowers preserved in clear resin'} loading="lazy"/>
-          <span><small>03 / DETAILS</small><b>{lang==='ar'?'تفاصيل شفافة':'Resin details'}</b></span>
-        </a>
-        <a className="atelier-gallery-card atelier-gallery-card-wide" href="https://www.pexels.com/photo/handmade-decorative-vases-on-table-16680893/" target="_blank" rel="noreferrer">
-          <img src="https://images.pexels.com/photos/16680893/pexels-photo-16680893.jpeg?auto=compress&cs=tinysrgb&w=1200" alt={lang==='ar'?'مزهريات وقطع ديكور يدوية':'Handmade decorative vases'} loading="lazy"/>
-          <span><small>04 / HOME DECOR</small><b>{lang==='ar'?'ديكور بروح فنية':'Artful home decor'}</b></span>
-        </a>
+      <div className="doa-category-list">
+        {categories.map((c,index)=><button type="button" key={c.id} className="doa-category-link" onClick={()=>{setCategory(c.name_ar);setShowFavorites(false);setSelectedOccasion('');document.getElementById('shop')?.scrollIntoView({behavior:'smooth'});}}>
+          <span className="doa-category-number">{String(index+1).padStart(2,'0')}</span>
+          <b>{lang==='en'?(c.name_en||c.name_ar):c.name_ar}</b>
+          <i><ArrowUpLeft size={17}/></i>
+        </button>)}
       </div>
-      <p className="atelier-gallery-note">{lang==='ar'?'صور إلهامية مرخّصة من Pexels، وليست صور منتجات قطرة فن. صور منتجاتنا الحقيقية تُضاف من لوحة التحكم.':'Licensed inspiration photos from Pexels, not Drop of Art products. Real store products are added through the admin dashboard.'}</p>
+      <div className="doa-category-foot"><span>{lang==='ar'?'صُنع في لبنان':'MADE IN LEBANON'}</span><i>✳</i><span>{lang==='ar'?'قطع يدوية ومخصّصة':'HANDMADE & PERSONALIZED'}</span></div>
     </section>
     <section className="trust-panel" aria-label={lang==='ar'?'ما يميز قطرة فن':'The Drop of Art difference'} data-reveal>
       <div className="trust-item">
@@ -643,7 +632,7 @@ export default function App(){
     <section className="craft-marquee" aria-label="Our collections" data-reveal><div className="craft-marquee-track">{Array.from({length:2}).map((_,i)=><span className="craft-marquee-set" key={i}>{['Gypsum Vases','Resin Art','Decorative Trays','Handmade Gifts'].map((item,j)=><b key={item}>{lang==='ar'?['مزهريات الجبس','فن الريزن','صواني ديكورية','هدايا يدوية'][j]:item}<i>✦</i></b>)}</span>)}</div></section>
     <section className="featured-vases" id="vases" data-reveal>
       <div className="featured-vases-heading"><div><span className="eyebrow">{lang==='ar'?'المجموعة الأولى':'THE SIGNATURE COLLECTION'}</span><h2>{lang==='ar'?'مختارات من قطرة فن':'Selected by Drop of Art'}</h2><p>{lang==='ar'?'قطع اختيرت بعناية لتُبرز روح قطرة فن وتفاصيلها اليدوية.':'Thoughtfully selected pieces that express the spirit of Drop of Art.'}</p></div><a href="#shop">{lang==='ar'?'تصفّحي المجموعة':'Explore the collection'}<ArrowLeft size={16}/></a></div>
-      {productsLoading?<div className="product-skeleton-grid">{[0,1,2,3].map(i=><div className="product-skeleton" key={i}><i/><b/><span/></div>)}</div>:featuredVases.length===0?<div className="featured-empty"><span>01</span><div><b>{lang==='ar'?'قطع جديدة قريباً':'New pieces coming soon'}</b><p>{lang==='ar'?'نحضّر المجموعة بعناية. ستظهر هنا القطع الحقيقية فور توفرها.':'We are preparing this collection with care. Real pieces will appear here as soon as they are available.'}</p></div></div>:<div className="product-grid featured-vases-grid">{featuredVases.map((p,index)=><article className="product-card" data-reveal style={{'--reveal-delay':`${index*100}ms`}} key={p.id}><button type="button" className={'favorite-toggle'+(favoriteIds.includes(p.id)?' is-favorite':'')} onClick={()=>toggleFavorite(p.id)} aria-label={favoriteIds.includes(p.id)?(lang==='ar'?'إزالة من المفضلة':'Remove from favourites'):(lang==='ar'?'إضافة للمفضلة':'Add to favourites')}><Heart fill={favoriteIds.includes(p.id)?'currentColor':'none'}/></button><button className={`product-visual${soldOut(p)?' is-sold-out':''}`} onClick={()=>openProduct(p)} aria-label={copy.details}><span className="product-image-stack">{p.image_url?<><img className="product-image-primary" loading="lazy" decoding="async" src={p.image_url} onError={markImageUnavailable} alt={lang==='en'?(p.name_en||p.name_ar):p.name_ar}/>{p.product_images?.filter(i=>i.url!==p.image_url)[0]&&<img className="product-image-secondary" loading="lazy" decoding="async" src={p.product_images.filter(i=>i.url!==p.image_url)[0].url} alt="" aria-hidden="true"/>}</>:<div className="placeholder-art"><Sparkles/></div>}</span><span className="product-card-badges">{soldOut(p)&&<i className="product-badge sold-out-badge">{lang==='ar'?'نفدت الكمية':'Sold out'}</i>}{!soldOut(p)&&p.is_featured&&<i className="product-badge featured-badge">{lang==='ar'?'مختارة':'Featured'}</i>}{!soldOut(p)&&isNewProduct(p)&&<i className="product-badge new-badge">{lang==='ar'?'جديد':'New'}</i>}</span><span className="product-view-label">{copy.details}<ArrowUpLeft size={15}/></span></button><div className="product-meta"><div className="product-copy"><span className="product-category">{lang==='en'?(p.category_en||'Gypsum Art'):(p.category||'فن الجفصين')}</span><button className="product-title" onClick={()=>openProduct(p)}>{lang==='en'?(p.name_en||p.name_ar):p.name_ar}</button></div><div className="product-price"><b>{money(priceFor(p))}</b></div><button className="quick-add" disabled={soldOut(p)} onClick={()=>addToCart(p)}>{soldOut(p)?(lang==='ar'?'غير متوفرة حالياً':'Currently unavailable'):<><Plus size={16}/>{copy.add}</>}</button></div></article>)}</div>}
+      {productsLoading?<div className="product-skeleton-grid">{[0,1,2,3].map(i=><div className="product-skeleton" key={i}><i/><b/><span/></div>)}</div>:featuredVases.length===0?<div className="featured-empty"><span>01</span><div><b>{lang==='ar'?'قطع جديدة قريباً':'New pieces coming soon'}</b><p>{lang==='ar'?'نحضّر المجموعة بعناية. ستظهر هنا القطع الحقيقية فور توفرها.':'We are preparing this collection with care. Real pieces will appear here as soon as they are available.'}</p></div></div>:<div className="product-grid featured-vases-grid">{featuredVases.map((p,index)=><article className="product-card doa-product-card" data-reveal style={{'--reveal-delay':`${index*100}ms`}} key={p.id}><button type="button" className={'favorite-toggle'+(favoriteIds.includes(p.id)?' is-favorite':'')} onClick={()=>toggleFavorite(p.id)} aria-label={favoriteIds.includes(p.id)?(lang==='ar'?'إزالة من المفضلة':'Remove from favourites'):(lang==='ar'?'إضافة للمفضلة':'Add to favourites')}><Heart fill={favoriteIds.includes(p.id)?'currentColor':'none'}/></button><button className={`product-visual${soldOut(p)?' is-sold-out':''}`} onClick={()=>openProduct(p)} aria-label={copy.details}><span className="product-image-stack">{p.image_url?<><img className="product-image-primary" loading="lazy" decoding="async" src={p.image_url} onError={markImageUnavailable} alt={lang==='en'?(p.name_en||p.name_ar):p.name_ar}/>{p.product_images?.filter(i=>i.url!==p.image_url)[0]&&<img className="product-image-secondary" loading="lazy" decoding="async" src={p.product_images.filter(i=>i.url!==p.image_url)[0].url} alt="" aria-hidden="true"/>}</>:<div className="placeholder-art"><Sparkles/></div>}</span><span className="product-card-badges">{soldOut(p)&&<i className="product-badge sold-out-badge">{lang==='ar'?'نفدت الكمية':'Sold out'}</i>}{!soldOut(p)&&p.is_featured&&<i className="product-badge featured-badge">{lang==='ar'?'مختارة':'Featured'}</i>}{!soldOut(p)&&isNewProduct(p)&&<i className="product-badge new-badge">{lang==='ar'?'جديد':'New'}</i>}</span><span className="product-view-label">{copy.details}<ArrowUpLeft size={15}/></span></button><div className="product-meta"><div className="product-copy"><span className="product-category">{lang==='en'?(p.category_en||'Gypsum Art'):(p.category||'فن الجفصين')}</span><button className="product-title" onClick={()=>openProduct(p)}>{lang==='en'?(p.name_en||p.name_ar):p.name_ar}</button></div><div className="product-price"><b>{money(priceFor(p))}</b></div><button className="quick-add" disabled={soldOut(p)} onClick={()=>addToCart(p)}>{soldOut(p)?(lang==='ar'?'غير متوفرة حالياً':'Currently unavailable'):<><Plus size={16}/>{copy.add}</>}</button></div></article>)}</div>}
     </section>
     {latestProducts.length>0&&<section className="latest-arrivals-section" id="latest-arrivals" data-reveal>
       <div className="latest-arrivals-heading"><div><span className="eyebrow">{lang==='ar'?'وصلت حديثاً':'JUST ARRIVED'}</span><h2>{lang==='ar'?'أحدث القطع':'Latest additions'}</h2><p>{lang==='ar'?'اكتشفي أحدث الأعمال التي أُضيفت إلى مجموعة قطرة فن.':'Explore the newest pieces added to the Drop of Art collection.'}</p></div><a href="#shop">{lang==='ar'?'عرض كل المنتجات':'View all pieces'}<ArrowLeft size={16}/></a></div>
@@ -668,12 +657,12 @@ export default function App(){
       </div>
     </section>
 
-    <section className="shop-section" id="shop" data-reveal>
-      <div className="section-heading">
+    <section className="shop-section doa-catalog" id="shop" data-reveal>
+      <div className="section-heading doa-catalog-heading">
         <div><span className="eyebrow">{copy.collection}</span><h2>{showFavorites?(lang==='ar'?'قطعك المحفوظة':'Your saved pieces'):copy.collectionTitle}</h2><p>{showFavorites?(lang==='ar'?'القطع التي حفظتِها على هذا الجهاز.':'Pieces saved on this device.'):copy.collectionBody}</p></div>
-        <label className="search"><Search size={17}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder={copy.search}/></label>
+        <label className="search doa-search"><Search size={17}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder={copy.search}/></label>
       </div>
-      <p className="catalog-result-count">{filtered.length} {copy.pieces}</p>
+      <p className="catalog-result-count doa-result-count">{filtered.length} {copy.pieces}</p>
       {(showFavorites||selectedOccasion)&&<button type="button" className="clear-special-filter" onClick={()=>{setShowFavorites(false);setSelectedOccasion('');setCategory('الكل');}}>{lang==='ar'?'عرض كل المنتجات ×':'Show all products ×'}</button>}
        <div className="catalog-toolbar"><div className="chips"><button className={category==='الكل'?'chip active':'chip'} onClick={()=>setCategory('الكل')}>{copy.all}</button>{categories.map(c=><button key={c.id} className={category===c.name_ar?'chip active':'chip'} onClick={()=>setCategory(c.name_ar)}>{lang==='en'?(c.name_en||c.name_ar):c.name_ar}</button>)}</div><label className="sort-select"><SlidersHorizontal size={16}/><select value={sortBy} onChange={e=>setSortBy(e.target.value)} aria-label={copy.sort}><option value="newest">{copy.newest}</option><option value="price-low">{copy.priceLow}</option><option value="price-high">{copy.priceHigh}</option></select></label></div>
       {!hasSupabaseConfig?<div className="empty"><Package/><h3>{copy.setupTitle}</h3><p>{copy.setupBody}</p></div>:productsLoading?<div className="product-skeleton-grid">{[0,1,2,3,4,5].map(i=><div className="product-skeleton" key={i}><i/><b/><span/></div>)}</div>:filtered.length===0?<div className="empty empty-catalog"><span className="empty-ornament"><Sparkles size={23}/></span><span className="empty-catalog-kicker">{lang==='ar'?'مجموعة قطرة فن':'THE DROP OF ART COLLECTION'}</span><h3>{query||category!=='الكل'?copy.emptyFilter:copy.emptyTitle}</h3><p>{query||category!=='الكل'?copy.emptyFilterBody:copy.emptyBody}</p><small>{copy.emptyNote}</small>{!query&&category==='الكل'&&<><div className="empty-catalog-details"><span>{lang==='ar'?'قطع يدوية':'HANDMADE PIECES'}</span><i>✦</i><span>{lang==='ar'?'طلبات مخصصة':'CUSTOM REQUESTS'}</span><i>✦</i><span>{lang==='ar'?'صُنع في لبنان':'MADE IN LEBANON'}</span></div><a className="empty-catalog-cta" href="#contact">{lang==='ar'?'اطلبي قطعة بتصميمك':'Request a custom piece'}<ArrowLeft size={15}/></a></>}</div>:<div className="product-grid">{filtered.map((p,index)=><article className="product-card" data-reveal style={{'--reveal-delay':`${Math.min(index,8)*65}ms`}} key={p.id}><button type="button" className={'favorite-toggle'+(favoriteIds.includes(p.id)?' is-favorite':'')} onClick={()=>toggleFavorite(p.id)} aria-label={favoriteIds.includes(p.id)?(lang==='ar'?'إزالة من المفضلة':'Remove from favourites'):(lang==='ar'?'إضافة للمفضلة':'Add to favourites')}><Heart fill={favoriteIds.includes(p.id)?'currentColor':'none'}/></button><button className={`product-visual${soldOut(p)?' is-sold-out':''}`} onClick={()=>openProduct(p)} aria-label={copy.details}><span className="product-image-stack">{p.image_url?<><img className="product-image-primary" loading="lazy" decoding="async" src={p.image_url} onError={markImageUnavailable} alt={lang==='en'?(p.name_en||p.name_ar):p.name_ar}/>{p.product_images?.filter(i=>i.url!==p.image_url)[0]&&<img className="product-image-secondary" loading="lazy" decoding="async" src={p.product_images.filter(i=>i.url!==p.image_url)[0].url} alt="" aria-hidden="true"/>}</>:<div className="placeholder-art"><Sparkles/></div>}</span><span className="product-card-badges">{soldOut(p)&&<i className="product-badge sold-out-badge">{lang==='ar'?'نفدت الكمية':'Sold out'}</i>}{!soldOut(p)&&p.is_featured&&<i className="product-badge featured-badge">{lang==='ar'?'مختارة':'Featured'}</i>}{!soldOut(p)&&isNewProduct(p)&&<i className="product-badge new-badge">{lang==='ar'?'جديد':'New'}</i>}</span><span className="product-view-label">{copy.details}<ArrowUpLeft size={15}/></span></button><div className="product-meta"><div className="product-copy"><span className="product-category">{lang==='en'?(p.category_en||categoryText(p.category)):p.category}</span><button className="product-title" onClick={()=>openProduct(p)}>{lang==='en'?(p.name_en||p.name_ar):p.name_ar}</button><p>{lang==='en'?(p.description_en||p.description_ar):p.description_ar}</p></div><div className="product-price">{p.discount_price&&Number(p.discount_price)<Number(p.price)?<><b>{money(p.discount_price)}</b><del>{money(p.price)}</del></>:<b>{money(p.price)}</b>}</div><button className="quick-add" disabled={soldOut(p)} onClick={()=>addToCart(p)}>{soldOut(p)?(lang==='ar'?'غير متوفرة حالياً':'Currently unavailable'):<><Plus size={16}/>{copy.add}</>}</button></div></article>)}</div>}
