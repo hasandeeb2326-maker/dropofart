@@ -427,7 +427,7 @@ export default function App(){
   const featuredVases=products.filter(p=>p.is_featured).slice(0,4);
   const latestProducts=products.slice(0,4);
   const heroFallbackProducts=products.filter(p=>!soldOut(p)&&p.image_url).slice(0,3);
-  const displayHeroImages=heroImages.map((image,index)=>image||heroFallbackProducts[index]?.image_url||HERO_INSPIRATION_IMAGES[index]||'');
+  const displayHeroImages=heroImages.map((image,index)=>image||heroFallbackProducts[index]?.image_url||'');
   const subtotal=cart.reduce((sum,p)=>sum+Number(p.unit_price??priceFor(p))*p.qty,0);
   const total=subtotal+deliveryFee;
   const copy = COPY[lang];
@@ -603,11 +603,16 @@ export default function App(){
         <a href="#shop">{lang==='ar'?'كل القطع':'All pieces'}<ArrowLeft size={16}/></a>
       </div>
       <div className="doa-category-list">
-        {categories.map((c,index)=><button type="button" key={c.id} className="doa-category-link" onClick={()=>{setCategory(c.name_ar);setShowFavorites(false);setSelectedOccasion('');document.getElementById('shop')?.scrollIntoView({behavior:'smooth'});}}>
-          <span className="doa-category-number">{String(index+1).padStart(2,'0')}</span>
-          <b>{lang==='en'?(c.name_en||c.name_ar):c.name_ar}</b>
-          <i><ArrowUpLeft size={17}/></i>
-        </button>)}
+        {categories.map((c,index)=>{
+          const categoryProduct=products.find(p=>p.category===c.name_ar&&p.image_url);
+          const categoryCount=products.filter(p=>p.category===c.name_ar).length;
+          return <button type="button" key={c.id} className="doa-category-link" onClick={()=>{setCategory(c.name_ar);setShowFavorites(false);setSelectedOccasion('');document.getElementById('shop')?.scrollIntoView({behavior:'smooth'});}}>
+            <span className="doa-category-number">{String(index+1).padStart(2,'0')} <i> / {lang==='ar'?'المجموعة':'THE COLLECTION'}</i></span>
+            {categoryProduct?.image_url?<img className="doa-category-image" src={categoryProduct.image_url} alt="" loading="lazy" decoding="async"/>:<span className="doa-category-art" aria-hidden="true"><b>DROP<br/>OF ART</b><i>✳</i></span>}
+            <span className="doa-category-copy"><b>{lang==='en'?(c.name_en||c.name_ar):c.name_ar}</b><small>{categoryCount?categoryCount+' '+(lang==='ar'?'قطع':'PIECES'):(lang==='ar'?'اكتشفي الفئة':'DISCOVER THE EDIT')}</small></span>
+            <i className="doa-category-arrow"><ArrowUpLeft size={18}/></i>
+          </button>;
+        })}
       </div>
       <div className="doa-category-foot"><span>{lang==='ar'?'صُنع في لبنان':'MADE IN LEBANON'}</span><i>✳</i><span>{lang==='ar'?'قطع يدوية ومخصّصة':'HANDMADE & PERSONALIZED'}</span></div>
     </section>
