@@ -72,6 +72,7 @@ export default function App(){
   const [reviewsExpanded,setReviewsExpanded]=useState(false);
   const [checkoutOpen,setCheckoutOpen]=useState(false);
   const [placingOrder,setPlacingOrder]=useState(false);
+  const [checkoutPayment,setCheckoutPayment]=useState('cash_on_delivery');
   const [customer,setCustomer]=useState({name:'',phone:'',city:'',address:'',notes:''});
   const [messageForm,setMessageForm]=useState({name:'',phone:'',email:'',subject:'',message:''});
   const [customForm,setCustomForm]=useState({name:'',phone:'',email:'',product_type:'',occasion:'',wording:'',date:'',idea:'',size:'',colors:'',budget:''});
@@ -499,6 +500,7 @@ export default function App(){
           city:customer.city.trim()||null,
           address:customer.address.trim()||null,
           notes:customer.notes.trim()||null,
+          payment_method:checkoutPayment,
           items:cart.map(p=>({
             product_id:p.id,
             quantity:p.qty,
@@ -517,8 +519,8 @@ export default function App(){
       const serverFee=Number(placed.delivery_fee||0);
       const serverTotal=Number(placed.total||0);
       const message=lang==='en'
-        ?[`Hello, I would like to confirm order ${placed.order_number}.`,`Name: ${customer.name}`,`Phone: ${customer.phone}`,`City: ${customer.city||'Not specified'}`,`Address: ${customer.address||'To be confirmed'}`,customer.notes?`Notes: ${customer.notes}`:null,'Items:',lines,`${copy.subtotal}: ${money(serverSubtotal)}`,`${copy.deliveryFeeLabel}: ${serverFee>0?money(serverFee):copy.free}`,`Total: ${money(serverTotal)}`,'Payment: '+(paymentPolicy||'Cash on delivery')].filter(Boolean).join(newline)
-        :[`مرحباً، أريد تأكيد الطلب رقم ${placed.order_number}.`,`الاسم: ${customer.name}`,`الهاتف: ${customer.phone}`,`المدينة: ${customer.city||'غير محددة'}`,`العنوان: ${customer.address||'سأحدده لاحقاً'}`,customer.notes?`ملاحظات: ${customer.notes}`:null,'القطع:',lines,`${copy.subtotal}: ${money(serverSubtotal)}`,`${copy.deliveryFeeLabel}: ${serverFee>0?money(serverFee):copy.free}`,`المجموع: ${money(serverTotal)}`,'طريقة الدفع: '+(paymentPolicy||'الدفع عند الاستلام')].filter(Boolean).join(newline);
+        ?[`Hello, I would like to confirm order ${placed.order_number}.`,`Name: ${customer.name}`,`Phone: ${customer.phone}`,`City: ${customer.city||'Not specified'}`,`Address: ${customer.address||'To be confirmed'}`,customer.notes?`Notes: ${customer.notes}`:null,'Items:',lines,`${copy.subtotal}: ${money(serverSubtotal)}`,`${copy.deliveryFeeLabel}: ${serverFee>0?money(serverFee):copy.free}`,`Total: ${money(serverTotal)}`,'Payment: '+(checkoutPayment==='whish_manual'?'Whish Money (manual transfer)':'Cash on delivery')].filter(Boolean).join(newline)
+        :[`مرحباً، أريد تأكيد الطلب رقم ${placed.order_number}.`,`الاسم: ${customer.name}`,`الهاتف: ${customer.phone}`,`المدينة: ${customer.city||'غير محددة'}`,`العنوان: ${customer.address||'سأحدده لاحقاً'}`,customer.notes?`ملاحظات: ${customer.notes}`:null,'القطع:',lines,`${copy.subtotal}: ${money(serverSubtotal)}`,`${copy.deliveryFeeLabel}: ${serverFee>0?money(serverFee):copy.free}`,`المجموع: ${money(serverTotal)}`,'طريقة الدفع: '+(checkoutPayment==='whish_manual'?'Whish Money — تحويل يدوي إلى 76080540':'الدفع عند الاستلام')].filter(Boolean).join(newline);
       setCart([]);setCheckoutOpen(false);setCartOpen(false);
       setCustomer({name:'',phone:'',city:'',address:'',notes:''});
       setDeliveryFee(serverFee);
@@ -790,6 +792,11 @@ export default function App(){
         <div className="cart-summary"><div className="cart-summary-line"><span>{copy.subtotal}</span><b>{money(subtotal)}</b></div><div className="cart-summary-line"><span>{copy.deliveryFeeLabel}</span><b>{deliveryFee>0?money(deliveryFee):copy.free}</b></div><div className="cart-total"><span>{copy.total}</span><b>{money(total)}</b></div></div>
         {checkoutOpen?<form className="checkout-form" onSubmit={checkout}><h3>{copy.deliveryDetails}</h3>
           <div className="checkout-policy-note"><p><b>{lang==='ar'?'التوصيل ومدة التجهيز':'Delivery & preparation'}:</b> {deliveryPolicy|| (lang==='ar'?'سيتم تأكيد تفاصيل التوصيل ومدة التجهيز معك عبر واتساب قبل اعتماد الطلب.':'Delivery details and preparation time will be confirmed with you on WhatsApp before the order is finalised.')}</p><p><b>{lang==='ar'?'طريقة الدفع':'Payment method'}:</b> {paymentPolicy|| (lang==='ar'?'الدفع عند الاستلام.':'Cash on delivery.')}</p><p><b>{lang==='ar'?'رسوم التوصيل':'Delivery fee'}:</b> {deliveryFee>0?money(deliveryFee):(lang==='ar'?'مجاناً':'Free')}</p></div>
+           <fieldset className="checkout-payment-options"><legend>{lang==='ar'?'اختاري طريقة الدفع':'Choose a payment method'}</legend>
+             <label><input type="radio" name="checkout-payment" value="cash_on_delivery" checked={checkoutPayment==='cash_on_delivery'} onChange={()=>setCheckoutPayment('cash_on_delivery')}/><span>{lang==='ar'?'الدفع نقداً عند الاستلام':'Cash on delivery'}</span></label>
+             <label><input type="radio" name="checkout-payment" value="whish_manual" checked={checkoutPayment==='whish_manual'} onChange={()=>setCheckoutPayment('whish_manual')}/><span>{lang==='ar'?'التحويل عبر Whish Money':'Whish Money transfer'}</span></label>
+             {checkoutPayment==='whish_manual'&&<div className="checkout-whish-details"><b>{lang==='ar'?'رقم Whish Money للدفع':'Whish Money payment number'}</b><div dir="ltr" className="checkout-whish-number">76080540 <button type="button" onClick={()=>{navigator.clipboard?.writeText('76080540');setNotice(lang==='ar'?'تم نسخ رقم Whish Money':'Whish Money number copied');}}>{lang==='ar'?'نسخ الرقم':'Copy number'}</button></div><p>{lang==='ar'?'حوّلي المبلغ الإجمالي الموضح أعلاه إلى هذا الرقم، ثم أكملي الطلب. سيتم التواصل معك للتحقق من التحويل قبل اعتماد الطلب.':'Transfer the total shown above to this number, then submit your order. We will contact you to verify the transfer before confirming the order.'}</p></div>}
+           </fieldset>
           <label>{copy.fullName}<input required value={customer.name} onChange={e=>setCustomer({...customer,name:e.target.value})} placeholder={copy.fullName}/></label>
           <label>{copy.phone}<input required type="tel" inputMode="tel" value={customer.phone} onChange={e=>setCustomer({...customer,phone:e.target.value})} placeholder="+961…"/></label>
           <label>{copy.city}<input value={customer.city} onChange={e=>setCustomer({...customer,city:e.target.value})} placeholder={copy.city}/></label>
