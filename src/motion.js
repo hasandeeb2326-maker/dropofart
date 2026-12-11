@@ -65,6 +65,47 @@ export function initDropOfArtMotion() {
       );
     });
 
+    const galleryGrid = document.querySelector('.atelier-gallery-grid');
+    if (galleryGrid) {
+      const galleryCards = gsap.utils.toArray('.atelier-gallery-card');
+      gsap.fromTo(galleryCards,
+        { autoAlpha: 0, y: 34, rotate: (index) => (index % 2 ? 1.2 : -1.2) },
+        { autoAlpha: 1, y: 0, rotate: 0, duration: 0.9, stagger: 0.11, ease: 'power3.out',
+          clearProps: 'opacity,visibility,transform',
+          scrollTrigger: { trigger: galleryGrid, start: 'top 82%', once: true } }
+      );
+    }
+
+    const occasionGrid = document.querySelector('.occasion-guide-grid');
+    if (occasionGrid) {
+      const occasionTiles = gsap.utils.toArray('.occasion-tile');
+      gsap.fromTo(occasionTiles, { autoAlpha: 0, y: 22 },
+        { autoAlpha: 1, y: 0, duration: 0.65, stagger: 0.065, ease: 'power2.out',
+          clearProps: 'opacity,visibility,transform',
+          scrollTrigger: { trigger: occasionGrid, start: 'top 84%', once: true } }
+      );
+    }
+
+    const trustPanel = document.querySelector('.trust-panel');
+    if (trustPanel) {
+      gsap.fromTo('.trust-item', { autoAlpha: 0, y: 15 },
+        { autoAlpha: 1, y: 0, duration: 0.6, stagger: 0.1, ease: 'power2.out',
+          clearProps: 'opacity,visibility,transform',
+          scrollTrigger: { trigger: trustPanel, start: 'top 88%', once: true } }
+      );
+    }
+
+    const heroPhotos = gsap.utils.toArray('.vase-photo');
+    if (heroPhotos.length) {
+      heroPhotos.forEach((photo, index) => {
+        gsap.to(photo, {
+          y: index === 1 ? -16 : -9,
+          ease: 'none',
+          scrollTrigger: { trigger: '.luxury-hero', start: 'top top', end: 'bottom top', scrub: 1.4 },
+        });
+      });
+    }
+
     const heroStage = document.querySelector('.hero-vase-stage');
     if (heroStage) {
       gsap.to(heroStage, {
