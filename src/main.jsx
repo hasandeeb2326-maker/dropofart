@@ -5,6 +5,7 @@ import './styles.css';
 import './storefront-refresh.css';
 import './storefront-brand-refresh.css';
 import './storefront-experience.css';
+import './storefront-redesign.css';
 
 class AppErrorBoundary extends React.Component {
   constructor(props) {
