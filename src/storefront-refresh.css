@@ -1998,3 +1998,95 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 }
 @media(max-width:380px){.atelier-gallery-grid{grid-template-rows:190px 145px 160px}}
 @media(prefers-reduced-motion:reduce){.atelier-gallery-card img{transition:none}}
+
+/* Premium editorial refresh — storefront only; commerce and admin logic unchanged */
+.site{--doa-ink:#342820;--doa-body:#6d6257;--doa-olive:#657258;--doa-gold:#b89a63;--doa-paper:#fbf8f2;--doa-rule:rgba(75,59,43,.14);background:var(--doa-paper);color:var(--doa-ink)}
+.site .announcement{background:#30251f;color:#f8f2e8;min-height:35px;letter-spacing:.12em}
+.site .header{height:82px;padding-inline:clamp(18px,7vw,112px);border-bottom:1px solid var(--doa-rule);box-shadow:none}
+.site .nav{gap:clamp(18px,2.8vw,42px);font-size:12px;letter-spacing:.025em}
+.site .language-toggle,.site .cart-trigger{border-radius:2px;background:transparent;border-color:var(--doa-rule)}
+.site .brand-line-signature{padding:26px 20px 12px;display:flex;flex-direction:column;align-items:center;gap:7px;text-align:center}
+.site .brand-line-caption{font-size:9px;letter-spacing:.26em}
+.site .brand-line-name{font:500 clamp(21px,2.2vw,29px)/1.1 'Cormorant Garamond',Georgia,serif;letter-spacing:.34em}
+.site .brand-line-index{font-size:8px;letter-spacing:.2em}
+.site .brand-line-rule{width:min(180px,32vw);height:1px;margin-top:10px;background:linear-gradient(90deg,transparent,var(--doa-gold),transparent)}
+.site .luxury-hero{max-width:1500px;min-height:670px;margin:0 auto;padding:clamp(48px,6.5vw,96px) clamp(22px,8vw,124px);grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr);gap:clamp(34px,6vw,90px);background:linear-gradient(115deg,#fbf8f2 0%,#f6f0e7 54%,#eee4d6 100%)}
+.site .luxury-hero::after{inset:18px 22px;border:1px solid rgba(184,154,99,.24);border-radius:0;background:none;animation:none}
+.site .hero-copy{max-width:610px}
+.site .hero-copy .eyebrow{font-size:10px;letter-spacing:.16em;color:#657258}
+.site .hero-copy h1{font-family:'Cormorant Garamond','Tajawal',Georgia,serif;font-size:clamp(54px,6vw,88px);line-height:1.14;letter-spacing:-.035em;margin:27px 0 22px;color:#342820}
+.site .hero-copy h1 em{color:#657258;font-weight:500}
+.site .hero-copy>p{max-width:470px;font-size:15px;line-height:2.15;color:#766a5e}
+.site .hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+.site .hero-cta,.site .hero-whatsapp-cta{min-height:54px;padding:0 25px;border-radius:2px;font-size:12px;box-shadow:none}
+.site .hero-cta{background:#657258;border-color:#657258}
+.site .hero-whatsapp-cta{border:1px solid rgba(52,40,32,.24);background:transparent;color:#342820}
+.site .hero-note{margin-top:34px;font-size:14px;color:#967d55}
+.site .hero-vase-stage{height:clamp(470px,43vw,610px);max-width:650px}
+.site .vase-arch{inset:7% 12% 2%;background:#e8ddce;border-radius:48% 48% 2px 2px;box-shadow:inset 0 0 0 12px rgba(255,253,248,.3)}
+.site .vase-arch:after{inset:19px;border-color:rgba(184,154,99,.44)}
+.site .vase-photo{border:8px solid #fbf8f2;border-radius:2px;box-shadow:0 24px 58px rgba(52,40,32,.18);animation-duration:12s}
+.site .vase-photo-back{width:48%;height:72%;right:26%;top:9%}
+.site .vase-photo-left{width:35%;height:49%;left:1%;top:39%}
+.site .vase-photo-front{width:37%;height:55%;right:0;bottom:4%}
+.site .vase-caption{bottom:-1%;font-size:9px;letter-spacing:.24em}
+.site .hero-photo-credit{font-size:9px;max-width:520px;margin-top:20px}
+.site .atelier-gallery{max-width:1400px;margin:clamp(66px,8vw,116px) auto;padding-inline:clamp(18px,6vw,88px)}
+.site .atelier-gallery-heading{max-width:720px;margin-bottom:42px}
+.site .atelier-gallery-heading h2{font-family:'Cormorant Garamond','Tajawal',Georgia,serif;font-size:clamp(38px,4.5vw,62px);font-weight:500;line-height:1.2;color:#342820}
+.site .atelier-gallery-heading p{font-size:14px;color:#766a5e}
+.site .atelier-gallery-grid{grid-template-columns:1.08fr .92fr .92fr;grid-template-rows:260px 260px;gap:16px}
+.site .atelier-gallery-card{border-radius:2px;background:#e8ddce}
+.site .atelier-gallery-card:after{background:linear-gradient(180deg,transparent 35%,rgba(34,26,20,.72))}
+.site .atelier-gallery-card img{filter:saturate(.82) contrast(1.02)}
+.site .atelier-gallery-card span{left:24px;right:24px;bottom:22px}
+.site .atelier-gallery-card span small{font-size:9px;letter-spacing:.22em;color:#e7d2a9}
+.site .atelier-gallery-card span b{font-family:'Cormorant Garamond','Tajawal',Georgia,serif;font-size:clamp(22px,2.4vw,32px);font-weight:500}
+.site .atelier-gallery-note{font-size:10px;color:#8b7f72;margin-top:16px}
+.site .trust-panel{max-width:none;margin:0;padding:32px clamp(18px,8vw,120px);background:#eee7dc;border-block:1px solid rgba(184,154,99,.26)}
+.site .trust-item>span{width:46px;height:46px;flex-basis:46px;background:#fbf8f2;border:1px solid rgba(184,154,99,.5);color:#92784f}
+.site .trust-item b{font-size:12px;color:#342820}.site .trust-item small{font-size:10px;color:#766a5e}
+.site .craft-marquee{background:#657258;border-block:0;padding:20px 0}
+.site .featured-vases,.site .shop-section{max-width:1500px;margin-inline:auto;padding:clamp(76px,9vw,126px) clamp(18px,7vw,108px);background:transparent}
+.site .featured-vases-heading h2,.site .section-heading h2,.site .latest-arrivals-heading h2{font-family:'Cormorant Garamond','Tajawal',Georgia,serif;font-size:clamp(38px,4.4vw,60px);font-weight:500;line-height:1.2;color:#342820}
+.site .featured-vases-heading p,.site .section-heading p{font-size:14px;line-height:2;color:#766a5e}
+.site .featured-empty,.site .empty-catalog{border:1px solid rgba(184,154,99,.35);border-radius:2px;background:#f3ede4}
+.site .product-grid{gap:clamp(16px,2vw,28px)}
+.site .product-card,.site .latest-arrival-card{border:1px solid rgba(52,40,32,.12);border-radius:2px;background:#fffdf9;box-shadow:0 10px 32px rgba(52,40,32,.045);transition:transform .35s ease,box-shadow .35s ease}
+.site .product-card:hover,.site .latest-arrival-card:hover{transform:translateY(-5px);box-shadow:0 22px 46px rgba(52,40,32,.11)}
+.site .product-visual,.site .latest-arrival-image{background:#eee7dc}
+.site .product-meta{padding:19px 18px 20px}
+.site .product-category{font-size:9px;letter-spacing:.13em;color:#8b795e}
+.site .product-title{font-family:'Cormorant Garamond','Tajawal',Georgia,serif;font-size:22px;font-weight:500;color:#342820}
+.site .product-price b,.site .latest-arrival-info>b{font-size:14px;color:#657258}
+.site .quick-add,.site .latest-arrival-add{min-height:42px;border-radius:2px;background:#657258;border-color:#657258;font-size:11px}
+.site .story{margin:0 clamp(14px,5vw,76px) 76px;padding:clamp(34px,5vw,76px);border-radius:2px;background:#eee7dc;border:1px solid rgba(184,154,99,.34);box-shadow:none}
+.site .story h2{font-family:'Cormorant Garamond','Tajawal',Georgia,serif;font-size:clamp(34px,4vw,54px);font-weight:500}
+.site .story p{font-size:14px;line-height:2.1;color:#766a5e}
+.site .craft-values-grid article,.site .craft-process-card{border-radius:2px;box-shadow:none}
+.site footer{background:#30251f;border-top:2px solid #b89a63}
+.site .whatsapp-float{border-radius:2px;min-height:52px;box-shadow:0 10px 26px rgba(20,80,45,.2)}
+.site a:focus-visible,.site button:focus-visible,.site input:focus-visible,.site select:focus-visible,.site textarea:focus-visible{outline:2px solid #8a7045;outline-offset:4px}
+@media(max-width:900px){.site .luxury-hero{min-height:0;gap:24px;padding:54px 5vw 68px}.site .hero-vase-stage{height:460px;min-height:0}.site .vase-photo-back{width:49%;height:68%}.site .atelier-gallery-grid{grid-template-rows:220px 220px}}
+@media(max-width:760px){
+ .site .header{height:72px;padding-inline:13px}.site .brand{width:122px;height:58px}.site .brand-logo{height:56px}
+ .site .brand-line-signature{padding:19px 15px 11px;gap:5px}.site .brand-line-name{font-size:21px;letter-spacing:.25em}.site .brand-line-index{font-size:7px}
+ .site .luxury-hero{grid-template-columns:1fr;padding:30px 19px 48px;gap:12px}.site .hero-copy{text-align:start}
+ .site .hero-copy h1{font-size:clamp(43px,11vw,59px);line-height:1.2;margin:17px 0 14px}.site .hero-copy>p{font-size:13px;line-height:2}
+ .site .hero-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.site .hero-cta,.site .hero-whatsapp-cta{min-height:48px;padding-inline:9px;font-size:10px;justify-content:center}
+ .site .hero-note{margin-top:20px;font-size:12px}.site .hero-vase-stage{width:100%;height:clamp(330px,91vw,420px);min-height:0;margin-top:5px}
+ .site .vase-arch{inset:8% 8% 0}.site .vase-photo{border-width:5px}.site .vase-photo-back{width:49%;height:69%;right:25%;top:12%}.site .vase-photo-left{width:34%;height:47%;left:1%;top:39%}.site .vase-photo-front{width:36%;height:52%;right:0;bottom:4%}
+ .site .hero-photo-credit{font-size:8px;margin-top:13px}.site .atelier-gallery{margin:54px auto;padding-inline:15px}
+ .site .atelier-gallery-heading{margin-bottom:23px}.site .atelier-gallery-heading h2{font-size:clamp(32px,8vw,42px)}.site .atelier-gallery-heading p{font-size:12px}
+ .site .atelier-gallery-grid{grid-template-columns:1fr 1fr;grid-template-rows:210px 150px 170px;gap:9px}.site .atelier-gallery-card-tall{grid-row:span 2}.site .atelier-gallery-card-wide{grid-column:1/3}
+ .site .atelier-gallery-card span{left:12px;right:12px;bottom:12px}.site .atelier-gallery-card span b{font-size:19px}
+ .site .trust-panel{padding:22px 15px;gap:18px 12px}.site .trust-item{min-width:calc(50% - 8px)}.site .trust-item>span{width:36px;height:36px;flex-basis:36px}
+ .site .featured-vases,.site .shop-section{padding:58px 16px}.site .featured-vases-heading{align-items:start;gap:16px;flex-direction:column}
+ .site .featured-vases-heading h2,.site .section-heading h2,.site .latest-arrivals-heading h2{font-size:35px}
+ .site .product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.site .product-card,.site .latest-arrival-card{border-radius:2px}
+ .site .product-meta{padding:12px}.site .product-title{font-size:18px}.site .quick-add,.site .latest-arrival-add{min-height:38px;padding-inline:10px}
+ .site .story{margin:0 13px 48px;padding:25px 19px;grid-template-columns:70px 1fr;gap:15px}.site .story-logo-wrap{width:70px}.site .story h2{font-size:29px}.site .story p{font-size:12px}
+ .site .whatsapp-float{min-height:48px;border-radius:2px}
+}
+@media(max-width:390px){.site .hero-actions{grid-template-columns:1fr}.site .hero-vase-stage{height:310px}.site .product-grid{gap:10px}.site .product-meta{padding:10px}.site .product-title{font-size:16px}}
+@media(prefers-reduced-motion:reduce){.site .vase-photo,.site .product-card,.site .latest-arrival-card,.site .atelier-gallery-card img{animation:none!important;transition:none!important}}
