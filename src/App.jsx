@@ -1,7 +1,6 @@
 import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import { ArrowUp, ArrowLeft, ArrowUpLeft, ArrowRight, ChevronLeft, ChevronRight, Instagram, Music2, Menu, MessageCircle, Package, Search, ShoppingBag, Sparkles, X, LogOut, Plus, Trash2, Pencil, LayoutDashboard, ShoppingCart, SlidersHorizontal, Image as ImageIcon, Heart, Star } from 'lucide-react';
 import { hasSupabaseConfig, supabase } from './lib/supabase';
-import { initDropOfArtMotion } from './motion';
 const AdminDashboard = lazy(() => import('./AdminDashboard.jsx'));
 
 const WA = '96178785644';
@@ -211,7 +210,23 @@ export default function App(){
       else localStorage.removeItem('doa-cart');
     }catch(error){console.warn('Cart could not be saved on this device:',error);}
   },[cart]);
-  useEffect(()=>initDropOfArtMotion(),[products.length,categories.length,category,query]);
+  useEffect(()=>{
+    let disposed=false;
+    let disposeMotion=()=>{};
+    import('./motion')
+      .then(({initDropOfArtMotion})=>{
+        if(disposed)return;
+        disposeMotion=initDropOfArtMotion();
+      })
+      .catch(error=>{
+        console.warn('Editorial motion could not be loaded; using static content:',error);
+        if(!disposed)document.querySelectorAll('[data-reveal]').forEach(node=>node.classList.add('is-visible'));
+      });
+    return ()=>{
+      disposed=true;
+      disposeMotion();
+    };
+  },[products.length,categories.length,category,query]);
   useEffect(()=>{
     if(!cartOpen&&!selectedProduct)return;
     const previousOverflow=document.body.style.overflow;
