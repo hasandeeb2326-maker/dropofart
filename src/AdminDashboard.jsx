@@ -149,6 +149,12 @@ function readableAdminNotice(value) {
 export default function AdminDashboard({ supabase, session, isOwner, email, setEmail, otpSent, resetLogin, notice, setNotice, busy, setBusy, signInWithGoogle, signInWithEmail, verifyOwnerOtp, signInWithPassword, setOwnerPassword, needsPasswordSetup, lang = 'ar', setLang, signOut, loadProducts, storePath = '/' }) {
   const en = lang === 'en';
   const tx = (ar, english) => en ? english : ar;
+  const productNameSuggestions = [...new Set(adminProducts.map(product => product.name_ar).filter(Boolean))];
+  const materialSuggestionsAr = [...new Set([...adminProducts.map(product => product.material_ar), 'جبس', 'ريزن', 'كونكريت', 'إيبوكسي', 'خشب', 'زجاج', 'شموع'].filter(Boolean))];
+  const materialSuggestionsEn = [...new Set([...adminProducts.map(product => product.material_en), 'Gypsum', 'Resin', 'Concrete', 'Epoxy', 'Wood', 'Glass', 'Wax'].filter(Boolean))];
+  const dimensionSuggestions = [...new Set(adminProducts.map(product => product.dimensions_ar).filter(Boolean))];
+  const productionSuggestions = [...new Set(adminProducts.map(product => product.production_time_ar).filter(Boolean))];
+  const colorSuggestions = [...new Set([...adminProducts.flatMap(product => Array.isArray(product.color_options) ? product.color_options : String(product.color_options || '').split(',')), 'عاجي', 'بيج', 'زيتي', 'ذهبي'].map(value => String(value || '').trim()).filter(Boolean))];
   const [section, setSection] = useState('overview');
   const [ownerOtp, setOwnerOtp] = useState('');
   const [mobileNav, setMobileNav] = useState(false);
@@ -1211,7 +1217,14 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
             <div className="admin-panel-head"><div><h2>{editing ? tx('تعديل بيانات المنتج','Edit product') : tx('إضافة قطعة جديدة','Add a new piece')}</h2><p>{tx('الحقول الأساسية مطلوبة، ويمكن ترك الصور فارغة.','Required fields are marked. Product photos are optional.')}</p></div><div className="admin-inline-actions"><button type="button" className="admin-text-button" onClick={openAIDescriptionHelper}>{tx('✨ مساعدة الذكاء الاصطناعي للوصف','✨ AI writing helper')}</button>{editing && <button type="button" className="admin-text-button" onClick={resetForm}>إلغاء التعديل</button>}</div></div>
             <p className="admin-ai-helper-note">يفتح ChatGPT في تبويب جديد باستخدام المعلومات التي أدخلتِها. راجعي النص قبل نشره، ثم انسخيه إلى حقول الاسم والوصف. لا تُرسل صور المنتجات تلقائياً.</p>
             <div className="admin-form-grid admin-modern-form-grid">
-              <label>اسم القطعة بالعربية<input required value={form.name_ar} onChange={e => setForm({ ...form, name_ar: e.target.value })} placeholder="اسم القطعة بالعربية"/></label>
+            <datalist id="doa-product-name-suggestions">{productNameSuggestions.map(value=><option key={value} value={value}/>)}</datalist>
+            <datalist id="doa-material-ar-suggestions">{materialSuggestionsAr.map(value=><option key={value} value={value}/>)}</datalist>
+            <datalist id="doa-material-en-suggestions">{materialSuggestionsEn.map(value=><option key={value} value={value}/>)}</datalist>
+            <datalist id="doa-dimension-suggestions">{dimensionSuggestions.map(value=><option key={value} value={value}/>)}</datalist>
+            <datalist id="doa-production-suggestions">{productionSuggestions.map(value=><option key={value} value={value}/>)}</datalist>
+            <datalist id="doa-color-suggestions">{colorSuggestions.map(value=><option key={value} value={value}/>)}</datalist>
+            <p className="admin-ai-helper-note">ابدئي بالكتابة في الحقول التي عليها اقتراحات، وستظهر خيارات من بيانات منتجاتك السابقة. يمكنك اختيار اقتراح أو متابعة الكتابة بحرية.</p>
+              <label>اسم القطعة بالعربية<input required value={form.name_ar} onChange={e = list="doa-product-name-suggestions" autoComplete="off"> setForm({ ...form, name_ar: e.target.value })} placeholder="اسم القطعة بالعربية"/></label>
               <label>اسم القطعة بالإنجليزية<input dir="ltr" value={form.name_en} onChange={e => setForm({ ...form, name_en: e.target.value })} placeholder="Product name in English"/></label>
               <label>السعر بالدولار<input type="number" min="0" step="0.01" required value={form.price} onChange={e => setForm({ ...form, price: e.target.value })} placeholder="0.00"/></label>
               <label>سعر العرض (اختياري)<input type="number" min="0" step="0.01" value={form.discount_price} onChange={e => setForm({ ...form, discount_price: e.target.value })} placeholder="—"/></label>
@@ -1220,15 +1233,15 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
               <div className="admin-full admin-occasion-picker"><b>المناسبات المناسبة لهذه القطعة</b><small>اختاري المناسبات التي يمكن أن تظهر فيها القطعة ضمن اقتراحات الهدايا.</small><div>{occasionOptions.map(option=><label key={option.id}><input type="checkbox" checked={(form.occasions||[]).includes(option.id)} onChange={e=>setForm(f=>({...f,occasions:e.target.checked?[...(f.occasions||[]),option.id]:(f.occasions||[]).filter(x=>x!==option.id)}))}/>{en?option.en:option.ar}</label>)}</div></div>
                <label className="admin-full">وصف القطعة بالعربية<textarea rows="3" value={form.description_ar} onChange={e => setForm({ ...form, description_ar: e.target.value })} placeholder="اكتبي وصفاً للخامات والتفاصيل وإرشادات العناية…"/></label>
               <label className="admin-full" dir="ltr">Product description<textarea rows="3" value={form.description_en} onChange={e => setForm({ ...form, description_en: e.target.value })} placeholder="Describe the materials, details and care…"/></label>
-              <label>الخامة بالعربية<input value={form.material_ar} onChange={e=>setForm({...form,material_ar:e.target.value})} placeholder="جبس، ريزن، إيبوكسي…"/></label>
-              <label dir="ltr">Material (English)<input value={form.material_en} onChange={e=>setForm({...form,material_en:e.target.value})} placeholder="Gypsum, resin, epoxy…"/></label>
-              <label>الحجم / الأبعاد بالعربية<input value={form.dimensions_ar} onChange={e=>setForm({...form,dimensions_ar:e.target.value})} placeholder="مثال: ارتفاع 18 سم"/></label>
+              <label>الخامة بالعربية<input value={form.material_ar} onChange={e= list="doa-material-ar-suggestions" autoComplete="off">setForm({...form,material_ar:e.target.value})} placeholder="جبس، ريزن، إيبوكسي…"/></label>
+              <label dir="ltr">Material (English)<input value={form.material_en} onChange={e= list="doa-material-en-suggestions" autoComplete="off">setForm({...form,material_en:e.target.value})} placeholder="Gypsum, resin, epoxy…"/></label>
+              <label>الحجم / الأبعاد بالعربية<input value={form.dimensions_ar} onChange={e= list="doa-dimension-suggestions" autoComplete="off">setForm({...form,dimensions_ar:e.target.value})} placeholder="مثال: ارتفاع 18 سم"/></label>
               <label dir="ltr">Size / dimensions<input value={form.dimensions_en} onChange={e=>setForm({...form,dimensions_en:e.target.value})} placeholder="e.g. 18 cm height"/></label>
               <label className="admin-full">إرشادات العناية بالعربية<textarea rows="2" value={form.care_ar} onChange={e=>setForm({...form,care_ar:e.target.value})} placeholder="طريقة تنظيف القطعة والمحافظة عليها…"/></label>
               <label className="admin-full" dir="ltr">Care instructions<textarea rows="2" value={form.care_en} onChange={e=>setForm({...form,care_en:e.target.value})} placeholder="How to care for this piece…"/></label>
-              <label>مدة التجهيز بالعربية<input value={form.production_time_ar} onChange={e=>setForm({...form,production_time_ar:e.target.value})} placeholder="مثال: 3 إلى 5 أيام عمل"/></label>
+              <label>مدة التجهيز بالعربية<input value={form.production_time_ar} onChange={e= list="doa-production-suggestions" autoComplete="off">setForm({...form,production_time_ar:e.target.value})} placeholder="مثال: 3 إلى 5 أيام عمل"/></label>
                <label dir="ltr">Preparation time (English)<input value={form.production_time_en} onChange={e=>setForm({...form,production_time_en:e.target.value})} placeholder="e.g. 3–5 working days"/></label>
-               <label className="admin-full">الألوان المتاحة (افصلي بينها بفاصلة)<input value={form.color_options} onChange={e=>setForm({...form,color_options:e.target.value})} placeholder="عاجي، زيتي، بيج، ذهبي"/></label>
+               <label className="admin-full">الألوان المتاحة (افصلي بينها بفاصلة)<input value={form.color_options} onChange={e= list="doa-color-suggestions" autoComplete="off">setForm({...form,color_options:e.target.value})} placeholder="عاجي، زيتي، بيج، ذهبي"/></label>
                <label className="admin-full">ملاحظة الصناعة اليدوية بالعربية<textarea rows="2" value={form.handmade_note_ar} onChange={e=>setForm({...form,handmade_note_ar:e.target.value})} placeholder="تفاصيل تميّز هذه القطعة المصنوعة يدوياً…"/></label>
               <label className="admin-full" dir="ltr">Handmade note<textarea rows="2" value={form.handmade_note_en} onChange={e=>setForm({...form,handmade_note_en:e.target.value})} placeholder="A note about the handmade process…"/></label>
               <label className="admin-full" dir="ltr">Image URL (optional)<input type="url" value={form.image_url} onChange={e => setForm({ ...form, image_url: e.target.value })} placeholder="https://…"/></label>
