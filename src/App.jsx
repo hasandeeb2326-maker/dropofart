@@ -8,9 +8,9 @@ const WA = '96178785644';
 // Licensed visual references for the first visit. Owner-selected hero photos and
 // real published product photos always take priority over these editorial images.
 const HERO_INSPIRATION_IMAGES = [
-  'https://images.pexels.com/photos/32743345/pexels-photo-32743345.jpeg?auto=compress&cs=tinysrgb&w=900',
-  'https://images.pexels.com/photos/7256190/pexels-photo-7256190.jpeg?auto=compress&cs=tinysrgb&w=900',
-  'https://images.pexels.com/photos/15402564/pexels-photo-15402564.jpeg?auto=compress&cs=tinysrgb&w=900'
+  'https://images.pexels.com/photos/28287677/pexels-photo-28287677.jpeg?auto=compress&cs=tinysrgb&w=900',
+  'https://images.pexels.com/photos/7256635/pexels-photo-7256635.jpeg?auto=compress&cs=tinysrgb&w=900',
+  'https://images.pexels.com/photos/16680893/pexels-photo-16680893.jpeg?auto=compress&cs=tinysrgb&w=900'
 ];
 const BASE_PATH = import.meta.env.BASE_URL.replace(/\/$/, '');
 const STORE_PATH = `${BASE_PATH}/`;
@@ -592,9 +592,35 @@ export default function App(){
         <div className="vase-arch"></div><span className="vase-stage-index">DISCOVER <i>—</i> GYPSUM & HANDMADE DECOR</span>
         {displayHeroImages.map((image,index)=><figure className={'vase-photo '+['vase-photo-back','vase-photo-left','vase-photo-front'][index]} key={'hero-slot-'+index}>{image?<img loading={index===0?'eager':'lazy'} fetchPriority={index===0?'high':'auto'} decoding="async" src={image} alt={lang==='ar'?'صورة من أعمال قطرة فن':'A Drop of Art creation'}/>:<div className="hero-slot-empty"><ImageIcon/><span>{lang==='ar'?'الصورة '+(index+1):'Photo '+(index+1)}</span></div>}</figure>)}
         <span className="vase-caption">{lang==='ar'?'فنّ يسكن التفاصيل':'ART IN EVERY DETAIL'}</span>
-        <p className="hero-photo-credit">{lang==='ar'?'صور إلهامية مرخّصة من مصوّرين على Pexels — ليست صور منتجات قطرة فن.':'Licensed visual inspiration from Pexels photographers — not Drop of Art product photos.'} <a href="https://www.pexels.com/photo/hand-holding-textured-plaster-botanical-art-32743345/" target="_blank" rel="noreferrer">Plaster art</a> · <a href="https://www.pexels.com/photo/a-woman-holding-resin-with-flowers-and-leaves-7256190/" target="_blank" rel="noreferrer">Resin art</a> · <a href="https://www.pexels.com/photo/artisan-decorating-handmade-vase-15402564/" target="_blank" rel="noreferrer">Handcraft</a></p>
+        <p className="hero-photo-credit">{lang==='ar'?'صور فنية إلهامية من مصوّرين على Pexels':'Editorial inspiration photos by Pexels photographers'} · <a href="https://www.pexels.com/photo/28287677/" target="_blank" rel="noreferrer">Gypsum art</a> · <a href="https://www.pexels.com/photo/a-person-making-a-resin-art-7256635/" target="_blank" rel="noreferrer">Resin art</a> · <a href="https://www.pexels.com/photo/handmade-decorative-vases-on-table-16680893/" target="_blank" rel="noreferrer">Decor</a></p>
       </div>
       <span className="hero-scroll-hint"><i></i>{lang==='ar'?'اكتشفي الحكاية':'SCROLL TO DISCOVER'}</span>
+    </section>
+    <section className="atelier-gallery" aria-label={lang==='ar'?'إلهام من عالم الجبس والريزن':'Gypsum and resin inspiration'} data-reveal>
+      <div className="atelier-gallery-heading">
+        <span className="eyebrow"><span className="eyebrow-rule"></span>{lang==='ar'?'من عالم الحِرف اليدوية':'A WORLD OF HANDCRAFT'}</span>
+        <h2>{lang==='ar'?'ملمس الفن… وجمال التفاصيل':'The beauty of making, in every detail'}</h2>
+        <p>{lang==='ar'?'اكتشفي إلهاماً من الجبس والريزن والديكور المصنوع بعناية.':'Explore inspiration from gypsum, resin and thoughtfully crafted decor.'}</p>
+      </div>
+      <div className="atelier-gallery-grid">
+        <a className="atelier-gallery-card atelier-gallery-card-tall" href="https://www.pexels.com/photo/28287677/" target="_blank" rel="noreferrer">
+          <img src="https://images.pexels.com/photos/28287677/pexels-photo-28287677.jpeg?auto=compress&cs=tinysrgb&w=1000" alt={lang==='ar'?'زخارف زهور يدوية من الجبس':'Handmade gypsum flower ornaments'} loading="lazy"/>
+          <span><small>01 / GYPSUM</small><b>{lang==='ar'?'فن الجبس':'Gypsum artistry'}</b></span>
+        </a>
+        <a className="atelier-gallery-card" href="https://www.pexels.com/photo/a-person-making-a-resin-art-7256635/" target="_blank" rel="noreferrer">
+          <img src="https://images.pexels.com/photos/7256635/pexels-photo-7256635.jpeg?auto=compress&cs=tinysrgb&w=900" alt={lang==='ar'?'حرفة تشكيل فن الريزن':'Resin art in progress'} loading="lazy"/>
+          <span><small>02 / RESIN</small><b>{lang==='ar'?'فن الريزن':'Resin art'}</b></span>
+        </a>
+        <a className="atelier-gallery-card" href="https://www.pexels.com/photo/fresh-flowers-in-transparent-epoxy-resin-6858596/" target="_blank" rel="noreferrer">
+          <img src="https://images.pexels.com/photos/6858596/pexels-photo-6858596.jpeg?auto=compress&cs=tinysrgb&w=900" alt={lang==='ar'?'زهور محفوظة داخل الريزن الشفاف':'Flowers preserved in clear resin'} loading="lazy"/>
+          <span><small>03 / DETAILS</small><b>{lang==='ar'?'تفاصيل شفافة':'Resin details'}</b></span>
+        </a>
+        <a className="atelier-gallery-card atelier-gallery-card-wide" href="https://www.pexels.com/photo/handmade-decorative-vases-on-table-16680893/" target="_blank" rel="noreferrer">
+          <img src="https://images.pexels.com/photos/16680893/pexels-photo-16680893.jpeg?auto=compress&cs=tinysrgb&w=1200" alt={lang==='ar'?'مزهريات وقطع ديكور يدوية':'Handmade decorative vases'} loading="lazy"/>
+          <span><small>04 / HOME DECOR</small><b>{lang==='ar'?'ديكور بروح فنية':'Artful home decor'}</b></span>
+        </a>
+      </div>
+      <p className="atelier-gallery-note">{lang==='ar'?'صور إلهامية مرخّصة من Pexels، وليست صور منتجات قطرة فن. صور منتجاتنا الحقيقية تُضاف من لوحة التحكم.':'Licensed inspiration photos from Pexels, not Drop of Art products. Real store products are added through the admin dashboard.'}</p>
     </section>
     <section className="trust-panel" aria-label={lang==='ar'?'ما يميز قطرة فن':'The Drop of Art difference'} data-reveal>
       <div className="trust-item">
