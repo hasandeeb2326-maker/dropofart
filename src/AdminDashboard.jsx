@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   LayoutDashboard, Package, ShoppingCart, Settings, LogOut, Plus, Search,
   Pencil, Trash2, X, Menu, Image as ImageIcon, MessageCircle, RefreshCw,
-  CheckCircle2, Clock3, Truck, CircleDollarSign, LockKeyhole, Eye, EyeOff, Upload, ImagePlus, XCircle, PackageCheck, BadgePercent, Tag, AlertTriangle, Star, FileDown, ExternalLink, FolderOpen, CalendarDays, ChartNoAxesCombined, Mail, ClipboardList
+  CheckCircle2, Clock3, Truck, CircleDollarSign, LockKeyhole, Eye, EyeOff, Upload, ImagePlus, XCircle, PackageCheck, BadgePercent, Tag, AlertTriangle, Star, FileDown, ExternalLink, FolderOpen, CalendarDays, ChartNoAxesCombined, Mail, ClipboardList, Bot, Sparkles
 } from 'lucide-react';
 
 const money = value => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 2 }).format(Number(value || 0));
@@ -203,6 +203,8 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
   const [editing, setEditing] = useState(null);
   const blankForm = () => ({ name_ar: '', name_en: '', description_ar: '', description_en: '', material_ar: '', material_en: '', dimensions_ar: '', dimensions_en: '', care_ar: '', care_en: '', handmade_note_ar: '', handmade_note_en: '', production_time_ar: '', production_time_en: '', color_options: '', is_featured: false, occasions: [], price: '', discount_price: '', stock_quantity: '0', category: categoriesFallback[0], image_url: '', allow_personalization: false, personalization_label: '', is_available: true, status: 'published' });
   const [form, setForm] = useState(blankForm);
+  const [agentQuestion,setAgentQuestion] = useState('');
+  const [agentReport,setAgentReport] = useState(null);
 
   useEffect(() => { setOwnerEmailDraft(session?.user?.email || email || ''); }, [session?.user?.email, email]);
 
@@ -510,6 +512,85 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
       'أعد النتيجة بعناوين واضحة حتى أستطيع نسخ الاسم والوصف إلى لوحة التحكم.'
     ].join('\n');
     window.open('https://chatgpt.com/?q=' + encodeURIComponent(prompt), '_blank', 'noopener,noreferrer');
+  }
+
+  function runStoreAgent(question = agentQuestion) {
+    const q=String(question||'').trim().toLocaleLowerCase();
+    const topic=/طلب|طلبات|رسائل|واتساب|order|message|customer/.test(q)?'orders'
+      :/توصيل|دفع|شراء|سلة|checkout|payment|delivery/.test(q)?'purchase'
+      :/تقييم|ثقة|زبائن|عملاء|معرض|review|gallery|trust/.test(q)?'trust'
+      :/منتج|منتجات|صور|صورة|سعر|مخزون|تصنيف|product|catalog|image|stock/.test(q)?'catalog':'overview';
+    const published=adminProducts.filter(p=>p.status==='published');
+    const missingImages=published.filter(p=>!(p.image_url||p.product_images?.length));
+    const missingDescriptions=published.filter(p=>!String(p.description_ar||p.description_en||'').trim());
+    const missingDimensions=published.filter(p=>!String(p.dimensions_ar||p.dimensions_en||'').trim());
+    const missingPrices=published.filter(p=>!(Number(p.price)>0));
+    const featured=published.filter(p=>p.is_featured);
+    const pending=orders.filter(o=>['new','confirmed','preparing'].includes(o.status)).length;
+    const approvedReviews=reviews.filter(r=>r.status==='approved').length;
+    const approvedGallery=gallery.filter(g=>g.status==='approved').length;
+    const findings=[];
+    const add=(tone,title,detail,section,action)=>findings.push({tone,title,detail,section,action});
+    if(topic==='overview'||topic==='catalog'){
+      if(!published.length)add('warning','لا توجد منتجات منشورة','أضيفي أول قطعة حقيقية مع صورتها وسعرها ومعلوماتها، ثم تحققي من ظهورها في واجهة المتجر.','products','إدارة المنتجات');
+      else {
+        add(missingImages.length?'warning':'good','صور المنتجات',missingImages.length?missingImages.length+' من المنتجات المنشورة بلا صورة رئيسية واضحة. ارفعي صوراً حقيقية لكل قطعة.':'كل المنتجات المنشورة لديها صورة محفوظة.','products','مراجعة الصور');
+        if(missingDescriptions.length)add('warning','وصف المنتجات','هناك '+missingDescriptions.length+' منتجات تحتاج إلى وصف. اكتبي وصفاً يعتمد على تفاصيل القطعة الفعلية.','products','إكمال الأوصاف');
+        if(missingDimensions.length)add('info','المقاسات والأبعاد','أضيفي الأبعاد أو الحجم للمنتجات التي تحتاج إلى توضيح قبل الشراء. عددها: '+missingDimensions.length+'.','products','إضافة الأبعاد');
+        if(missingPrices.length)add('warning','الأسعار','هناك '+missingPrices.length+' منتجات منشورة بسعر غير مكتمل. راجعيها قبل استقبال الطلبات.','products','مراجعة الأسعار');
+        add('info','القطع المختارة',featured.length?('حددتِ '+featured.length+' منتجات كقطع مختارة. هذه علامة تحريرية وليست إحصاءً للمبيعات.'):'لم يتم تحديد قطع مختارة بعد. اختاري المنتجات التي تريدين إبرازها من محرر المنتج.','products','اختيار قطع مميزة');
+      }
+    }
+    if(topic==='overview'||topic==='purchase'){
+      add(deliveryPolicy.trim()&&paymentPolicy.trim()?'good':'warning','معلومات الشراء',
+        (deliveryPolicy.trim()?'سياسة التوصيل مضافة.':'سياسة التوصيل غير مكتملة. أضيفي المناطق والمدة المتوقعة إن كانت مؤكدة. ')+' '+(paymentPolicy.trim()?'طرق الدفع موضحة.':'طرق الدفع غير موضحة في إعدادات المتجر. ')+' رسوم التوصيل الحالية: '+money(deliveryFee)+'.',
+        'settings','إعدادات التوصيل والدفع');
+      if(!returnsPolicy.trim())add('info','سياسة التعديل والاستبدال','أضيفي سياسة واضحة للتعديل أو الإلغاء أو الاستبدال حتى يعرف العميل ما المتوقع.','settings','إعداد السياسة');
+      if(!workingHours.trim())add('info','ساعات العمل','ساعات العمل غير محددة. إضافتها تساعد العملاء على معرفة وقت الرد.','settings','إضافة ساعات العمل');
+    }
+    if(topic==='overview'||topic==='trust'){
+      add(approvedReviews?'good':'info','تقييمات العملاء',approvedReviews?('يوجد '+approvedReviews+' تقييم منشور فعلياً. استمري بطلب تقييمات بعد استلام الطلبات.'):'لا توجد تقييمات منشورة حالياً. اطلبي آراء حقيقية بعد التسليم، ولا تضيفي تقييمات تجريبية.','reviews','إدارة التقييمات');
+      add(approvedGallery?'good':'info','معرض العملاء',approvedGallery?('يوجد '+approvedGallery+' صور معتمدة من العملاء.'):'لا توجد صور عملاء معتمدة بعد. شجعي العملاء على مشاركة صور قطعهم بعد الاستلام.','gallery','معرض العملاء');
+      const waiting=reviews.filter(r=>r.status==='pending').length+gallery.filter(g=>g.status==='pending').length;
+      if(waiting)add('warning','محتوى ينتظر المراجعة','هناك '+waiting+' مشاركة أو تقييم ينتظر موافقتك.','reviews','مراجعة المشاركات');
+    }
+    if(topic==='overview'||topic==='orders'){
+      add(pending?'warning':'good','متابعة الطلبات',pending?('هناك '+pending+' طلبات جديدة أو قيد التأكيد أو التجهيز. تابعي حالتها وتواصلي مع أصحابها.'):'لا توجد طلبات مفتوحة حالياً.','orders','فتح الطلبات');
+      const unread=messages.filter(m=>m.status==='unread').length;
+      if(unread)add('warning','رسائل العملاء','هناك '+unread+' رسائل غير مقروءة. راجعيها وردّي عبر القنوات المناسبة.','messages','فتح الرسائل');
+      const requests=customRequests.filter(r=>r.status==='new').length;
+      if(requests)add('warning','طلبات التصميم المخصص','هناك '+requests+' طلبات مخصصة جديدة تنتظر المراجعة.','custom','مراجعة الطلبات المخصصة');
+    }
+    if(!findings.length)add('good','الوضع جيد','لم تظهر ملاحظات ضمن هذا الفحص. راجعي الموقع من الهاتف للتأكد من تجربة التصفح الفعلية.','overview','العودة إلى الرئيسية');
+    const titles={overview:'تقرير شامل عن المتجر',catalog:'فحص المنتجات والكتالوج',purchase:'تحسين تجربة الشراء',trust:'الثقة وتجارب العملاء',orders:'الطلبات وخدمة العملاء'};
+    setAgentReport({topic,title:titles[topic],question:String(question||'').trim(),createdAt:new Date().toLocaleString(en?'en-US':'ar-LB'),findings});
+  }
+
+  function openAdvancedStoreAI() {
+    const published=adminProducts.filter(p=>p.status==='published');
+    const snapshot={
+      publishedProducts:published.length,
+      productsMissingImages:published.filter(p=>!(p.image_url||p.product_images?.length)).length,
+      productsMissingDescriptions:published.filter(p=>!String(p.description_ar||p.description_en||'').trim()).length,
+      newOrders:orders.filter(o=>o.status==='new').length,
+      openOrders:orders.filter(o=>['new','confirmed','preparing'].includes(o.status)).length,
+      unreadMessages:messages.filter(m=>m.status==='unread').length,
+      approvedReviews:reviews.filter(r=>r.status==='approved').length,
+      approvedCustomerPhotos:gallery.filter(g=>g.status==='approved').length,
+      deliveryPolicyConfigured:Boolean(deliveryPolicy.trim()),
+      paymentPolicyConfigured:Boolean(paymentPolicy.trim()),
+      returnsPolicyConfigured:Boolean(returnsPolicy.trim()),
+      deliveryFee:Number(deliveryFee)||0
+    };
+    const prompt=[
+      'أنت وكيل استشاري لإدارة متجر قطرة فن اللبناني للحرف اليدوية والهدايا.',
+      'استخدم البيانات المجمعة التالية فقط. لا تخترع أرقاماً أو تقييمات أو مبيعات أو تفاصيل منتجات.',
+      'أريد خطة عملية مرتبة بالأولوية لتحسين الصفحة الرئيسية والمنتجات والثقة وتجربة الشراء والمحتوى التقني.',
+      'اكتب بالعربية الفصحى حصراً، وميّز بين المشاكل المؤكدة والاقتراحات.',
+      'لا تقترح نشر مراجعات أو صور غير حقيقية، ولا تعدّل أو تحذف أي بيانات.',
+      'ملخص غير حساس للمتجر: '+JSON.stringify(snapshot)
+    ].join('\n');
+    window.open('https://chatgpt.com/?q='+encodeURIComponent(prompt),'_blank','noopener,noreferrer');
   }
 
   async function analyzeBulkImages(event) {
@@ -911,6 +992,7 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
 
   const nav = [
     { id: 'overview', label: tx('الرئيسية','Overview'), icon: LayoutDashboard },
+    { id: 'agent', label: tx('وكيل الذكاء الاصطناعي','AI Store Agent'), icon: Sparkles },
     { id: 'products', label: tx('المنتجات','Products'), icon: Package },
     { id: 'orders', label: tx('الطلبات','Orders'), icon: ShoppingCart },
     { id: 'finance', label: tx('المبيعات والحسابات','Sales & Finance'), icon: CircleDollarSign },
@@ -1037,8 +1119,30 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
             {orders.length === 0 ? <div className="admin-empty"><ShoppingCart/><b>لا توجد طلبات بعد</b><span>ستظهر الطلبات هنا عند وصولها.</span></div> : orders.slice(0, 5).map(o => <div className="admin-order-line" key={o.id}><div><b>{o.customer_name || 'عميل'}</b><small>{o.order_number || o.id.slice(0, 8)} · {new Date(o.created_at).toLocaleDateString(en ? 'en-US' : 'ar-LB')}</small></div><strong>{money(o.total)}</strong><span className={'order-status status-' + o.status}>{statusLabels[o.status] || o.status}</span></div>)}
           </div>
           <div className="admin-shortcuts"><button onClick={() => setSection('products')}><Package/> إدارة المنتجات <span>←</span></button><button onClick={() => setSection('settings')}><MessageCircle/> إعدادات التواصل <span>←</span></button></div>
+           <button type="button" className="admin-agent-teaser" onClick={()=>{setSection('agent');runStoreAgent('فحص شامل للمتجر');}}><Sparkles size={18}/><span><b>مساعد قطرة فن الذكي</b><small>فحص المنتجات والطلبات وسياسات الشراء والموثوقية</small></span><strong>افتحي المساعد ←</strong></button>
         </section>}
 
+        {section === 'agent' && <section className="admin-content admin-agent-page">
+          <div className="admin-page-title"><div><span className="admin-kicker">DROP OF ART · STORE INTELLIGENCE</span><h1><Sparkles size={28}/> وكيل قطرة فن الذكي</h1><p>يفحص بيانات المتجر الفعلية ويقترح إجراءات واضحة. لا يغيّر المنتجات أو الطلبات تلقائياً.</p></div><span className="admin-count">بيانات مباشرة</span></div>
+          <div className="admin-agent-intro admin-panel"><div className="admin-agent-orb"><Bot size={30}/></div><div><h2>مساعد إدارة المتجر</h2><p>يمكنك طلب فحص المنتجات، تجربة الشراء، تقييمات العملاء، أو الطلبات. يعمل الفحص الداخلي على البيانات التي حمّلتها لوحة الإدارة، ولا يرسل بيانات العملاء إلى خدمة خارجية.</p><small>تنويه: الفحص الداخلي يعتمد على قواعد واضحة، وليس نموذجاً توليدياً. للاستشارة التوليدية افتحي ChatGPT بالملخص الإحصائي غير الحساس.</small></div></div>
+          <div className="admin-agent-shortcuts">
+            <button type="button" onClick={()=>runStoreAgent('فحص شامل للمتجر')}><Sparkles size={17}/> فحص شامل</button>
+            <button type="button" onClick={()=>runStoreAgent('فحص المنتجات والصور والأسعار')}><Package size={17}/> فحص المنتجات</button>
+            <button type="button" onClick={()=>runStoreAgent('تحسين الدفع والتوصيل والشراء')}><ShoppingCart size={17}/> تجربة الشراء</button>
+            <button type="button" onClick={()=>runStoreAgent('مراجعة الثقة والتقييمات ومعرض العملاء')}><Star size={17}/> ثقة العملاء</button>
+            <button type="button" onClick={()=>runStoreAgent('مراجعة الطلبات والرسائل')}><Mail size={17}/> الطلبات والرسائل</button>
+          </div>
+          <form className="admin-agent-question admin-panel" onSubmit={e=>{e.preventDefault();runStoreAgent(agentQuestion);}}>
+            <label htmlFor="store-agent-question">ما الذي تريدين فحصه في المتجر؟</label>
+            <div><input id="store-agent-question" value={agentQuestion} onChange={e=>setAgentQuestion(e.target.value)} placeholder="مثال: افحصي صور المنتجات ومعلومات التوصيل…"/><button className="admin-primary" type="submit"><Sparkles size={16}/> تحليل</button></div>
+            <small>اكتبي سؤالك بالعربية أو الإنجليزية، وسيحدد المساعد مجال الفحص الأقرب.</small>
+          </form>
+          {agentReport&&<section className="admin-agent-report admin-panel" aria-live="polite">
+            <div className="admin-panel-head"><div><span className="admin-kicker">STORE AUDIT</span><h2>{agentReport.title}</h2><p>{agentReport.createdAt}{agentReport.question?' · '+agentReport.question:''}</p></div><span className="admin-count">{agentReport.findings.length} ملاحظات</span></div>
+            <div className="admin-agent-findings">{agentReport.findings.map((item,index)=><article className={'admin-agent-finding '+item.tone} key={index}><span className="agent-finding-icon">{item.tone==='good'?<CheckCircle2 size={18}/>:item.tone==='warning'?<AlertTriangle size={18}/>:<Sparkles size={18}/>}</span><div><b>{item.title}</b><p>{item.detail}</p></div><button type="button" onClick={()=>{setSection(item.section);setMobileNav(false);}}>{item.action} ←</button></article>)}</div>
+            <div className="admin-agent-footer"><span>الفحص لا يغيّر أي بيانات. راجعي كل اقتراح قبل تنفيذ أي تعديل.</span><button type="button" className="admin-primary" onClick={openAdvancedStoreAI}><Sparkles size={16}/> تحليل أعمق عبر ChatGPT</button></div>
+          </section>}
+        </section>}
         {section === 'products' && <section className="admin-content">
           <div className="admin-page-title"><div><span className="admin-kicker">{tx("كتالوج قطرة فن","DROP OF ART CATALOG")}</span><h1>{tx("إدارة المنتجات","Product management")}</h1><p>{tx("أضيفي المنتجات الفنية وعدّلي تفاصيلها وحالة توفرها.","Add handmade pieces, edit their details and manage availability.")}</p></div></div>
           <section className="admin-panel admin-bulk-assistant">
