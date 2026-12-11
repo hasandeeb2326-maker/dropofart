@@ -588,11 +588,11 @@ export default function App(){
     <section className="doa-hero" data-reveal>
       <div className="doa-hero-copy">
         <div className="doa-hero-kicker"><span className="doa-kicker-mark">✳</span><span>{lang==='ar'?'فنّ يدوي من لبنان':'HANDMADE IN LEBANON'}</span><i></i><small>DROP OF ART</small></div>
-        <h1>{lang==='ar'?<>حين تلتقي الحِرفة<br/><em>بالتفاصيل التي تشبهك.</em></>:<>Where craft meets<br/><em>the details that feel like you.</em></>}</h1>
+        <h1>{lang==='ar'?<>لكل قطعة حكاية،<br/><em>وفي كل تفصيل فنّ.</em></>:<>Every piece tells<br/><em>a story of its own.</em></>}</h1>
         <p>{lang==='ar'?'قطع فنية وهدايا مصنوعة يدوياً من الجبس والريزن والكونكريت، بتصاميم تحمل لمستك وترافق لحظاتك.':'Handmade art and thoughtful gifts in gypsum, resin and concrete — designed to bring a personal touch to the moments that matter.'}</p>
         <div className="doa-hero-actions">
-          <a className="doa-button-primary" href="#shop">{lang==='ar'?'اكتشفي المجموعة':'Explore the collection'}<ArrowLeft size={17}/></a>
-          <a className="doa-button-secondary" href="#contact">{lang==='ar'?'صمّمي قطعتك':'Create your own piece'}<ArrowUpLeft size={16}/></a>
+          <a className="doa-button-primary" href="#shop">{lang==='ar'?'تصفّحي المجموعة':'Shop the collection'}<ArrowLeft size={17}/></a>
+          <a className="doa-button-secondary" href={`https://wa.me/${whatsapp}?text=${encodeURIComponent(lang==='ar'?'مرحباً قطرة فن، أود الاستفسار عن طلب قطعة مخصصة.':'Hello Drop of Art, I would like to ask about a custom piece.')}`} target="_blank" rel="noreferrer" aria-label={lang==='ar'?'اطلبي عبر واتساب':'Order on WhatsApp'}>{lang==='ar'?'اطلبي عبر واتساب':'Order on WhatsApp'}<MessageCircle size={16}/></a>
         </div>
         <div className="doa-hero-signature"><span>01</span><i></i><p>{lang==='ar'?'كل قطعة إلها حكاية، وكل تفصيل فيه لمسة فن.':'Every piece has a story. Every detail has an artistic touch.'}</p></div>
       </div>
