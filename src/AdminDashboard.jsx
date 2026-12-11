@@ -284,6 +284,52 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
     if(error||!data?.signedUrl){setNotice('تعذّر فتح الصورة المرفقة.');return;}
     window.open(data.signedUrl,'_blank','noopener,noreferrer');
   }
+  useEffect(() => {
+    if (!isOwner || !session?.user) return;
+    const onAgentMessage = (event) => {
+      const frame = document.getElementById('dropofart-ai-agent');
+      if (event.origin !== window.location.origin || event.source !== frame?.contentWindow) return;
+      const message = event.data || {};
+      if (message.type !== 'DOA_STORE_AGENT_REQUEST' || !message.requestId) return;
+      const reply = (result, error = null) => {
+        try { event.source.postMessage({ type: 'DOA_STORE_AGENT_RESULT', requestId: message.requestId, result, error }, event.origin); } catch {}
+      };
+      try {
+        if (message.action === 'get_store_overview') {
+          const published = adminProducts.filter(p => p.status === 'published');
+          const statusKeys = ['new','confirmed','preparing','shipped','completed','cancelled'];
+          const orderCounts = Object.fromEntries(statusKeys.map(key => [key, orders.filter(o => o.status === key).length]));
+          reply({
+            products: { total: adminProducts.length, published: published.length, drafts: adminProducts.filter(p => p.status === 'draft').length, unavailable: adminProducts.filter(p => !p.is_available).length, lowStock: published.filter(p => Number(p.stock_quantity) > 0 && Number(p.stock_quantity) <= 3).length, outOfStock: published.filter(p => Number(p.stock_quantity) <= 0).length },
+            categories: { total: categories.length, active: categories.filter(c => c.is_active).length },
+            orders: { total: orders.length, byStatus: orderCounts },
+            policies: { deliveryConfigured: Boolean(deliveryPolicy.trim()), paymentConfigured: Boolean(paymentPolicy.trim()), returnsConfigured: Boolean(returnsPolicy.trim()), deliveryFee: Number(deliveryFee) || 0, paymentPolicy: paymentPolicy.trim(), deliveryPolicy: deliveryPolicy.trim() }
+          });
+          return;
+        }
+        if (message.action === 'search_products') {
+          const query = String(message.args?.query || '').trim().toLocaleLowerCase();
+          if (!query) { reply({ error: 'أدخلي كلمة بحث.' }); return; }
+          const matches = adminProducts.filter(p => [p.name_ar,p.name_en,p.category,p.category_en,p.description_ar,p.description_en,p.material_ar,p.material_en].some(value => String(value || '').toLocaleLowerCase().includes(query))).slice(0,10);
+          reply({ query, count: matches.length, products: matches.map(p => ({ id: p.id, name_ar: p.name_ar, name_en: p.name_en, category: p.category, category_en: p.category_en, price: Number(p.price) || 0, discount_price: p.discount_price == null ? null : Number(p.discount_price), stock_quantity: Number(p.stock_quantity) || 0, is_available: Boolean(p.is_available), status: p.status, description_ar: p.description_ar || '', description_en: p.description_en || '', material_ar: p.material_ar || '', dimensions_ar: p.dimensions_ar || '' })) });
+          return;
+        }
+        if (message.action === 'get_orders_summary') {
+          const completed = orders.filter(o => o.status === 'completed');
+          const totalRevenue = completed.reduce((sum,o) => sum + (Number(o.total) || 0), 0);
+          const now = new Date();
+          const monthRevenue = completed.filter(o => { const d = new Date(o.created_at); return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth(); }).reduce((sum,o) => sum + (Number(o.total) || 0), 0);
+          const byStatus = Object.fromEntries(['new','confirmed','preparing','shipped','completed','cancelled'].map(key => [key, orders.filter(o => o.status === key).length]));
+          reply({ totalOrders: orders.length, byStatus, completedOrders: completed.length, completedRevenueAllTime: Number(totalRevenue.toFixed(2)), completedRevenueThisMonth: Number(monthRevenue.toFixed(2)), currency: 'USD', note: 'الأرقام من الطلبات المحمّلة في لوحة الإدارة فقط، ولا تتضمن بيانات تعريف العملاء.' });
+          return;
+        }
+        reply(null, 'هذه الأداة غير متاحة.');
+      } catch (error) { reply(null, error?.message || 'تعذّر قراءة بيانات المتجر.'); }
+    };
+    window.addEventListener('message', onAgentMessage);
+    return () => window.removeEventListener('message', onAgentMessage);
+  }, [isOwner, session?.user?.id, adminProducts, orders, categories, deliveryPolicy, paymentPolicy, returnsPolicy, deliveryFee]);
+
   useEffect(() => { refresh(); }, [isOwner]);
   useEffect(() => {
     const urls = heroFiles.map(file => file ? URL.createObjectURL(file) : '');
@@ -1123,25 +1169,25 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
         </section>}
 
         {section === 'agent' && <section className="admin-content admin-agent-page">
-          <div className="admin-page-title"><div><span className="admin-kicker">DROP OF ART · STORE INTELLIGENCE</span><h1><Sparkles size={28}/> وكيل قطرة فن الذكي</h1><p>يفحص بيانات المتجر الفعلية ويقترح إجراءات واضحة. لا يغيّر المنتجات أو الطلبات تلقائياً.</p></div><span className="admin-count">بيانات مباشرة</span></div>
-          <div className="admin-agent-intro admin-panel"><div className="admin-agent-orb"><Bot size={30}/></div><div><h2>مساعد إدارة المتجر</h2><p>يمكنك طلب فحص المنتجات، تجربة الشراء، تقييمات العملاء، أو الطلبات. يعمل الفحص الداخلي على البيانات التي حمّلتها لوحة الإدارة، ولا يرسل بيانات العملاء إلى خدمة خارجية.</p><small>تنويه: الفحص الداخلي يعتمد على قواعد واضحة، وليس نموذجاً توليدياً. للاستشارة التوليدية افتحي ChatGPT بالملخص الإحصائي غير الحساس.</small></div></div>
-          <div className="admin-agent-shortcuts">
-            <button type="button" onClick={()=>runStoreAgent('فحص شامل للمتجر')}><Sparkles size={17}/> فحص شامل</button>
-            <button type="button" onClick={()=>runStoreAgent('فحص المنتجات والصور والأسعار')}><Package size={17}/> فحص المنتجات</button>
-            <button type="button" onClick={()=>runStoreAgent('تحسين الدفع والتوصيل والشراء')}><ShoppingCart size={17}/> تجربة الشراء</button>
-            <button type="button" onClick={()=>runStoreAgent('مراجعة الثقة والتقييمات ومعرض العملاء')}><Star size={17}/> ثقة العملاء</button>
-            <button type="button" onClick={()=>runStoreAgent('مراجعة الطلبات والرسائل')}><Mail size={17}/> الطلبات والرسائل</button>
+          <div className="admin-page-title"><div><span className="admin-kicker">DROP OF ART · PRIVATE LOCAL AI</span><h1><Sparkles size={28}/> وكيل قطرة فن الذكي</h1><p>نموذج ذكاء اصطناعي حقيقي يعمل على جهازك، مع أدوات لقراءة بيانات المتجر الفعلية.</p></div><span className="admin-count">محلي · دون API مدفوع</span></div>
+          <div className="admin-agent-intro admin-panel">
+            <div className="admin-agent-orb"><Bot size={30}/></div>
+            <div><h2>Gemma 4 عبر Locagent</h2><p>يُنشئ الإجابات باستخدام نموذج لغوي فعلي يعمل داخل المتصفح، ويمكنه استدعاء أدوات آمنة لقراءة المنتجات وإحصاءات الطلبات الحقيقية.</p><small>خصوصية: لا نرسل بيانات العملاء أو أرقامهم أو عناوينهم إلى النموذج. اتصال المتجر الحالي للقراءة فقط.</small></div>
           </div>
-          <form className="admin-agent-question admin-panel" onSubmit={e=>{e.preventDefault();runStoreAgent(agentQuestion);}}>
-            <label htmlFor="store-agent-question">ما الذي تريدين فحصه في المتجر؟</label>
-            <div><input id="store-agent-question" value={agentQuestion} onChange={e=>setAgentQuestion(e.target.value)} placeholder="مثال: افحصي صور المنتجات ومعلومات التوصيل…"/><button className="admin-primary" type="submit"><Sparkles size={16}/> تحليل</button></div>
-            <small>اكتبي سؤالك بالعربية أو الإنجليزية، وسيحدد المساعد مجال الفحص الأقرب.</small>
-          </form>
-          {agentReport&&<section className="admin-agent-report admin-panel" aria-live="polite">
-            <div className="admin-panel-head"><div><span className="admin-kicker">STORE AUDIT</span><h2>{agentReport.title}</h2><p>{agentReport.createdAt}{agentReport.question?' · '+agentReport.question:''}</p></div><span className="admin-count">{agentReport.findings.length} ملاحظات</span></div>
-            <div className="admin-agent-findings">{agentReport.findings.map((item,index)=><article className={'admin-agent-finding '+item.tone} key={index}><span className="agent-finding-icon">{item.tone==='good'?<CheckCircle2 size={18}/>:item.tone==='warning'?<AlertTriangle size={18}/>:<Sparkles size={18}/>}</span><div><b>{item.title}</b><p>{item.detail}</p></div><button type="button" onClick={()=>{setSection(item.section);setMobileNav(false);}}>{item.action} ←</button></article>)}</div>
-            <div className="admin-agent-footer"><span>الفحص لا يغيّر أي بيانات. راجعي كل اقتراح قبل تنفيذ أي تعديل.</span><button type="button" className="admin-primary" onClick={openAdvancedStoreAI}><Sparkles size={16}/> تحليل أعمق عبر ChatGPT</button></div>
-          </section>}
+          <div className="admin-agent-runtime-note">
+            <b>متطلبات التشغيل</b>
+            <span>يحتاج إلى Chrome أو Edge مع دعم WebGPU. التنزيل الأول للنموذج يقارب 1.9 GB، وقد لا يعمل على بعض الهواتف أو الأجهزة ذات الذاكرة المحدودة. اتركي لوحة الإدارة مفتوحة أثناء استخدام الوكيل.</span>
+          </div>
+          <div className="admin-agent-frame-wrap">
+            <iframe
+              id="dropofart-ai-agent"
+              title="وكيل الذكاء الاصطناعي لقطرة فن"
+              src={`${import.meta.env.BASE_URL}ai-agent/index.html`}
+              loading="lazy"
+              allow="clipboard-read; clipboard-write"
+            />
+          </div>
+          <div className="admin-agent-privacy-note"><LockKeyhole size={16}/><span>الصلاحيات الحالية: قراءة ملخص المتجر، البحث في المنتجات، وقراءة إحصاءات الطلبات فقط. لا يستطيع الوكيل تعديل المنتجات أو تغيير حالة الطلبات.</span></div>
         </section>}
         {section === 'products' && <section className="admin-content">
           <div className="admin-page-title"><div><span className="admin-kicker">{tx("كتالوج قطرة فن","DROP OF ART CATALOG")}</span><h1>{tx("إدارة المنتجات","Product management")}</h1><p>{tx("أضيفي المنتجات الفنية وعدّلي تفاصيلها وحالة توفرها.","Add handmade pieces, edit their details and manage availability.")}</p></div></div>
