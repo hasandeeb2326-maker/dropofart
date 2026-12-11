@@ -307,3 +307,107 @@
   .site .brand{width:auto;min-width:0;height:54px;margin-inline:auto}
   .site .head-actions{margin-inline-start:auto}
 }
+
+
+/* Atelier-grade art direction: image-led collections, tactile surfaces and typography */
+.site{
+  --doa-paper:#f1ece2;--doa-paper-deep:#e6ded0;--doa-ink:#20231f;--doa-forest:#263a31;
+  --doa-forest-soft:#465d50;--doa-clay:#a9654d;--doa-brass:#b69a68;--doa-muted:#77746c;
+  --doa-line:rgba(32,35,31,.15);--doa-white:#fbf8f1;font-family:'Tajawal','Inter',sans-serif;
+}
+.site .doa-hero{min-height:700px;background:radial-gradient(ellipse at 74% 28%,rgba(182,154,104,.2),transparent 35%),linear-gradient(118deg,#f1ece2 0%,#f8f5ed 48%,#e8dfd1 100%)}
+.site .doa-hero::after{content:"";position:absolute;z-index:-1;left:-110px;bottom:-220px;width:510px;height:510px;border:1px solid rgba(38,58,49,.12);border-radius:50%;box-shadow:0 0 0 32px rgba(38,58,49,.018),0 0 0 64px rgba(38,58,49,.014)}
+.site .doa-hero h1{font-family:'Amiri',serif;font-weight:700;letter-spacing:-1px}
+.site .doa-hero h1 em{color:#344d40}
+.site .doa-hero-copy>p{font-family:'Tajawal',sans-serif;font-size:15px;max-width:470px}
+.site .doa-hero-photo{border:8px solid rgba(251,248,241,.94);box-shadow:0 28px 75px rgba(31,36,31,.2)}
+.site .doa-hero-photo-main{width:66%;height:84%;right:16%;top:5%;transform:rotate(1deg)}
+.site .doa-hero-photo-side{width:39%;height:51%;left:-1%;top:31%;transform:rotate(-7deg)}
+.site .doa-hero-photo-small{width:33%;height:39%;right:-1%;bottom:0;transform:rotate(5deg)}
+.site .doa-hero-visual{height:515px}
+.site .doa-hero-seal{background:#f1ece2;border-color:var(--doa-brass);color:var(--doa-forest)}
+.site .doa-hero-signature p{font-family:'Amiri',serif;font-size:16px}
+.site .doa-button-primary{background:#263a31;border-color:#263a31;letter-spacing:.2px}
+.site .doa-button-secondary{border-color:rgba(32,35,31,.3)}
+.site .doa-category-index{padding-top:84px;padding-bottom:76px;background:#e9e2d6}
+.site .doa-category-heading{margin-bottom:34px}
+.site .doa-category-heading h2{font-size:clamp(36px,4vw,54px);letter-spacing:-.5px}
+.site .doa-category-heading p{font-size:14px}
+.site .doa-category-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px;border:0}
+.site .doa-category-link{position:relative;isolation:isolate;display:block;overflow:hidden;min-height:0;aspect-ratio:.88/1;padding:0;border:0!important;background:#d5cbbb;color:#fffdf8;text-align:start;box-shadow:0 8px 22px rgba(32,35,31,.055)}
+.site .doa-category-link::before{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(180deg,rgba(18,24,20,.08) 0%,rgba(18,24,20,.02) 34%,rgba(18,24,20,.77) 100%);transition:opacity .4s ease}
+.site .doa-category-image{position:absolute;z-index:-2;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .9s cubic-bezier(.2,.7,.2,1),filter .7s ease}
+.site .doa-category-art{position:absolute;z-index:-2;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;background:radial-gradient(circle at 50% 38%,#b8a88b 0,#8e806b 43%,#48594b 100%);color:rgba(255,253,248,.8);font:italic 22px 'Cormorant Garamond',serif;letter-spacing:4px;text-align:center}
+.site .doa-category-art i{font-style:normal;font-size:27px;color:#e2c99d}
+.site .doa-category-number{position:absolute;top:20px;inset-inline-start:21px;z-index:2;color:rgba(255,253,248,.88);font:500 10px 'Inter',sans-serif;letter-spacing:2px}
+.site .doa-category-number i{font-style:normal;font-size:8px;letter-spacing:1.7px;opacity:.78}
+.site .doa-category-copy{position:absolute;z-index:2;bottom:24px;inset-inline:23px;display:flex;flex-direction:column;gap:5px}
+.site .doa-category-copy b{color:#fffdf8;font:700 clamp(20px,2.2vw,28px)/1.3 'Amiri',serif;text-shadow:0 2px 12px rgba(0,0,0,.18)}
+.site .doa-category-copy small{font:500 8px 'Inter',sans-serif;letter-spacing:2px;color:rgba(255,253,248,.78)}
+.site .doa-category-arrow{position:absolute;z-index:2;bottom:24px;inset-inline-end:22px;width:39px;height:39px;border:1px solid rgba(255,253,248,.65);border-radius:50%;display:grid;place-items:center;color:#fffdf8;font-style:normal;transition:background .3s ease,color .3s ease,transform .3s ease}
+.site .doa-category-link:hover{background:#d5cbbb;color:#fffdf8;transform:translateY(-4px);box-shadow:0 18px 38px rgba(32,35,31,.16)}
+.site .doa-category-link:hover .doa-category-image{transform:scale(1.075);filter:saturate(.88)}
+.site .doa-category-link:hover::before{opacity:.85}
+.site .doa-category-link:hover .doa-category-arrow{background:#f1ece2;color:#263a31;transform:rotate(-45deg)}
+.site .doa-category-foot{margin-top:30px;font-size:9px;letter-spacing:2.2px}
+.site .trust-panel{padding:31px clamp(22px,8vw,126px);background:#263a31!important}
+.site .trust-item{gap:14px}
+.site .trust-item>span{font-size:24px!important;color:#d1b98e!important}
+.site .trust-item b{font:600 18px 'Amiri',serif;letter-spacing:.1px}
+.site .trust-item small{font:400 11px 'Tajawal',sans-serif;opacity:.78}
+.site .craft-marquee{padding:15px 0;background:#f1ece2!important}
+.site .craft-marquee-set b{font:italic 23px 'Cormorant Garamond',serif!important;letter-spacing:1.4px}
+.site .featured-vases{background:#f7f3eb!important}
+.site .featured-vases-heading{padding-bottom:24px;border-bottom:1px solid var(--doa-line);margin-bottom:27px}
+.site .featured-vases-heading .eyebrow{color:var(--doa-clay);letter-spacing:2px}
+.site .featured-vases-heading h2{font-size:clamp(38px,4.4vw,56px)}
+.site .featured-vases-heading p{font-size:14px;max-width:560px;line-height:2}
+.site .doa-product-card .product-meta{padding:20px}
+.site .doa-product-card .product-title{font-size:22px}
+.site .doa-product-card .product-price{font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:600}
+.site .doa-product-card .quick-add{font-family:'Tajawal',sans-serif;letter-spacing:.4px}
+.site .doa-catalog{background:#e9e2d6!important}
+.site .doa-catalog-heading h2{font-size:clamp(40px,4.5vw,58px)}
+.site .doa-catalog .catalog-toolbar{border-color:rgba(32,35,31,.18)}
+.site .story{position:relative;isolation:isolate;overflow:hidden;padding:clamp(60px,8vw,110px) clamp(22px,9vw,140px);background:radial-gradient(ellipse at 18% 55%,rgba(182,154,104,.18),transparent 35%),linear-gradient(125deg,#263a31,#1e2d26)!important}
+.site .story::before,.site .story::after{content:"";position:absolute;z-index:-1;border:1px solid rgba(213,190,150,.28);border-radius:50%;width:450px;height:450px;inset-inline-start:-180px;top:-200px}
+.site .story::after{width:570px;height:570px;inset-inline-start:-240px;top:-260px;border-color:rgba(213,190,150,.13)}
+.site .story-logo-wrap{background:rgba(248,245,237,.95);border:1px solid rgba(213,190,150,.6);padding:22px;box-shadow:0 25px 55px rgba(0,0,0,.2)}
+.site .story-logo-wrap img{max-width:180px}
+.site .story h2{font:700 clamp(39px,4.5vw,58px)/1.3 'Amiri',serif}
+.site .story p{font:400 15px/2.1 'Tajawal',sans-serif;max-width:570px;color:rgba(251,248,241,.78)}
+.site .story .eyebrow{letter-spacing:2.4px;color:#d4b98a}
+.site .story-cta{border-color:rgba(212,185,138,.7);padding:13px 20px}
+.site .craft-values{padding:clamp(60px,7vw,100px) clamp(22px,8vw,126px);background:#f7f3eb!important}
+.site .craft-values-heading h2{font-size:clamp(37px,4vw,52px)}
+.site footer{padding:60px 24px 34px;background:#1d2923!important}
+.site .footer-logo{max-width:170px;filter:brightness(0) invert(1);opacity:.9}
+.site .footer-social-heading{font:600 20px 'Amiri',serif;letter-spacing:.5px}
+@media(max-width:900px){
+  .site .doa-category-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .site .doa-category-link{aspect-ratio:.9/1}
+  .site .doa-hero{min-height:0}
+}
+@media(max-width:600px){
+  .site .doa-category-index{padding:55px 17px 45px}
+  .site .doa-category-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .site .doa-category-link{aspect-ratio:.78/1}
+  .site .doa-category-number{top:13px;inset-inline-start:12px;font-size:8px}
+  .site .doa-category-number i{font-size:6px}
+  .site .doa-category-copy{bottom:14px;inset-inline:12px;gap:3px}
+  .site .doa-category-copy b{font-size:17px}
+  .site .doa-category-copy small{font-size:6px;letter-spacing:1px}
+  .site .doa-category-arrow{width:29px;height:29px;bottom:13px;inset-inline-end:11px}
+  .site .doa-category-foot{font-size:6px;letter-spacing:1px}
+  .site .trust-panel{padding:23px 15px}
+  .site .trust-item b{font-size:16px}
+  .site .featured-vases-heading h2{font-size:37px}
+  .site .doa-product-card .product-meta{padding:11px}
+  .site .doa-product-card .product-title{font-size:18px}
+  .site .doa-product-card .product-price{font-size:14px}
+  .site .story{padding:55px 20px}
+  .site .story-logo-wrap{padding:13px}
+  .site .story-logo-wrap img{max-width:125px}
+  .site .story h2{font-size:38px}
+  .site .story p{font-size:12px}
+}
