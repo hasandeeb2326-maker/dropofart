@@ -5,6 +5,13 @@ import { initDropOfArtMotion } from './motion';
 const AdminDashboard = lazy(() => import('./AdminDashboard.jsx'));
 
 const WA = '96178785644';
+// Licensed visual references for the first visit. Owner-selected hero photos and
+// real published product photos always take priority over these editorial images.
+const HERO_INSPIRATION_IMAGES = [
+  'https://images.pexels.com/photos/32743345/pexels-photo-32743345.jpeg?auto=compress&cs=tinysrgb&w=900',
+  'https://images.pexels.com/photos/7256190/pexels-photo-7256190.jpeg?auto=compress&cs=tinysrgb&w=900',
+  'https://images.pexels.com/photos/15402564/pexels-photo-15402564.jpeg?auto=compress&cs=tinysrgb&w=900'
+];
 const BASE_PATH = import.meta.env.BASE_URL.replace(/\/$/, '');
 const STORE_PATH = `${BASE_PATH}/`;
 const ADMIN_REDIRECT_URL = 'https://hasandeeb2326-maker.github.io/dropofart/?admin=1';
@@ -420,7 +427,7 @@ export default function App(){
   const featuredVases=products.filter(p=>p.is_featured).slice(0,4);
   const latestProducts=products.slice(0,4);
   const heroFallbackProducts=products.filter(p=>!soldOut(p)&&p.image_url).slice(0,3);
-  const displayHeroImages=heroImages.map((image,index)=>image||heroFallbackProducts[index]?.image_url||'');
+  const displayHeroImages=heroImages.map((image,index)=>image||heroFallbackProducts[index]?.image_url||HERO_INSPIRATION_IMAGES[index]||'');
   const subtotal=cart.reduce((sum,p)=>sum+Number(p.unit_price??priceFor(p))*p.qty,0);
   const total=subtotal+deliveryFee;
   const copy = COPY[lang];
@@ -585,6 +592,7 @@ export default function App(){
         <div className="vase-arch"></div><span className="vase-stage-index">DISCOVER <i>—</i> GYPSUM & HANDMADE DECOR</span>
         {displayHeroImages.map((image,index)=><figure className={'vase-photo '+['vase-photo-back','vase-photo-left','vase-photo-front'][index]} key={'hero-slot-'+index}>{image?<img loading={index===0?'eager':'lazy'} fetchPriority={index===0?'high':'auto'} decoding="async" src={image} alt={lang==='ar'?'صورة من أعمال قطرة فن':'A Drop of Art creation'}/>:<div className="hero-slot-empty"><ImageIcon/><span>{lang==='ar'?'الصورة '+(index+1):'Photo '+(index+1)}</span></div>}</figure>)}
         <span className="vase-caption">{lang==='ar'?'فنّ يسكن التفاصيل':'ART IN EVERY DETAIL'}</span>
+        <p className="hero-photo-credit">{lang==='ar'?'صور إلهامية مرخّصة من مصوّرين على Pexels — ليست صور منتجات قطرة فن.':'Licensed visual inspiration from Pexels photographers — not Drop of Art product photos.'} <a href="https://www.pexels.com/photo/hand-holding-textured-plaster-botanical-art-32743345/" target="_blank" rel="noreferrer">Plaster art</a> · <a href="https://www.pexels.com/photo/a-woman-holding-resin-with-flowers-and-leaves-7256190/" target="_blank" rel="noreferrer">Resin art</a> · <a href="https://www.pexels.com/photo/artisan-decorating-handmade-vase-15402564/" target="_blank" rel="noreferrer">Handcraft</a></p>
       </div>
       <span className="hero-scroll-hint"><i></i>{lang==='ar'?'اكتشفي الحكاية':'SCROLL TO DISCOVER'}</span>
     </section>
