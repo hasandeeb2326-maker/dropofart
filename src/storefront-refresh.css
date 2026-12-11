@@ -1952,3 +1952,20 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
  .site .product-card,.site .latest-arrival-card,.site .product-visual img,
  .site .latest-arrival-image img,.site .footer-brand-socials .brand-social{transition:none!important}
 }
+
+/* Editorial photo credit and first-visit inspiration imagery */
+.hero-vase-stage{isolation:isolate}
+.vase-photo{background:#e9e0d3}
+.vase-photo img{display:block;width:100%;height:100%;object-fit:cover;object-position:center;filter:saturate(.82) contrast(1.015)}
+.vase-photo-back img{object-position:center 44%}
+.vase-photo-left img{object-position:center 48%}
+.vase-photo-front img{object-position:center 45%}
+.hero-photo-credit{position:relative;z-index:3;max-width:430px;margin:14px auto 0;padding:0 12px;color:#796d61;font-size:10px;line-height:1.7;text-align:center}
+.hero-photo-credit a{color:#65513a;text-decoration:underline;text-decoration-color:rgba(185,155,98,.65);text-underline-offset:3px}
+.hero-photo-credit a:hover{color:#9a783e}
+@media(max-width:700px){
+ .hero-photo-credit{max-width:310px;margin-top:10px;font-size:9px;line-height:1.65}
+}
+@media(prefers-reduced-motion:reduce){
+ .vase-photo img{transition:none!important;animation:none!important}
+}
