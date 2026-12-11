@@ -1202,7 +1202,7 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
               <label className="admin-check"><input type="checkbox" checked={form.allow_personalization} onChange={e=>setForm({...form,allow_personalization:e.target.checked})}/> المنتج قابل للتخصيص</label>
               {form.allow_personalization&&<input value={form.personalization_label} onChange={e=>setForm({...form,personalization_label:e.target.value})} placeholder="مثال: الاسم المطلوب على المنتج"/>}
             </div>
-            <div className="admin-editor-footer"><label className="admin-check"><input type="checkbox" checked={form.is_featured} onChange={e=>setForm({...form,is_featured:e.target.checked})}/> إظهار ضمن القطع المختارة (صور الواجهة الرئيسية)</label><label className="admin-check"><input type="checkbox" checked={form.is_available} onChange={e => setForm({ ...form, is_available: e.target.checked })}/> متاح للطلب</label><label className="admin-check"><input type="checkbox" checked={form.status === 'published'} onChange={e => setForm({ ...form, status: e.target.checked ? 'published' : 'draft' })}/> نشر المنتج في المتجر</label><button className="admin-primary" disabled={busy}><Plus size={17}/>{busy ? 'جارٍ الحفظ…' : editing ? 'حفظ التعديلات' : 'حفظ المنتج'}</button></div>
+            <div className="admin-editor-footer"><label className="admin-check"><input type="checkbox" checked={form.is_featured} onChange={e=>setForm({...form,is_featured:e.target.checked})}/> إظهار ضمن مختارات الواجهة الرئيسية</label><label className="admin-check"><input type="checkbox" checked={form.is_available} onChange={e => setForm({ ...form, is_available: e.target.checked })}/> متاح للطلب</label><label className="admin-check"><input type="checkbox" checked={form.status === 'published'} onChange={e => setForm({ ...form, status: e.target.checked ? 'published' : 'draft' })}/> نشر المنتج في المتجر</label><button className="admin-primary" disabled={busy}><Plus size={17}/>{busy ? 'جارٍ الحفظ…' : editing ? 'حفظ التعديلات' : 'حفظ المنتج'}</button></div>
           </form>
           <div className="admin-panel">
             <div className="admin-panel-head"><div><h2>قائمة المنتجات <span className="admin-count">{adminProducts.length}</span></h2><p>ابحثي وراجعي النشر وحالة المخزون.</p></div><button className="admin-export-button" onClick={exportProducts}><FileDown size={16}/> تصدير CSV</button></div>
@@ -1327,7 +1327,7 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
           <div className="admin-page-title"><div><span className="admin-kicker">{tx('إعدادات المتجر','STORE SETTINGS')}</span><h1>{tx('التواصل والإعدادات','Contact & settings')}</h1><p>{tx('عدّلي بيانات التواصل التي تظهر للزبائن.','Manage the contact details shown to customers.')}</p></div></div>
           <form className="admin-panel admin-settings-form" onSubmit={saveSettings}>
             <div className="admin-panel-head"><div><h2><MessageCircle size={19}/> {tx('قنوات التواصل','Contact channels')}</h2><p>{tx('تُستخدم هذه الروابط على واجهة المتجر وأزرار التواصل.','These details appear on the storefront and contact buttons.')}</p></div></div>
-            <div className="admin-panel-head hero-settings-heading"><div><h2><ImageIcon size={19}/> صور الواجهة الرئيسية</h2><p>اختاري الصور الثلاث التي تظهر في التكوين الفني أعلى الموقع. هذه الصور مستقلة عن المنتجات ولا تنشئ منتجات تلقائياً.</p></div></div>
+            <div className="admin-panel-head hero-settings-heading"><div><h2><ImageIcon size={19}/> صور الواجهة الرئيسية</h2><p>اختاري الصور الثلاث التي تظهر أعلى الموقع. إذا تركتِ خانة فارغة، سيستخدم الموقع صورة منتج منشور ومتاح تلقائياً عند توفرها.</p></div></div>
             <div className="admin-hero-image-settings">
               {heroImages.map((image,index)=><label className="admin-hero-image-slot" key={index}>
                 <span>الصورة الرئيسية {index+1}</span>
@@ -1337,12 +1337,12 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
                 {(image || heroFiles[index]) && <button type="button" className="admin-text-button" onClick={()=>{setHeroFiles(current=>current.map((file,i)=>i===index?null:file));setHeroImages(current=>current.map((url,i)=>i===index?'':url));}}>إزالة هذه الصورة</button>}
               </label>)}
             </div>
-            <p className="admin-image-help">تظهر الصور التي تختارينها هنا فقط. لا تُستخدم صور المنتجات تلقائياً في هذه المساحة.</p>
+            <p className="admin-image-help">للتحكم الكامل، ارفعي الصور الثلاث هنا. الصور الاحتياطية من المنتجات تُستخدم فقط للخانات الفارغة.</p>
                         <label>رقم واتساب مع رمز البلد<input dir="ltr" value={whatsapp} onChange={e => setWhatsapp(e.target.value)} placeholder="+961 78 785 644"/></label>
             <label>رسوم التوصيل بالدولار الأمريكي<input dir="ltr" type="number" min="0" step="0.25" value={deliveryFee} onChange={e=>setDeliveryFee(e.target.value)} placeholder="0"/><small>أدخلي 0 عند تقديم توصيل مجاني. ستُضاف الرسوم إلى إجمالي الطلب.</small></label>
             <label>رابط إنستغرام<input dir="ltr" type="url" value={instagramUrl} onChange={e=>setInstagramUrl(e.target.value)} placeholder="https://instagram.com/your-account"/></label>
             <label>رابط تيك توك<input dir="ltr" type="url" value={tiktokUrl} onChange={e=>setTiktokUrl(e.target.value)} placeholder="https://tiktok.com/@your-account"/></label>
-            <label>رابط قناة واتساب<input dir="ltr" type="url" value={whatsappChannelUrl} onChange={e=>setWhatsappChannelUrl(e.target.value)} placeholder="https://whatsapp.com/channel/…"/><small>الصقي رابط قناتك هنا، وسيظهر زر القناة بجانب زر واتساب العادي في الموقع.</small></label>
+            <label>رابط قناة واتساب<input dir="ltr" type="url" value={whatsappChannelUrl} onChange={e=>setWhatsappChannelUrl(e.target.value)} placeholder="https://whatsapp.com/channel/…"/><small>الصقي رابط قناتك هنا، وسيظهر زر القناة في تذييل الموقع أسفل أيقونات التواصل الاجتماعي.</small></label>
             <label>ساعات العمل (اختياري)<input value={workingHours} onChange={e=>setWorkingHours(e.target.value)} placeholder="مثال: يومياً 10 صباحاً – 6 مساءً"/></label>
             <label>سياسة التوصيل (اختياري)<textarea rows="3" value={deliveryPolicy} onChange={e=>setDeliveryPolicy(e.target.value)} placeholder="اكتبي تفاصيل التوصيل الفعلية هنا…"/></label>
             <label>سياسة الدفع (اختياري)<textarea rows="3" value={paymentPolicy} onChange={e=>setPaymentPolicy(e.target.value)} placeholder="اكتبي طرق الدفع المتاحة…"/></label>
