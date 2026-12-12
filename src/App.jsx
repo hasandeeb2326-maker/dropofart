@@ -266,7 +266,7 @@ export default function App(){
         const max=root.scrollHeight-window.innerHeight;
         root.style.setProperty('--page-progress',max>0?String(window.scrollY/max):'0');
         setShowTop(window.scrollY>520);
-        setShowWhatsApp(window.scrollY>140);
+        setShowWhatsApp(true);
         setHeaderScrolled(window.scrollY>28);
         frame=0;
       });
@@ -665,7 +665,22 @@ export default function App(){
         <div><b>{lang==='ar'?'تواصل مباشر':'Personal support'}</b><small>{lang==='ar'?'نحن هنا لمساعدتك':'Here to help you'}</small></div>
       </div>
     </section>
-    <section className="craft-marquee" aria-label="Our collections" data-reveal><div className="craft-marquee-track">{Array.from({length:2}).map((_,i)=><span className="craft-marquee-set" key={i}>{['Gypsum Vases','Resin Art','Decorative Trays','Handmade Gifts'].map((item,j)=><b key={item}>{lang==='ar'?['مزهريات الجبس','فن الريزن','صواني ديكورية','هدايا يدوية'][j]:item}<i>✦</i></b>)}</span>)}</div></section>
+    <section className="craft-marquee" aria-label={lang==='ar'?'قطرة فن، صناعة يدوية في لبنان':'Drop of Art, handmade in Lebanon'} data-reveal>
+      <div className="craft-marquee-track" dir="ltr">
+        <span className="craft-marquee-set">
+          <b className="craft-marquee-brand">DropofArt</b><i aria-hidden="true">✦</i>
+          <b>{lang==='ar'?'صُنع بحب في لبنان':'Handmade in Lebanon'}</b><i aria-hidden="true">✦</i>
+          <b>{lang==='ar'?'لكل قطعة حكاية':'Every piece has a story'}</b><i aria-hidden="true">✦</i>
+          <b>{lang==='ar'?'تفاصيل فنية مخصصة':'Artful details, made personal'}</b><i aria-hidden="true">✦</i>
+        </span>
+        <span className="craft-marquee-set" aria-hidden="true">
+          <b className="craft-marquee-brand">DropofArt</b><i>✦</i>
+          <b>{lang==='ar'?'صُنع بحب في لبنان':'Handmade in Lebanon'}</b><i>✦</i>
+          <b>{lang==='ar'?'لكل قطعة حكاية':'Every piece has a story'}</b><i>✦</i>
+          <b>{lang==='ar'?'تفاصيل فنية مخصصة':'Artful details, made personal'}</b><i>✦</i>
+        </span>
+      </div>
+    </section>
     {(productsLoading||featuredVases.length>0)&&<section className="featured-vases" id="vases" data-reveal>
       <div className="featured-vases-heading"><div><span className="eyebrow">{lang==='ar'?'المجموعة الأولى':'THE SIGNATURE COLLECTION'}</span><h2>{lang==='ar'?'مختارات من قطرة فن':'Selected by Drop of Art'}</h2><p>{lang==='ar'?'قطع اختيرت بعناية لتُبرز روح قطرة فن وتفاصيلها اليدوية.':'Thoughtfully selected pieces that express the spirit of Drop of Art.'}</p></div><a href="#shop">{lang==='ar'?'تصفّحي المجموعة':'Explore the collection'}<ArrowLeft size={16}/></a></div>
       {productsLoading?<div className="product-skeleton-grid">{[0,1,2,3].map(i=><div className="product-skeleton" key={i}><i/><b/><span/></div>)}</div>:featuredVases.length===0?<div className="featured-empty"><span>01</span><div><b>{lang==='ar'?'قطع جديدة قريباً':'New pieces coming soon'}</b><p>{lang==='ar'?'نحضّر المجموعة بعناية. ستظهر هنا القطع الحقيقية فور توفرها.':'We are preparing this collection with care. Real pieces will appear here as soon as they are available.'}</p></div></div>:<div className="product-grid featured-vases-grid">{featuredVases.map((p,index)=><article className="product-card doa-product-card" data-reveal style={{'--reveal-delay':`${index*100}ms`}} key={p.id}><button type="button" className={'favorite-toggle'+(favoriteIds.includes(p.id)?' is-favorite':'')} onClick={()=>toggleFavorite(p.id)} aria-label={favoriteIds.includes(p.id)?(lang==='ar'?'إزالة من المفضلة':'Remove from favourites'):(lang==='ar'?'إضافة للمفضلة':'Add to favourites')}><Heart fill={favoriteIds.includes(p.id)?'currentColor':'none'}/></button><button className={`product-visual${soldOut(p)?' is-sold-out':''}`} onClick={()=>openProduct(p)} aria-label={copy.details}><span className="product-image-stack">{p.image_url?<><img className="product-image-primary" loading="lazy" decoding="async" src={p.image_url} onError={markImageUnavailable} alt={lang==='en'?(p.name_en||p.name_ar):p.name_ar}/>{p.product_images?.filter(i=>i.url!==p.image_url)[0]&&<img className="product-image-secondary" loading="lazy" decoding="async" src={p.product_images.filter(i=>i.url!==p.image_url)[0].url} alt="" aria-hidden="true"/>}</>:<div className="placeholder-art"><Sparkles/></div>}</span><span className="product-card-badges">{soldOut(p)&&<i className="product-badge sold-out-badge">{lang==='ar'?'نفدت الكمية':'Sold out'}</i>}{!soldOut(p)&&p.is_featured&&<i className="product-badge featured-badge">{lang==='ar'?'مختارة':'Featured'}</i>}{!soldOut(p)&&isNewProduct(p)&&<i className="product-badge new-badge">{lang==='ar'?'جديد':'New'}</i>}</span><span className="product-view-label">{copy.details}<ArrowUpLeft size={15}/></span></button><div className="product-meta"><div className="product-copy"><span className="product-category">{lang==='en'?(p.category_en||'Gypsum Art'):(p.category||'فن الجفصين')}</span><button className="product-title" onClick={()=>openProduct(p)}>{lang==='en'?(p.name_en||p.name_ar):p.name_ar}</button></div><div className="product-price"><b>{money(priceFor(p))}</b></div><button className="quick-add" disabled={soldOut(p)} onClick={()=>addToCart(p)}>{soldOut(p)?(lang==='ar'?'غير متوفرة حالياً':'Currently unavailable'):<><Plus size={16}/>{copy.add}</>}</button></div></article>)}</div>}
@@ -849,7 +864,7 @@ export default function App(){
 
     <button className={`back-to-top${showTop?" is-visible":""}`} onClick={()=>window.scrollTo({top:0,behavior:"smooth"})} aria-label={lang==="ar"?"العودة إلى الأعلى":"Back to top"} tabIndex={showTop?0:-1}><ArrowUp size={19}/></button>
 
-    <a className={`whatsapp-float whatsapp-fixed${showWhatsApp?" is-visible":""}`} href={`https://wa.me/${whatsapp}`} target="_blank" rel="noreferrer" aria-label={copy.whatsappChat} title={copy.whatsappChat}>
+    <a className={`whatsapp-float whatsapp-fixed${showWhatsApp?" is-visible":""}`} href={`https://wa.me/${whatsapp}?text=${encodeURIComponent(lang==='ar'?'مرحباً قطرة فن، أود الاستفسار عن قطعة يدوية أو هدية مخصصة. هل يمكنكم مساعدتي؟':'Hello Drop of Art, I would like to ask about a handmade piece or a custom gift. Could you help me?')}`} target="_blank" rel="noopener noreferrer" aria-label={copy.whatsappChat} title={copy.whatsappChat}>
         <svg className="whatsapp-brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M16.02 3.2c-7.06 0-12.8 5.72-12.8 12.76 0 2.25.6 4.45 1.73 6.39L3.1 28.8l6.62-1.73a12.82 12.82 0 0 0 6.3 1.65h.01c7.04 0 12.77-5.73 12.77-12.77 0-3.41-1.33-6.62-3.75-9.03a12.7 12.7 0 0 0-9.03-3.72Zm0 23.35h-.01a10.6 10.6 0 0 1-5.4-1.48l-.39-.23-3.93 1.03 1.05-3.83-.25-.4a10.57 10.57 0 0 1-1.62-5.68c0-5.83 4.74-10.57 10.57-10.57 2.82 0 5.47 1.1 7.46 3.1a10.5 10.5 0 0 1 3.1 7.47c0 5.83-4.74 10.59-10.58 10.59Zm5.8-7.93c-.32-.16-1.9-.94-2.2-1.05-.3-.1-.52-.16-.74.16-.22.33-.84 1.05-1.03 1.27-.19.22-.38.25-.7.08-.33-.16-1.38-.5-2.63-1.6-.97-.86-1.62-1.92-1.81-2.25-.19-.32-.02-.5.14-.66.14-.14.32-.38.49-.57.16-.19.21-.33.32-.54.11-.22.05-.41-.03-.57-.08-.16-.73-1.75-1-2.4-.26-.63-.53-.55-.73-.56l-.62-.01c-.22 0-.57.08-.87.4-.3.33-1.14 1.11-1.14 2.7 0 1.6 1.17 3.14 1.33 3.36.16.22 2.3 3.5 5.57 4.9.78.34 1.39.55 1.86.7.78.25 1.49.21 2.05.13.63-.1 1.9-.78 2.17-1.54.27-.76.27-1.41.19-1.55-.08-.14-.3-.22-.62-.38Z"/></svg>
         <span>{copy.chatNow}</span>
       </a>
