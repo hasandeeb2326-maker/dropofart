@@ -1621,12 +1621,12 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 /* Scroll reveal for the floating WhatsApp contact button */
 .site > a.whatsapp-fixed{
  opacity:0!important;visibility:hidden!important;pointer-events:none!important;
- transform:translate3d(120%,0,0)!important;
+ transform:translate3d(120%,0,0);
  transition:opacity 420ms ease,transform 520ms cubic-bezier(.2,.8,.2,1),visibility 0s linear 520ms!important;
 }
 .site > a.whatsapp-fixed.is-visible{
  opacity:1!important;visibility:visible!important;pointer-events:auto!important;
- transform:translate3d(0,0,0)!important;
+ transform:translate3d(0,0,0);
  transition:opacity 420ms ease,transform 520ms cubic-bezier(.2,.8,.2,1),visibility 0s!important;
 }
 @media(prefers-reduced-motion:reduce){
