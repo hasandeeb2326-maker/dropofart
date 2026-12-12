@@ -1607,11 +1607,11 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
  z-index:2147483000!important;visibility:visible!important;opacity:1!important;
  overflow:visible!important;pointer-events:auto!important;
  box-shadow:0 5px 14px rgba(20,110,65,.12)!important;
- transform:none!important;animation:none!important;text-decoration:none!important;
+ transform:translateY(0);animation:doa-whatsapp-float 4.4s ease-in-out infinite;text-decoration:none!important;
 }
 .site > a.whatsapp-fixed span{display:inline-block!important;visibility:visible!important;opacity:1!important;white-space:nowrap!important;color:#fff!important}
 .site > a.whatsapp-fixed svg{display:block!important;width:25px!important;height:25px!important;flex:0 0 25px!important}
-.site > a.whatsapp-fixed:hover{background:#218b55!important;transform:none!important;box-shadow:0 5px 14px rgba(20,110,65,.12)!important}
+.site > a.whatsapp-fixed:hover{background:#193c32!important;transform:translateY(-2px) scale(1.025)!important;animation-play-state:paused!important;box-shadow:0 9px 22px rgba(20,60,50,.2)!important}
 @media(max-width:650px){
  .site > a.whatsapp-fixed{right:12px!important;bottom:calc(12px + env(safe-area-inset-bottom,0px))!important;min-height:52px!important;padding:0 14px!important}
  .site > a.whatsapp-fixed span{display:inline-block!important}
