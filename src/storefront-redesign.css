@@ -1056,3 +1056,81 @@
   .site .catalog-service-notes{display:grid;gap:6px;padding:12px}
   .site .catalog-load-error{margin:22px auto;padding:26px 18px}
 }
+
+
+/* DROP OF ART — continuous brand ribbon and accessible contact motion */
+.site .craft-marquee{
+  overflow:hidden;
+  padding:16px 0;
+  border-block:1px solid rgba(25,60,50,.24);
+  background:#e2dfd4!important;
+  direction:ltr;
+}
+.site .craft-marquee-track{
+  display:flex;
+  width:max-content;
+  align-items:center;
+  animation:doa-marquee 42s linear infinite!important;
+  will-change:transform;
+}
+.site .craft-marquee-set{
+  display:flex;
+  flex:0 0 auto;
+  align-items:center;
+  gap:clamp(22px,3.5vw,52px);
+  padding-inline:clamp(18px,3vw,42px);
+  white-space:nowrap;
+}
+.site .craft-marquee-set b{
+  color:#193c32!important;
+  font:600 clamp(14px,1.4vw,18px)/1.4 'DM Sans','Tajawal',sans-serif!important;
+  letter-spacing:.035em;
+  white-space:nowrap;
+}
+.site .craft-marquee-set .craft-marquee-brand{
+  color:#193c32!important;
+  font:800 clamp(20px,2vw,27px)/1 'DM Sans','Inter',sans-serif!important;
+  letter-spacing:.015em;
+}
+.site .craft-marquee-set i{
+  color:#c76d4b!important;
+  font-size:15px;
+  font-style:normal;
+}
+.site .craft-marquee:hover .craft-marquee-track,
+.site .craft-marquee:focus-within .craft-marquee-track{
+  animation-play-state:paused!important;
+}
+.site > a.whatsapp-fixed.is-visible{
+  background:#193c32!important;
+  color:#f0eee7!important;
+  animation:doa-whatsapp-float 4.4s ease-in-out infinite!important;
+  text-decoration:none!important;
+}
+.site > a.whatsapp-fixed.is-visible span{color:#f0eee7!important}
+.site > a.whatsapp-fixed.is-visible svg{color:#f0eee7!important}
+@keyframes doa-whatsapp-float{
+  0%,100%{transform:translateY(0)}
+  50%{transform:translateY(-3px)}
+}
+@media(max-width:650px){
+  .site .craft-marquee{padding:13px 0}
+  .site .craft-marquee-set{gap:20px;padding-inline:16px}
+  .site .craft-marquee-set b{font-size:13px!important}
+  .site .craft-marquee-set .craft-marquee-brand{font-size:19px!important}
+  .site > a.whatsapp-fixed.is-visible{
+    right:12px!important;
+    bottom:calc(12px + env(safe-area-inset-bottom,0px))!important;
+    min-height:50px!important;
+    padding:0 13px!important;
+    max-width:calc(100vw - 24px);
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .site .craft-marquee-track,
+  .site > a.whatsapp-fixed,
+  .site > a.whatsapp-fixed.is-visible{
+    animation:none!important;
+    transform:none!important;
+  }
+}
