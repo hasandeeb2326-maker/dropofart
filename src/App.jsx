@@ -586,7 +586,7 @@ export default function App(){
     <header className={headerScrolled?"header is-scrolled":"header"}>
       <button className="icon-btn mobile-menu" onClick={()=>setMenuOpen(!menuOpen)} aria-label={copy.menu} aria-expanded={menuOpen}>{menuOpen?<X size={20}/>:<img className="mobile-menu-logo" src={BASE_PATH + '/drop-of-art-logo-v2.webp'} alt="" aria-hidden="true"/>}</button>
       <a className="brand" href={STORE_PATH} onClick={e=>{e.preventDefault();goStore()}} aria-label="Drop of Art">
-        <img className="brand-logo" src={BASE_PATH + '/drop-of-art-logo-v2.webp'} alt="قطرة فن DROP OF ART by Hadeel"/><span className="brand-wordmark" aria-hidden="true">Drop of Art</span>
+        <img className="brand-logo" src={BASE_PATH + '/drop-of-art-logo-v2.webp'} alt="قطرة فن DROP OF ART by Hadeel"/>
       </a>
       <nav className={menuOpen?'nav open':'nav'} aria-label={lang==='ar'?'التنقل الرئيسي':'Main navigation'}>
         <a href="#home" aria-current={page==='home'?'page':undefined} onClick={e=>{e.preventDefault();goPage('home')}}>{lang==='ar'?'الرئيسية':'Home'}</a>
