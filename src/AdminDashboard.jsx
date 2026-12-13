@@ -215,6 +215,20 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
 
   useEffect(() => { setOwnerEmailDraft(session?.user?.email || email || ''); }, [session?.user?.email, email]);
 
+  useEffect(() => {
+    if (!mobileNav) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const closeOnEscape = event => {
+      if (event.key === 'Escape') setMobileNav(false);
+    };
+    window.addEventListener('keydown', closeOnEscape);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', closeOnEscape);
+    };
+  }, [mobileNav]);
+
   async function refresh() {
     if (!supabase || !isOwner) return;
     setBusy(true);
@@ -1109,6 +1123,7 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
 
   return (
     <div className="admin-app" dir={en ? "ltr" : "rtl"} lang={lang}>
+      {mobileNav && <button type="button" className="admin-sidebar-backdrop" aria-label={tx('إغلاق القائمة','Close navigation')} onClick={() => setMobileNav(false)} />}
       <aside className={'admin-sidebar ' + (mobileNav ? 'is-open' : '')}>
         <div className="admin-side-brand"><img className="admin-side-mark admin-side-logo" src={`${import.meta.env.BASE_URL}drop-of-art-logo-v2.webp`} alt="قطرة فن"/><div><b>قطرة فن</b><small>DROP OF ART</small></div></div>
         <div className="admin-side-label">{tx("مساحة الإدارة","ADMIN WORKSPACE")}</div>
