@@ -2064,3 +2064,47 @@ footer>p{color:#E2D2B9;font:italic 20px 'Cormorant Garamond','Tajawal',serif}
  .track-order-modal{border-radius:20px;padding:27px 20px}
  .track-order-result>div{font-size:12px}
 }
+
+
+/* 2026 storefront usability pass: clearer focus, spacing and touch targets */
+:where(.site button,.site a,.site input,.site select,.site textarea,.admin-app button,.admin-app a,.admin-app input,.admin-app select,.admin-app textarea):focus-visible{
+  outline:3px solid rgba(166,139,88,.72)!important;
+  outline-offset:3px!important;
+}
+.site .header .nav{align-items:center}
+.site .header .nav a,.site .nav-track-order{min-height:42px;display:inline-flex;align-items:center}
+.site .catalog-feature-tabs{scroll-padding-inline:18px}
+.site .catalog-filter-row{box-shadow:0 8px 24px rgba(81,72,62,.035)}
+.site .catalog-price-field input{font-variant-numeric:tabular-nums}
+.site .product-grid{align-items:stretch}
+.site .product-card{display:flex;flex-direction:column;height:100%}
+.site .product-image{aspect-ratio:4/4.7;height:auto;min-height:210px}
+.site .product-image img{display:block}
+.site .product-meta{flex:1;align-items:flex-start}
+.site .product-meta h3{line-height:1.55}
+.site .quick-add{min-height:42px;padding-inline:17px}
+.site .cart-drawer{overscroll-behavior:contain}
+.site .cart-drawer button,.site .track-order-modal button{min-height:42px}
+.site .track-order-modal{overscroll-behavior:contain}
+.site .toast{max-width:min(440px,calc(100vw - 28px));border-radius:13px}
+.admin-app button,.admin-app a{touch-action:manipulation}
+.admin-app .admin-side-nav button{min-height:46px}
+.admin-app .admin-form-grid input,.admin-app .admin-form-grid select,.admin-app .admin-form-grid textarea{min-height:44px}
+@media(min-width:1100px){
+  .site .product-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(max-width:760px){
+  .site .header .nav a,.site .nav-track-order{min-height:44px}
+  .site .product-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .site .product-image{min-height:0}
+  .site .product-meta{padding:12px 10px;gap:7px}
+  .site .product-meta h3{font-size:16px}
+  .site .quick-add{min-height:40px;padding:8px 12px;font-size:10px}
+  .site .catalog-filter-row{position:relative}
+  .site .cart-drawer{padding:20px 17px}
+  .site .toast{right:14px;bottom:14px;left:14px;width:auto;justify-content:space-between}
+}
+@media(max-width:360px){
+  .site .product-grid{grid-template-columns:1fr}
+  .site .product-image{aspect-ratio:1/1}
+}
