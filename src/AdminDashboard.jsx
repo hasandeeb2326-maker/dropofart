@@ -955,13 +955,13 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
     setOwnerInviteNotice('');
     try {
       const { data, error } = await supabase.functions.invoke('invite-store-owner', {
-        body: { email: 'hdeeb253@gmail.com' }
+        body: { email: 'hammoudeeyad40@gmail.com' }
       });
       if (error) throw new Error(error.message || 'تعذّر إرسال الدعوة.');
       if (data?.error) throw new Error(data.error);
       setOwnerInviteNotice(data?.alreadyVerified
         ? 'هذا البريد موثّق بالفعل، وأُضيفت له صلاحية الدخول إلى لوحة التحكم. يمكنه تسجيل الدخول الآن.'
-        : 'تم إرسال دعوة الدخول إلى hdeeb253@gmail.com. افتحي رسالة الدعوة من ذلك البريد لقبولها، ثم سجّلي الدخول منه على الهاتف الآخر.');
+        : 'تم إرسال دعوة الدخول إلى hammoudeeyad40@gmail.com. افتحي رسالة الدعوة من ذلك البريد لقبولها، ثم سجّلي الدخول منه على الهاتف الآخر.');
     } catch (error) {
       const message = String(error?.message || '');
       if (/email_address_not_authorized|not authorized|smtp/i.test(message)) {
