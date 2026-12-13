@@ -113,7 +113,7 @@ export default function App(){
   const [returnsPolicy,setReturnsPolicy]=useState('');
   const [heroImages,setHeroImages]=useState(['','','']);
   const [menuOpen,setMenuOpen]=useState(false);
-  const pageFromHash=()=>location.hash==='#shop'?'shop':location.hash==='#contact'?'contact':'home';
+  const pageFromHash=()=>location.hash==='#shop'?'shop':location.hash==='#contact'?'contact':location.hash==='#collections'?'collections':'home';
   const [page,setPage]=useState(pageFromHash);
   const [showTop,setShowTop]=useState(false);
   const [showWhatsApp,setShowWhatsApp]=useState(false);
@@ -643,6 +643,7 @@ export default function App(){
       <nav className={menuOpen?'nav open':'nav'} aria-label={lang==='ar'?'التنقل الرئيسي':'Main navigation'}>
         <a href="#home" aria-current={page==='home'?'page':undefined} onClick={e=>{e.preventDefault();goPage('home')}}>{lang==='ar'?'الرئيسية':'Home'}</a>
         <a href="#shop" aria-current={page==='shop'?'page':undefined} onClick={e=>{e.preventDefault();goPage('shop')}}>{copy.shop}</a>
+        <a href="#collections" aria-current={page==='collections'?'page':undefined} onClick={e=>{e.preventDefault();goPage('collections')}}>{lang==='ar'?'المجموعات':'Collections'}</a>
         <a href="#contact" aria-current={page==='contact'?'page':undefined} onClick={e=>{e.preventDefault();goPage('contact')}}>{copy.contact}</a>
         <button type="button" onClick={()=>{setCatalogMode('featured');goPage('shop')}}>{lang==='ar'?'مختاراتنا':'Featured'}</button>
         <button type="button" onClick={()=>{setCatalogMode('new');goPage('shop')}}>{lang==='ar'?'وصل حديثاً':'New arrivals'}</button>
@@ -663,6 +664,36 @@ export default function App(){
 
     {cart.length>0&&<button type="button" className="mobile-cart-reopen" onClick={()=>setCartOpen(true)} aria-label={copy.cartTitle+' ('+cart.reduce((n,p)=>n+p.qty,0)+')'}><ShoppingBag aria-hidden="true"/><span>{lang==='ar'?'السلة':'Bag'}</span><b>{cart.reduce((n,p)=>n+p.qty,0)}</b></button>}
 
+    {page==='collections'&&<section className="collections-page" id="collections-page" data-reveal>
+      <div className="collections-page-heading">
+        <span className="eyebrow">{lang==='ar'?'اكتشفي مجموعات قطرة فن':'DISCOVER DROP OF ART'}</span>
+        <h1>{lang==='ar'?'تسوّقي حسب المجموعة':'Shop by collection'}</h1>
+        <p>{lang==='ar'?'اختاري المجموعة الأقرب إلى ذوقك، واستكشفي القطع الحقيقية المتاحة في المتجر.':'Explore each collection and discover the real pieces currently published in our store.'}</p>
+      </div>
+      <div className="collections-page-toolbar">
+        <span>{categories.length} {lang==='ar'?'مجموعات':'collections'}</span>
+        <button type="button" onClick={()=>{setCategory('الكل');setCatalogMode('all');setShowFavorites(false);goPage('shop')}}>{lang==='ar'?'عرض كل المنتجات':'Shop all pieces'} <ArrowLeft size={16}/></button>
+      </div>
+      <div className="collections-page-grid">
+        {categories.map((c,index)=>{
+          const items=products.filter(p=>p.category===c.name_ar);
+          const sample=items.find(p=>p.image_url);
+          const image=c.image_url||sample?.image_url||'';
+          return <article className="collections-page-card" key={c.id}>
+            <button type="button" className="collections-page-card-image" onClick={()=>{setCategory(c.name_ar);setCatalogMode('all');setShowFavorites(false);goPage('shop')}} aria-label={lang==='ar'?'استكشاف '+c.name_ar:'Explore '+(c.name_en||c.name_ar)}>
+              {image?<img src={image} alt="" loading="lazy" decoding="async" onError={markImageUnavailable}/>:<span className="collections-page-placeholder"><i>✳</i><b>DROP OF ART</b></span>}
+              <span className="collections-page-index">0{index+1}</span>
+              <span className="collections-page-discover">{lang==='ar'?'اكتشفي المجموعة':'Explore collection'} <ArrowLeft size={15}/></span>
+            </button>
+            <div className="collections-page-card-info">
+              <div><h2>{lang==='en'?(c.name_en||c.name_ar):c.name_ar}</h2><small>{items.length} {lang==='ar'?'قطع':'pieces'}</small></div>
+              <button type="button" onClick={()=>{setCategory(c.name_ar);setCatalogMode('all');setShowFavorites(false);goPage('shop')}} aria-label={lang==='ar'?'عرض المجموعة':'View collection'}><ArrowUpLeft size={19}/></button>
+            </div>
+          </article>;
+        })}
+      </div>
+      {categories.length===0&&<div className="collections-page-empty">{lang==='ar'?'ستظهر المجموعات هنا عند تفعيلها من لوحة التحكم.':'Collections will appear here once enabled in the owner dashboard.'}</div>}
+    </section>}
     <section className="doa-hero" id="home" data-reveal>
       <div className="doa-hero-copy">
         <div className="doa-hero-kicker"><span className="doa-kicker-mark">✳</span><span>{lang==='ar'?'فنّ يدوي من لبنان':'HANDMADE IN LEBANON'}</span><i></i><small>DROP OF ART</small></div>
