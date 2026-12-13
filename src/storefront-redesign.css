@@ -1349,3 +1349,13 @@
 .site .product-modal-confirmation{background:#EEE7DD;color:#554943}
 .site .nav a[aria-current="page"]{color:#A96F68}
 .site .nav a[aria-current="page"]::after{background:#A96F68}
+
+/* Brand wordmark refinement — keep the supplied logo artwork unchanged. */
+.site .craft-marquee-set .craft-marquee-brand{
+  font-family:'Cormorant Garamond',Georgia,serif!important;
+  font-size:clamp(27px,2.8vw,36px)!important;
+  font-style:italic!important;
+  font-weight:600!important;
+  letter-spacing:.025em!important;
+  text-transform:none!important;
+}
