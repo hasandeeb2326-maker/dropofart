@@ -1192,3 +1192,32 @@
 @media(prefers-reduced-motion:reduce){
   .site .craft-marquee-track{animation:none!important;transform:none!important}
 }
+
+
+/* THREE CLEAR CUSTOMER PAGES — Home / Shop / Contact. Admin and dialogs remain untouched. */
+.site > section:not(.product-modal){display:none!important}
+.site.page-home > #home,
+.site.page-home > #collections,
+.site.page-home > .trust-panel,
+.site.page-home > .craft-marquee,
+.site.page-home > #vases,
+.site.page-home > #latest-arrivals,
+.site.page-home > #brand-intro{display:block!important}
+.site.page-shop > #shop{display:block!important}
+.site.page-contact > #contact,
+.site.page-contact > #custom-design{display:block!important}
+.site .nav a[aria-current="page"]{color:#845ec2}
+.site .nav a[aria-current="page"]::after{transform:scaleX(1)}
+.site.page-home .skip-link{scroll-margin-top:90px}
+
+
+/* Elegant italic signature typography for the Drop of Art name. */
+.site .craft-marquee-set .craft-marquee-brand{
+  font-family:'Cormorant Garamond',Georgia,serif!important;
+  font-size:clamp(25px,2.5vw,34px)!important;
+  font-style:italic!important;font-weight:700!important;
+  letter-spacing:.015em!important;text-transform:none!important;
+}
+.site.page-home > .story,
+.site.page-home > .craft-values,
+.site.page-home > .craft-process-section{display:block!important}

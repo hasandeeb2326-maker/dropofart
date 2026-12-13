@@ -103,6 +103,8 @@ export default function App(){
   const [returnsPolicy,setReturnsPolicy]=useState('');
   const [heroImages,setHeroImages]=useState(['','','']);
   const [menuOpen,setMenuOpen]=useState(false);
+  const pageFromHash=()=>location.hash==='#shop'?'shop':location.hash==='#contact'?'contact':'home';
+  const [page,setPage]=useState(pageFromHash);
   const [showTop,setShowTop]=useState(false);
   const [showWhatsApp,setShowWhatsApp]=useState(false);
   const [headerScrolled,setHeaderScrolled]=useState(false);
@@ -309,7 +311,9 @@ export default function App(){
     return()=>{document.removeEventListener('pointermove',move);if(raf)cancelAnimationFrame(raf);document.querySelectorAll('a,button,input,textarea,select').forEach(el=>{el.removeEventListener('pointerenter',active);el.removeEventListener('pointerleave',inactive);});};
   },[]);
   useEffect(()=>{let meta=document.querySelector('meta[name="robots"]');if(admin){if(!meta){meta=document.createElement('meta');meta.name='robots';document.head.appendChild(meta);}meta.content='noindex,nofollow';}else if(meta){meta.remove();}},[admin]);
-  function goStore(){history.pushState({},'', STORE_PATH);setAdmin(false);window.scrollTo(0,0)}
+  function goPage(next){setPage(next);history.pushState({},'',`${STORE_PATH}#${next}`);setMenuOpen(false);window.scrollTo({top:0,behavior:'smooth'});}
+  useEffect(()=>{const syncPage=()=>setPage(pageFromHash());window.addEventListener('hashchange',syncPage);return()=>window.removeEventListener('hashchange',syncPage);},[]);
+  function goStore(){history.pushState({},'', STORE_PATH);setAdmin(false);setPage('home');window.scrollTo(0,0)}
   async function signInWithGoogle(){
     if(!supabase){setNotice('إعدادات قاعدة البيانات غير مكتملة على الموقع.');return;}
     setBusy(true);setNotice('');
@@ -574,39 +578,37 @@ export default function App(){
     }
   }
   if(admin)return <Suspense fallback={<main className="admin-login-page"><div className="admin-login-card"><span className="admin-kicker">DROP OF ART</span><h1>جارٍ فتح مساحة المالكة…</h1></div></main>}><AdminDashboard supabase={supabase} session={session} isOwner={isOwner} email={email} setEmail={setEmail} otpSent={otpSent} resetLogin={()=>{setOtpSent(false);setNotice('')}} notice={notice} setNotice={setNotice} busy={busy} setBusy={setBusy} signInWithGoogle={signInWithGoogle} signInWithEmail={signInWithEmail} verifyOwnerOtp={verifyOwnerOtp} signInWithPassword={signInWithPassword} setOwnerPassword={setOwnerPassword} needsPasswordSetup={Boolean(session?.user && session.user.user_metadata?.password_login_enabled !== true)} lang={lang} setLang={setLang} signOut={signOut} loadProducts={loadProducts} storePath={STORE_PATH}/></Suspense>;
-  return <div className="site" dir={direction} lang={lang}>
+  return <div className={`site page-${page}`} dir={direction} lang={lang}>
     {introVisible&&<div className="doa-intro-loader" role="status" aria-label="DROP OF ART"><img src={BASE_PATH + '/drop-of-art-logo-v2.webp'} alt=""/><span>DROP OF ART</span><i/></div>}
     <span className="doa-cursor" aria-hidden="true"/>
-    <a className="skip-link" href="#shop">{lang==='ar'?'تخطي إلى المتجر':'Skip to shop'}</a>
+    <a className="skip-link" href="#shop" onClick={e=>{e.preventDefault();goPage('shop')}}>{lang==='ar'?'تخطي إلى المتجر':'Skip to shop'}</a>
     <div className="announcement"><span>{copy.top}</span><i>✦</i><span>{copy.top2}</span></div>
     <header className={headerScrolled?"header is-scrolled":"header"}>
       <button className="icon-btn mobile-menu" onClick={()=>setMenuOpen(!menuOpen)} aria-label={copy.menu} aria-expanded={menuOpen}>{menuOpen?<X size={20}/>:<img className="mobile-menu-logo" src={BASE_PATH + '/drop-of-art-logo-v2.webp'} alt="" aria-hidden="true"/>}</button>
       <a className="brand" href={STORE_PATH} onClick={e=>{e.preventDefault();goStore()}} aria-label="Drop of Art">
         <img className="brand-logo" src={BASE_PATH + '/drop-of-art-logo-v2.webp'} alt="قطرة فن DROP OF ART by Hadeel"/>
       </a>
-      <nav className={menuOpen?'nav open':'nav'}>
-        <a href="#shop" onClick={()=>setMenuOpen(false)}>{copy.shop}</a>
-        <a href="#story" onClick={()=>setMenuOpen(false)}>{copy.story}</a>
-        <a href="#contact" onClick={()=>setMenuOpen(false)}>{copy.contact}</a>
-         <a href="#reviews" onClick={()=>setMenuOpen(false)}>{lang==='ar'?'آراء الزبائن':'Reviews'}</a>
-         <a href="#customer-gallery" onClick={()=>setMenuOpen(false)}>{lang==='ar'?'صور من منازلكم':'Customer gallery'}</a>
+      <nav className={menuOpen?'nav open':'nav'} aria-label={lang==='ar'?'التنقل الرئيسي':'Main navigation'}>
+        <a href="#home" aria-current={page==='home'?'page':undefined} onClick={e=>{e.preventDefault();goPage('home')}}>{lang==='ar'?'الرئيسية':'Home'}</a>
+        <a href="#shop" aria-current={page==='shop'?'page':undefined} onClick={e=>{e.preventDefault();goPage('shop')}}>{copy.shop}</a>
+        <a href="#contact" aria-current={page==='contact'?'page':undefined} onClick={e=>{e.preventDefault();goPage('contact')}}>{copy.contact}</a>
       </nav>
       <div className="head-actions">
         <button className="language-toggle" onClick={()=>setLang(lang==='ar'?'en':'ar')} aria-label={copy.switchLanguage}>{lang==='ar'?'EN':'عربي'}</button>
-        <button type="button" className="icon-btn favorite-header-trigger" onClick={()=>{setShowFavorites(v=>!v);setSelectedOccasion('');document.getElementById('shop')?.scrollIntoView({behavior:'smooth'});}} aria-label={lang==='ar'?'المنتجات المحفوظة':'Saved pieces'}><Heart fill={showFavorites?'currentColor':'none'}/><i>{favoriteIds.length}</i></button>
+        <button type="button" className="icon-btn favorite-header-trigger" onClick={()=>{setShowFavorites(v=>!v);setSelectedOccasion('');goPage('shop');}} aria-label={lang==='ar'?'المنتجات المحفوظة':'Saved pieces'}><Heart fill={showFavorites?'currentColor':'none'}/><i>{favoriteIds.length}</i></button>
          <button type="button" className="icon-btn cart-trigger" onClick={()=>setCartOpen(true)} aria-label={copy.cart + ' (' + cart.reduce((n,p)=>n+p.qty,0) + ')'}><ShoppingBag aria-hidden="true"/><span className="cart-trigger-label">{lang==='ar'?'السلة':'Bag'}</span><i aria-live="polite" aria-atomic="true">{cart.reduce((n,p)=>n+p.qty,0)}</i></button>
       </div>
     </header>
 
     {cart.length>0&&<button type="button" className="mobile-cart-reopen" onClick={()=>setCartOpen(true)} aria-label={copy.cartTitle+' ('+cart.reduce((n,p)=>n+p.qty,0)+')'}><ShoppingBag aria-hidden="true"/><span>{lang==='ar'?'السلة':'Bag'}</span><b>{cart.reduce((n,p)=>n+p.qty,0)}</b></button>}
 
-    <section className="doa-hero" data-reveal>
+    <section className="doa-hero" id="home" data-reveal>
       <div className="doa-hero-copy">
         <div className="doa-hero-kicker"><span className="doa-kicker-mark">✳</span><span>{lang==='ar'?'فنّ يدوي من لبنان':'HANDMADE IN LEBANON'}</span><i></i><small>DROP OF ART</small></div>
         <h1>{lang==='ar'?<>لكل قطعة حكاية،<br/><em>وفي كل تفصيل فنّ.</em></>:<>Every piece tells<br/><em>a story of its own.</em></>}</h1>
         <p>{lang==='ar'?'قطع فنية وهدايا مصنوعة يدوياً من الجبس والريزن والكونكريت، بتصاميم تحمل لمستك وترافق لحظاتك.':'Handmade art and thoughtful gifts in gypsum, resin and concrete — designed to bring a personal touch to the moments that matter.'}</p>
         <div className="doa-hero-actions">
-          <a className="doa-button-primary" href="#shop">{lang==='ar'?'تصفّحي المجموعة':'Shop the collection'}<ArrowLeft size={17}/></a>
+          <a className="doa-button-primary" href="#shop" onClick={e=>{e.preventDefault();goPage('shop')}}>{lang==='ar'?'تصفّحي المجموعة':'Shop the collection'}<ArrowLeft size={17}/></a>
           <a className="doa-button-secondary" href={`https://wa.me/${whatsapp}?text=${encodeURIComponent(lang==='ar'?'مرحباً قطرة فن، أود الاستفسار عن طلب قطعة مخصصة.':'Hello Drop of Art, I would like to ask about a custom piece.')}`} target="_blank" rel="noreferrer" aria-label={lang==='ar'?'اطلبي عبر واتساب':'Order on WhatsApp'}>{lang==='ar'?'اطلبي عبر واتساب':'Order on WhatsApp'}<MessageCircle size={16}/></a>
         </div>
         <div className="doa-hero-signature"><span>01</span><i></i><p>{lang==='ar'?'كل قطعة إلها حكاية، وكل تفصيل فيه لمسة فن.':'Every piece has a story. Every detail has an artistic touch.'}</p></div>
@@ -637,7 +639,7 @@ export default function App(){
         {categories.map((c,index)=>{
           const categoryProduct=products.find(p=>p.category===c.name_ar&&p.image_url);
           const categoryCount=products.filter(p=>p.category===c.name_ar).length;
-          return <button type="button" key={c.id} className="doa-category-link" onClick={()=>{setCategory(c.name_ar);setShowFavorites(false);setSelectedOccasion('');document.getElementById('shop')?.scrollIntoView({behavior:'smooth'});}}>
+          return <button type="button" key={c.id} className="doa-category-link" onClick={()=>{setCategory(c.name_ar);setShowFavorites(false);setSelectedOccasion('');goPage('shop');}}>
             <span className="doa-category-number">{String(index+1).padStart(2,'0')} <i> / {lang==='ar'?'المجموعة':'THE COLLECTION'}</i></span>
             {categoryProduct?.image_url?<img className="doa-category-image" src={categoryProduct.image_url} alt="" loading="lazy" decoding="async"/>:<span className="doa-category-art" aria-hidden="true"><b>DROP<br/>OF ART</b><i>✳</i></span>}
             <span className="doa-category-copy"><b>{lang==='en'?(c.name_en||c.name_ar):c.name_ar}</b><small>{categoryCount?categoryCount+' '+(lang==='ar'?'قطع':'PIECES'):(lang==='ar'?'اكتشفي الفئة':'DISCOVER THE EDIT')}</small></span>
