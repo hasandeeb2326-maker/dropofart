@@ -59,6 +59,10 @@ export default function App(){
   const [reviewNotice,setReviewNotice]=useState('');
   const [galleryNotice,setGalleryNotice]=useState('');
   const [sortBy,setSortBy]=useState('newest');
+  const [catalogMode,setCatalogMode]=useState('all');
+  const [availableOnly,setAvailableOnly]=useState(false);
+  const [minPrice,setMinPrice]=useState('');
+  const [maxPrice,setMaxPrice]=useState('');
   const [selectedProduct,setSelectedProduct]=useState(null);
   const [selectedImage,setSelectedImage]=useState('');
   const [personalization,setPersonalization]=useState('');
@@ -451,9 +455,22 @@ export default function App(){
   const soldOut=p=>!p.is_available||Number(p.stock_quantity)<=0;
   const filtered=useMemo(()=>{
     const needle=query.trim().toLocaleLowerCase();
-    const list=products.filter(p=>(category==='الكل'||p.category===category)&&(!showFavorites||favoriteIds.includes(p.id))&&(!selectedOccasion||(p.occasions||[]).includes(selectedOccasion))&&(!needle||[p.name_ar,p.name_en,p.description_ar,p.description_en,p.category,p.category_en].some(v=>String(v||'').toLocaleLowerCase().includes(needle))));
+    const min=minPrice===''?null:Number(minPrice);
+    const max=maxPrice===''?null:Number(maxPrice);
+    const list=products.filter(p=>{
+      const price=priceFor(p);
+      const onOffer=Number(p.discount_price)>0&&Number(p.discount_price)<Number(p.price);
+      return (category==='الكل'||p.category===category)
+        &&(!showFavorites||favoriteIds.includes(p.id))
+        &&(!selectedOccasion||(p.occasions||[]).includes(selectedOccasion))
+        &&(!needle||[p.name_ar,p.name_en,p.description_ar,p.description_en,p.category,p.category_en].some(v=>String(v||'').toLocaleLowerCase().includes(needle)))
+        &&(!availableOnly||!soldOut(p))
+        &&(min===null||(!Number.isNaN(min)&&price>=min))
+        &&(max===null||(!Number.isNaN(max)&&price<=max))
+        &&(catalogMode==='all'||(catalogMode==='featured'&&p.is_featured)||(catalogMode==='new'&&isNewProduct(p))||(catalogMode==='offers'&&onOffer));
+    });
     return [...list].sort((a,b)=>sortBy==='price-low'?priceFor(a)-priceFor(b):sortBy==='price-high'?priceFor(b)-priceFor(a):new Date(b.created_at)-new Date(a.created_at));
-  },[products,category,query,sortBy,lang,showFavorites,favoriteIds,selectedOccasion]);
+  },[products,category,query,sortBy,lang,showFavorites,favoriteIds,selectedOccasion,catalogMode,availableOnly,minPrice,maxPrice]);
   async function saveProduct(e){e.preventDefault();if(!supabase)return;setBusy(true);const {image_url,category,...fields}=form;const {data:cat}=await supabase.from('categories').select('id').eq('name_ar',category).maybeSingle();const payload={...fields,category_id:cat?.id||null,price:Number(form.price),stock_quantity:Number(form.stock_quantity),is_available:Boolean(form.is_available),status:'published'};let result=editing?await supabase.from('products').update(payload).eq('id',editing).select('id').single():await supabase.from('products').insert(payload).select('id').single();if(result.error){setBusy(false);setNotice('لم يتم حفظ المنتج: '+result.error.message);return;}if(image_url){await supabase.from('product_images').delete().eq('product_id',result.data.id);const imgResult=await supabase.from('product_images').insert({product_id:result.data.id,url:image_url,is_main:true,sort_order:0});if(imgResult.error){setBusy(false);setNotice('تم حفظ المنتج لكن تعذّر حفظ الصورة: '+imgResult.error.message);return;}}setBusy(false);setNotice('تم حفظ المنتج');setEditing(null);setForm({name_ar:'',description_ar:'',price:'',stock_quantity:'0',category:'ديكور المنزل',image_url:'',is_available:true,status:'published'});await loadProducts();}
   async function deleteProduct(id){if(!confirm('تأكيد حذف المنتج؟'))return;const {error}=await supabase.from('products').delete().eq('id',id);setNotice(error?'تعذّر حذف المنتج':'تم حذف المنتج');loadProducts();}
   function editProduct(p){setEditing(p.id);setForm({name_ar:p.name_ar||'',description_ar:p.description_ar||'',price:String(p.price||''),stock_quantity:String(p.stock_quantity||0),category:p.category||'ديكور المنزل',image_url:p.image_url||'',is_available:p.is_available!==false,status:'published'});window.scrollTo(0,0);}
@@ -721,6 +738,20 @@ export default function App(){
         {deliveryPolicy&&<p><b>{lang==='ar'?'نطاق التوصيل: ':'Delivery area: '}</b>{deliveryPolicy}</p>}
       </div>
       {(showFavorites||selectedOccasion)&&<button type="button" className="clear-special-filter" onClick={()=>{setShowFavorites(false);setSelectedOccasion('');setCategory('الكل');}}>{lang==='ar'?'عرض كل المنتجات ×':'Show all products ×'}</button>}
+       <div className="catalog-feature-tabs" role="group" aria-label={lang==='ar'?'تصفية المجموعات':'Filter collections'}>
+         {[
+           ['all',lang==='ar'?'كل القطع':'All pieces'],
+           ['featured',lang==='ar'?'مختارة':'Featured'],
+           ['new',lang==='ar'?'وصل حديثاً':'New arrivals'],
+           ['offers',lang==='ar'?'العروض':'Offers']
+         ].map(([key,label])=><button type="button" key={key} className={catalogMode===key?'catalog-feature-tab active':'catalog-feature-tab'} onClick={()=>setCatalogMode(key)}>{label}</button>)}
+       </div>
+       <div className="catalog-filter-row">
+         <label className="catalog-price-field"><span>{lang==='ar'?'السعر من':'Price from'}</span><input type="number" min="0" inputMode="decimal" value={minPrice} onChange={e=>setMinPrice(e.target.value)} placeholder="0"/></label>
+         <label className="catalog-price-field"><span>{lang==='ar'?'إلى':'To'}</span><input type="number" min="0" inputMode="decimal" value={maxPrice} onChange={e=>setMaxPrice(e.target.value)} placeholder={lang==='ar'?'أي سعر':'Any'}/></label>
+         <button type="button" className={availableOnly?'catalog-availability active':'catalog-availability'} aria-pressed={availableOnly} onClick={()=>setAvailableOnly(v=>!v)}>{lang==='ar'?'المتوفّر فقط':'In stock only'}</button>
+         {(minPrice||maxPrice||availableOnly||catalogMode!=='all')&&<button type="button" className="catalog-clear-filters" onClick={()=>{setMinPrice('');setMaxPrice('');setAvailableOnly(false);setCatalogMode('all');}}>{lang==='ar'?'مسح الفلاتر':'Clear filters'}</button>}
+       </div>
        <div className="catalog-toolbar"><div className="chips"><button className={category==='الكل'?'chip active':'chip'} onClick={()=>setCategory('الكل')}>{copy.all}</button>{categories.map(c=><button key={c.id} className={category===c.name_ar?'chip active':'chip'} onClick={()=>setCategory(c.name_ar)}>{lang==='en'?(c.name_en||c.name_ar):c.name_ar}</button>)}</div><label className="sort-select"><SlidersHorizontal size={16}/><select value={sortBy} onChange={e=>setSortBy(e.target.value)} aria-label={copy.sort}><option value="newest">{copy.newest}</option><option value="price-low">{copy.priceLow}</option><option value="price-high">{copy.priceHigh}</option></select></label></div>
       {!hasSupabaseConfig?<div className="empty"><Package/><h3>{copy.setupTitle}</h3><p>{copy.setupBody}</p></div>:productsLoading?<div className="product-skeleton-grid">{[0,1,2,3,4,5].map(i=><div className="product-skeleton" key={i}><i/><b/><span/></div>)}</div>:productsLoadError?<div className="catalog-load-error" role="alert"><Package/><h3>{lang==='ar'?'تعذّر تحميل المنتجات':'Products could not be loaded'}</h3><p>{lang==='ar'?'هذه مشكلة اتصال أو صلاحيات، وليست دليلاً على أن المتجر فارغ.':'This is a connection or access issue, not proof that the shop is empty.'}</p><button type="button" onClick={loadProducts}>{lang==='ar'?'إعادة المحاولة':'Try again'}</button></div>:filtered.length===0?<div className="empty empty-catalog"><span className="empty-ornament"><Sparkles size={23}/></span><span className="empty-catalog-kicker">{lang==='ar'?'مجموعة قطرة فن':'THE DROP OF ART COLLECTION'}</span><h3>{query||category!=='الكل'?copy.emptyFilter:copy.emptyTitle}</h3><p>{query||category!=='الكل'?copy.emptyFilterBody:copy.emptyBody}</p><small>{copy.emptyNote}</small>{!query&&category==='الكل'&&<><div className="empty-catalog-details"><span>{lang==='ar'?'قطع يدوية':'HANDMADE PIECES'}</span><i>✦</i><span>{lang==='ar'?'طلبات مخصصة':'CUSTOM REQUESTS'}</span><i>✦</i><span>{lang==='ar'?'صُنع في لبنان':'MADE IN LEBANON'}</span></div><a className="empty-catalog-cta" href={'https://wa.me/'+whatsapp+'?text='+encodeURIComponent(lang==='ar'?'مرحباً قطرة فن، أود الاستفسار عن القطع المتاحة حالياً.':'Hello Drop of Art, I would like to ask about currently available pieces.')} target="_blank" rel="noreferrer">{lang==='ar'?'استفسري عبر واتساب':'Ask us on WhatsApp'}<MessageCircle size={15}/></a></>}</div>:<div className="product-grid">{filtered.map((p,index)=><article className="product-card" data-reveal style={{'--reveal-delay':`${Math.min(index,8)*65}ms`}} key={p.id}><button type="button" className={'favorite-toggle'+(favoriteIds.includes(p.id)?' is-favorite':'')} onClick={()=>toggleFavorite(p.id)} aria-label={favoriteIds.includes(p.id)?(lang==='ar'?'إزالة من المفضلة':'Remove from favourites'):(lang==='ar'?'إضافة للمفضلة':'Add to favourites')}><Heart fill={favoriteIds.includes(p.id)?'currentColor':'none'}/></button><button className={`product-visual${soldOut(p)?' is-sold-out':''}`} onClick={()=>openProduct(p)} aria-label={copy.details}><span className="product-image-stack">{p.image_url?<><img className="product-image-primary" loading="lazy" decoding="async" src={p.image_url} onError={markImageUnavailable} alt={lang==='en'?(p.name_en||p.name_ar):p.name_ar}/>{p.product_images?.filter(i=>i.url!==p.image_url)[0]&&<img className="product-image-secondary" loading="lazy" decoding="async" src={p.product_images.filter(i=>i.url!==p.image_url)[0].url} alt="" aria-hidden="true"/>}</>:<div className="placeholder-art"><Sparkles/></div>}</span><span className="product-card-badges">{soldOut(p)&&<i className="product-badge sold-out-badge">{lang==='ar'?'نفدت الكمية':'Sold out'}</i>}{!soldOut(p)&&p.is_featured&&<i className="product-badge featured-badge">{lang==='ar'?'مختارة':'Featured'}</i>}{!soldOut(p)&&isNewProduct(p)&&<i className="product-badge new-badge">{lang==='ar'?'جديد':'New'}</i>}</span><span className="product-view-label">{copy.details}<ArrowUpLeft size={15}/></span></button><div className="product-meta"><div className="product-copy"><span className="product-category">{lang==='en'?(p.category_en||categoryText(p.category)):p.category}</span><button className="product-title" onClick={()=>openProduct(p)}>{lang==='en'?(p.name_en||p.name_ar):p.name_ar}</button><p>{lang==='en'?(p.description_en||p.description_ar):p.description_ar}</p></div><div className="product-price">{p.discount_price&&Number(p.discount_price)<Number(p.price)?<><b>{money(p.discount_price)}</b><del>{money(p.price)}</del></>:<b>{money(p.price)}</b>}</div><button className="quick-add" disabled={soldOut(p)} onClick={()=>addToCart(p)}>{soldOut(p)?(lang==='ar'?'غير متوفرة حالياً':'Currently unavailable'):<><Plus size={16}/>{copy.add}</>}</button></div></article>)}</div>}
     </section>
