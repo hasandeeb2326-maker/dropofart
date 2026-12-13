@@ -2016,3 +2016,26 @@ footer>p{color:#E2D2B9;font:italic 20px 'Cormorant Garamond','Tajawal',serif}
 .site[dir="rtl"] .luxury-hero .hero-vase-stage .vase-photo-front{right:2%!important;left:auto!important;bottom:2%;width:36%;height:52%;transform:rotate(4deg)}
 .site .cart-trigger{overflow:visible!important;isolation:auto!important}
 .site .cart-trigger i{position:absolute;top:-7px!important;right:-7px!important;z-index:5;min-width:19px;height:19px;padding:0 4px;border:2px solid #fffdf8;border-radius:999px;background:#68745b!important;color:#fff!important;display:grid;place-items:center;font-size:10px;font-style:normal;font-weight:800;line-height:1;box-shadow:0 2px 7px rgba(52,65,43,.2)}
+
+
+/* Jamrex-inspired storefront controls, styled for Drop of Art */
+.catalog-feature-tabs{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:20px 0 12px}
+.catalog-feature-tab{min-height:42px;padding:0 19px;border:1px solid #ded5c8;border-radius:999px;background:#fffdf9;color:#51483e;font:inherit;font-size:13px;font-weight:700;cursor:pointer;transition:background .22s,border-color .22s,color .22s,transform .22s}
+.catalog-feature-tab:hover{transform:translateY(-2px);border-color:#c6ad7a}
+.catalog-feature-tab.active{background:#51483e;border-color:#51483e;color:#fff}
+.catalog-filter-row{display:flex;align-items:end;gap:10px;flex-wrap:wrap;margin:0 0 18px;padding:15px;border:1px solid rgba(207,196,181,.65);border-radius:17px;background:rgba(255,253,249,.72)}
+.catalog-price-field{display:grid;gap:6px;min-width:112px;color:#786e62;font-size:11px;font-weight:700}
+.catalog-price-field input{width:120px;max-width:100%;height:39px;padding:0 11px;border:1px solid #ded5c8;border-radius:10px;background:#fff;color:#51483e;font:inherit;font-size:13px;outline:none}
+.catalog-price-field input:focus{border-color:#87917e;box-shadow:0 0 0 3px rgba(135,145,126,.15)}
+.catalog-availability,.catalog-clear-filters{min-height:39px;padding:0 14px;border:1px solid #ded5c8;border-radius:999px;background:#fff;color:#51483e;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.catalog-availability.active{background:#e9eee5;border-color:#87917e;color:#43513c}
+.catalog-clear-filters{border-color:transparent;background:transparent;color:#8b6f55;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:600px){
+ .catalog-feature-tabs{gap:7px;flex-wrap:nowrap;overflow-x:auto;padding:2px 1px 8px;scrollbar-width:none}
+ .catalog-feature-tabs::-webkit-scrollbar{display:none}
+ .catalog-feature-tab{flex:0 0 auto;min-height:39px;padding:0 15px;font-size:12px}
+ .catalog-filter-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px}
+ .catalog-price-field{min-width:0}
+ .catalog-price-field input{width:100%}
+ .catalog-availability,.catalog-clear-filters{grid-column:span 1;width:100%;padding-inline:8px;font-size:11px}
+}
