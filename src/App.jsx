@@ -625,7 +625,7 @@ export default function App(){
     }
   }
   if(admin)return <Suspense fallback={<main className="admin-login-page"><div className="admin-login-card"><span className="admin-kicker">DROP OF ART</span><h1>جارٍ فتح مساحة المالكة…</h1></div></main>}><AdminDashboard supabase={supabase} session={session} isOwner={isOwner} email={email} setEmail={setEmail} otpSent={otpSent} resetLogin={()=>{setOtpSent(false);setNotice('')}} notice={notice} setNotice={setNotice} busy={busy} setBusy={setBusy} signInWithGoogle={signInWithGoogle} signInWithEmail={signInWithEmail} verifyOwnerOtp={verifyOwnerOtp} signInWithPassword={signInWithPassword} setOwnerPassword={setOwnerPassword} needsPasswordSetup={Boolean(session?.user && session.user.user_metadata?.password_login_enabled !== true)} lang={lang} setLang={setLang} signOut={signOut} loadProducts={loadProducts} storePath={STORE_PATH}/></Suspense>;
-  return <div className={`site page-${page}`} dir={direction} lang={lang}>
+  return <div className={`site marketplace-storefront page-${page}`} dir={direction} lang={lang}>
     {introVisible&&<div className="doa-intro-loader" role="status" aria-label="DROP OF ART"><img src={BASE_PATH + '/drop-of-art-logo-v2.webp'} alt=""/><span>DROP OF ART</span><i/></div>}
     <span className="doa-cursor" aria-hidden="true"/>
     <a className="skip-link" href="#shop" onClick={e=>{e.preventDefault();goPage('shop')}}>{lang==='ar'?'تخطي إلى المتجر':'Skip to shop'}</a>
@@ -635,10 +635,18 @@ export default function App(){
       <a className="brand" href={STORE_PATH} onClick={e=>{e.preventDefault();goStore()}} aria-label="Drop of Art">
         <img className="brand-logo" src={BASE_PATH + '/drop-of-art-logo-v2.webp'} alt="قطرة فن DROP OF ART by Hadeel"/>
       </a>
+      <label className="market-header-search">
+        <Search size={18}/>
+        <input value={query} onChange={e=>setQuery(e.target.value)} onKeyDown={e=>{if(e.key==='Enter')goPage('shop')}} placeholder={lang==='ar'?'ابحثي عن قطعة أو هدية…':'Search pieces and gifts…'} aria-label={lang==='ar'?'البحث عن المنتجات':'Search products'}/>
+        <kbd>⌕</kbd>
+      </label>
       <nav className={menuOpen?'nav open':'nav'} aria-label={lang==='ar'?'التنقل الرئيسي':'Main navigation'}>
         <a href="#home" aria-current={page==='home'?'page':undefined} onClick={e=>{e.preventDefault();goPage('home')}}>{lang==='ar'?'الرئيسية':'Home'}</a>
         <a href="#shop" aria-current={page==='shop'?'page':undefined} onClick={e=>{e.preventDefault();goPage('shop')}}>{copy.shop}</a>
         <a href="#contact" aria-current={page==='contact'?'page':undefined} onClick={e=>{e.preventDefault();goPage('contact')}}>{copy.contact}</a>
+        <button type="button" onClick={()=>{setCatalogMode('featured');goPage('shop')}}>{lang==='ar'?'مختاراتنا':'Featured'}</button>
+        <button type="button" onClick={()=>{setCatalogMode('new');goPage('shop')}}>{lang==='ar'?'وصل حديثاً':'New arrivals'}</button>
+        <button type="button" onClick={()=>{setCatalogMode('offers');goPage('shop')}}>{lang==='ar'?'العروض':'Offers'}</button>
         <button type="button" className="nav-track-order" onClick={()=>{setTrackOrderOpen(true);setMenuOpen(false);setTrackingResult(null);setTrackingError('');}}>{lang==='ar'?'تتبّع طلبك':'Track order'}</button>
       </nav>
       <div className="head-actions">
@@ -647,6 +655,11 @@ export default function App(){
          <button type="button" className="icon-btn cart-trigger" onClick={()=>setCartOpen(true)} aria-label={copy.cart + ' (' + cart.reduce((n,p)=>n+p.qty,0) + ')'}><ShoppingBag aria-hidden="true"/><span className="cart-trigger-label">{lang==='ar'?'السلة':'Bag'}</span><i aria-live="polite" aria-atomic="true">{cart.reduce((n,p)=>n+p.qty,0)}</i></button>
       </div>
     </header>
+    <nav className="market-category-nav" aria-label={lang==='ar'?'تصفّح المجموعات':'Browse collections'}>
+      <button type="button" className={category==='الكل'?'is-active':''} onClick={()=>{setCategory('الكل');setCatalogMode('all');goPage('shop')}}>{lang==='ar'?'كل القطع':'All pieces'}</button>
+      {categories.slice(0,8).map(c=><button type="button" key={c.id} className={category===c.name_ar?'is-active':''} onClick={()=>{setCategory(c.name_ar);setCatalogMode('all');setShowFavorites(false);goPage('shop')}}>{lang==='en'?(c.name_en||c.name_ar):c.name_ar}</button>)}
+      <button type="button" onClick={()=>{setTrackOrderOpen(true);setTrackingResult(null);setTrackingError('')}}>{lang==='ar'?'تتبّع طلب':'Track order'}</button>
+    </nav>
 
     {cart.length>0&&<button type="button" className="mobile-cart-reopen" onClick={()=>setCartOpen(true)} aria-label={copy.cartTitle+' ('+cart.reduce((n,p)=>n+p.qty,0)+')'}><ShoppingBag aria-hidden="true"/><span>{lang==='ar'?'السلة':'Bag'}</span><b>{cart.reduce((n,p)=>n+p.qty,0)}</b></button>}
 
@@ -745,6 +758,30 @@ export default function App(){
         <div className="latest-arrival-info"><small>{lang==='en'?(p.category_en||'Handmade art'):(p.category||'فن يدوي')}</small><button type="button" onClick={()=>openProduct(p)}>{lang==='en'?(p.name_en||p.name_ar):p.name_ar}</button><b>{money(priceFor(p))}</b><button type="button" className="latest-arrival-add" disabled={soldOut(p)} onClick={()=>addToCart(p)}>{soldOut(p)?(lang==='ar'?'غير متوفرة حالياً':'Unavailable'):(lang==='ar'?'إضافة إلى السلة':'Add to bag')}</button></div>
       </article>)}</div>
     </section>}
+    {categories.filter(c=>products.some(p=>p.category===c.name_ar&&!soldOut(p))).slice(0,3).map((c,index)=>{
+      const groupProducts=products.filter(p=>p.category===c.name_ar&&!soldOut(p)).slice(0,4);
+      return <section className="market-collection-section" key={c.id} data-reveal>
+        <div className="market-collection-heading">
+          <div><span className="eyebrow">{lang==='ar'?'تصفّحي حسب المجموعة':'SHOP THE COLLECTION'} · 0{index+1}</span><h2>{lang==='en'?(c.name_en||c.name_ar):c.name_ar}</h2><p>{lang==='ar'?'قطع مختارة من هذه المجموعة، أضيفت من لوحة قطرة فن.':'Real pieces from this collection, published by Drop of Art.'}</p></div>
+          <button type="button" onClick={()=>{setCategory(c.name_ar);setCatalogMode('all');goPage('shop')}}>{lang==='ar'?'عرض المجموعة':'View collection'} <ArrowLeft size={16}/></button>
+        </div>
+        <div className="market-collection-products">
+          {groupProducts.map(p=><article className="market-mini-product" key={p.id}>
+            <button type="button" className="market-mini-image" onClick={()=>openProduct(p)} aria-label={copy.details}>
+              {p.image_url?<img src={p.image_url} alt={lang==='en'?(p.name_en||p.name_ar):p.name_ar} loading="lazy" onError={markImageUnavailable}/>:<span><Sparkles/></span>}
+              {p.discount_price&&Number(p.discount_price)<Number(p.price)&&<i>{lang==='ar'?'عرض':'Sale'}</i>}
+            </button>
+            <div className="market-mini-info">
+              <small>{lang==='en'?(c.name_en||c.name_ar):c.name_ar}</small>
+              <button type="button" className="market-mini-title" onClick={()=>openProduct(p)}>{lang==='en'?(p.name_en||p.name_ar):p.name_ar}</button>
+              <div className="market-mini-price">{p.discount_price&&Number(p.discount_price)<Number(p.price)?<><b>{money(p.discount_price)}</b><del>{money(p.price)}</del></>:<b>{money(p.price)}</b>}</div>
+              <button type="button" className="market-mini-add" onClick={()=>((Array.isArray(p.color_options)&&p.color_options.length>0)||p.allow_personalization)?openProduct(p):addToCart(p)}>{((Array.isArray(p.color_options)&&p.color_options.length>0)||p.allow_personalization)?(lang==='ar'?'اختاري الخيارات':'Choose options'):(lang==='ar'?'أضيفي للسلة':'Add to bag')}</button>
+            </div>
+          </article>)}
+        </div>
+      </section>;
+    })}
+
     <section className="brand-intro" id="brand-intro" data-reveal>
       <div className="brand-intro-kicker"><span>01 / {lang==='ar'?'الحكاية':'THE STORY'}</span><i>✦</i><span>{lang==='ar'?'قطرة فن':'DROP OF ART'}</span></div>
       <div className="brand-intro-main">
