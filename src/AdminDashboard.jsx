@@ -149,6 +149,10 @@ function readableAdminNotice(value) {
 export default function AdminDashboard({ supabase, session, isOwner, email, setEmail, otpSent, resetLogin, notice, setNotice, busy, setBusy, signInWithGoogle, signInWithEmail, verifyOwnerOtp, signInWithPassword, setOwnerPassword, needsPasswordSetup, lang = 'ar', setLang, signOut, loadProducts, storePath = '/' }) {
   const en = lang === 'en';
   const tx = (ar, english) => en ? english : ar;
+  const [section, setSection] = useState('overview');
+  const [ownerOtp, setOwnerOtp] = useState('');
+  const [mobileNav, setMobileNav] = useState(false);
+  const [adminProducts, setAdminProducts] = useState([]);
   const productNameSuggestions = [...new Set(adminProducts.map(product => product.name_ar).filter(Boolean))];
   const productNameEnSuggestions = [...new Set(adminProducts.map(product => product.name_en).filter(Boolean))];
   const materialSuggestionsAr = [...new Set([...adminProducts.map(product => product.material_ar), 'جبس', 'ريزن', 'كونكريت', 'إيبوكسي', 'خشب', 'زجاج', 'شموع'].filter(Boolean))];
@@ -156,10 +160,6 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
   const dimensionSuggestions = [...new Set(adminProducts.map(product => product.dimensions_ar).filter(Boolean))];
   const productionSuggestions = [...new Set(adminProducts.map(product => product.production_time_ar).filter(Boolean))];
   const colorSuggestions = [...new Set([...adminProducts.flatMap(product => Array.isArray(product.color_options) ? product.color_options : String(product.color_options || '').split(',')), 'عاجي', 'بيج', 'زيتي', 'ذهبي'].map(value => String(value || '').trim()).filter(Boolean))];
-  const [section, setSection] = useState('overview');
-  const [ownerOtp, setOwnerOtp] = useState('');
-  const [mobileNav, setMobileNav] = useState(false);
-  const [adminProducts, setAdminProducts] = useState([]);
   const [selectedFiles, setSelectedFiles] = useState([]);
   const [bulkGroups, setBulkGroups] = useState([]);
   const [bulkPreviewMap, setBulkPreviewMap] = useState({});
