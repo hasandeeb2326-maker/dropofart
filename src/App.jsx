@@ -393,7 +393,7 @@ export default function App(){
       setNotice('');
     }catch(error){
       const message=String(error?.message||'');
-      if(/invalid login credentials/i.test(message)) setNotice('كلمة المرور غير مفعّلة لهذا الحساب بعد أو أنها غير مطابقة. فحصنا الحساب وتبيّن أنه لا يملك كلمة مرور محفوظة؛ يلزم إكمال تفعيل البريد أولاً.');
+      if(/invalid login credentials/i.test(message)) setNotice('تعذّر الدخول. قد تكون كلمة المرور غير صحيحة، أو لم يتم تعيين كلمة مرور لهذا الحساب بعد. إذا كانت هذه أول مرة، يجب تعيينها من جلسة مالكة موثّقة قبل استخدام الدخول بكلمة المرور.');
       else if(/email not confirmed/i.test(message)) setNotice('البريد الإلكتروني غير مؤكّد بعد. استخدمي تفعيل الحساب عبر البريد أولاً.');
       else setNotice('تعذّر تسجيل الدخول: '+(message||'تحققي من الاتصال وحاولي مجدداً.'));
     }finally{setBusy(false);}
