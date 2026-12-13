@@ -976,15 +976,39 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
 
   async function saveOwnerEmail(e) {
     e.preventDefault();
-    const nextEmail=ownerEmailDraft.trim().toLowerCase();
-    const currentEmail=String(session?.user?.email||'').trim().toLowerCase();
-    if(!session?.user||!isOwner){setNotice('يجب تسجيل الدخول بحساب المالكة أولاً.');return;}
-    if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(nextEmail)){setNotice('أدخلي بريداً إلكترونياً صحيحاً.');return;}
-    if(nextEmail===currentEmail){setNotice('هذا هو البريد الحالي بالفعل.');return;}
-    setBusy(true);setNotice('');
-    const {error}=await supabase.auth.updateUser({email:nextEmail});
-    setBusy(false);
-    setNotice(error?'تعذّر طلب تغيير البريد: '+error.message:'تم إرسال طلب تغيير البريد. افتحي رسالة التأكيد المرسلة إلى البريد الجديد، وقد يطلب Supabase تأكيد البريد الحالي أيضاً. يبقى البريد القديم فعالاً حتى اكتمال التأكيد.');
+    const nextEmail = String(ownerEmailDraft || '').trim().toLowerCase();
+    const currentEmail = String(session?.user?.email || '').trim().toLowerCase();
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+    if (!session?.user || !isOwner) {
+      setNotice('يجب تسجيل الدخول بحساب المالكة أولاً.');
+      return;
+    }
+    if (!emailPattern.test(nextEmail)) {
+      setNotice('أدخلي بريداً إلكترونياً صحيحاً، مثل name@example.com.');
+      return;
+    }
+    if (nextEmail === currentEmail) {
+      setNotice('هذا هو البريد الحالي بالفعل.');
+      return;
+    }
+
+    setBusy(true);
+    setNotice('');
+    try {
+      const { error } = await supabase.auth.updateUser({ email: nextEmail });
+      if (error) throw error;
+      setNotice('تم إرسال طلب تغيير البريد. افتحي رسالة التأكيد المرسلة إلى البريد الجديد، وقد يطلب Supabase تأكيد البريد الحالي أيضاً. يبقى البريد القديم فعالاً حتى اكتمال التأكيد.');
+    } catch (error) {
+      const message = String(error?.message || '');
+      if (/already registered|already been registered|user already exists/i.test(message)) {
+        setNotice('هذا البريد مستخدم مسبقاً في حساب آخر. جرّبي بريداً مختلفاً.');
+      } else {
+        setNotice('تعذّر طلب تغيير البريد: ' + (message || 'تحققي من الاتصال وحاولي مجدداً.'));
+      }
+    } finally {
+      setBusy(false);
+    }
   }
 
   async function saveOwnerPassword(e) {
@@ -1429,7 +1453,7 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
             <div className="admin-panel-head"><div><h2><LockKeyhole size={18}/> {tx("أمان حساب المالكة","Owner account security")}</h2><p>{tx("حدّثي البريد أو كلمة المرور من داخل الجلسة الآمنة.","Update the owner email or password from this secure signed-in session.")}</p></div></div>
             <form className="admin-account-form" onSubmit={saveOwnerEmail}>
               <label>{tx("البريد الحالي","Current email")}<input type="email" value={session?.user?.email||''} readOnly dir="ltr"/></label>
-              <label>{tx("البريد الجديد","New email address")}<input type="email" required value={ownerEmailDraft} onChange={e=>setOwnerEmailDraft(e.target.value)} placeholder="name@example.com" dir="ltr" autoComplete="email"/></label>
+              <label>{tx("البريد الجديد","New email address")}<input type="email" required value={ownerEmailDraft} onChange={e=>setOwnerEmailDraft(e.target.value)} placeholder="name@example.com" dir="ltr" autoComplete="email" autoCapitalize="none" spellCheck={false}/></label>
               <button className="admin-primary" type="submit" disabled={busy}>{tx("طلب تغيير البريد","Request email change")}</button>
             </form>
             <form className="admin-account-form" onSubmit={saveOwnerPassword}>
