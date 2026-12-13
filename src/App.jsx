@@ -670,13 +670,13 @@ export default function App(){
     <section className="craft-marquee" aria-label={lang==='ar'?'قطرة فن، صناعة يدوية في لبنان':'Drop of Art, handmade in Lebanon'} data-reveal>
       <div className="craft-marquee-track" dir="ltr">
         <span className="craft-marquee-set">
-          <b className="craft-marquee-brand">DropofArt</b><i aria-hidden="true">✦</i>
+          <b className="craft-marquee-brand">Drop of Art</b><i aria-hidden="true">✦</i>
           <b>{lang==='ar'?'صُنع بحب في لبنان':'Handmade in Lebanon'}</b><i aria-hidden="true">✦</i>
           <b>{lang==='ar'?'لكل قطعة حكاية':'Every piece has a story'}</b><i aria-hidden="true">✦</i>
           <b>{lang==='ar'?'تفاصيل فنية مخصصة':'Artful details, made personal'}</b><i aria-hidden="true">✦</i>
         </span>
         <span className="craft-marquee-set" aria-hidden="true">
-          <b className="craft-marquee-brand">DropofArt</b><i>✦</i>
+          <b className="craft-marquee-brand">Drop of Art</b><i>✦</i>
           <b>{lang==='ar'?'صُنع بحب في لبنان':'Handmade in Lebanon'}</b><i>✦</i>
           <b>{lang==='ar'?'لكل قطعة حكاية':'Every piece has a story'}</b><i>✦</i>
           <b>{lang==='ar'?'تفاصيل فنية مخصصة':'Artful details, made personal'}</b><i>✦</i>
