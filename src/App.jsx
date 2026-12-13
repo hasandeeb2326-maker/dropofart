@@ -83,6 +83,12 @@ export default function App(){
   const [cartOpen,setCartOpen]=useState(false);
   const [reviewsExpanded,setReviewsExpanded]=useState(false);
   const [checkoutOpen,setCheckoutOpen]=useState(false);
+  const [trackOrderOpen,setTrackOrderOpen]=useState(false);
+  const [trackingNumber,setTrackingNumber]=useState('');
+  const [trackingPhone,setTrackingPhone]=useState('');
+  const [trackingBusy,setTrackingBusy]=useState(false);
+  const [trackingResult,setTrackingResult]=useState(null);
+  const [trackingError,setTrackingError]=useState('');
   const [placingOrder,setPlacingOrder]=useState(false);
   const [checkoutPayment,setCheckoutPayment]=useState('cash_on_delivery');
   const [customer,setCustomer]=useState({name:'',phone:'',city:'',address:'',notes:''});
@@ -443,6 +449,30 @@ export default function App(){
     setCartOpen(true);
     setNotice(copy.added);
   }
+  async function lookupOrder(e){
+    e.preventDefault();
+    if(!supabase||trackingBusy)return;
+    setTrackingBusy(true);setTrackingError('');setTrackingResult(null);
+    try{
+      const {data,error}=await supabase.rpc('track_store_order',{p_order_number:trackingNumber.trim(),p_phone:trackingPhone.trim()});
+      if(error)throw error;
+      if(!data){setTrackingError(lang==='ar'?'لم نعثر على طلب بهذه البيانات. تأكدي من رقم الطلب ورقم الهاتف.':'No order matched those details. Check the order number and phone number.');return;}
+      setTrackingResult(data);
+    }catch(error){
+      setTrackingError(lang==='ar'?'تعذّر جلب حالة الطلب حالياً. حاولي مجدداً أو تواصلي معنا عبر واتساب.':'We could not retrieve the order right now. Try again or contact us on WhatsApp.');
+    }finally{setTrackingBusy(false);}
+  }
+  const orderStatusLabel=status=>{
+    const labels={
+      new:lang==='ar'?'طلب جديد':'New order',
+      confirmed:lang==='ar'?'تم التأكيد':'Confirmed',
+      preparing:lang==='ar'?'قيد التجهيز':'Preparing',
+      shipped:lang==='ar'?'تم الشحن':'Shipped',
+      completed:lang==='ar'?'مكتمل':'Completed',
+      cancelled:lang==='ar'?'ملغي':'Cancelled'
+    };
+    return labels[String(status||'').toLowerCase()]||String(status||'');
+  };
   function openProduct(product){setSelectedProduct(product);setSelectedImage(product.product_images?.find(i=>i.is_main)?.url||product.image_url||product.product_images?.[0]?.url||'');setPersonalization('');setSelectedColor('');setSelectedQty(1);setImageZoomed(false);}
   const isNewProduct=p=>p.created_at&&(Date.now()-new Date(p.created_at).getTime())<14*24*60*60*1000;
   function toggleFavorite(productId){setFavoriteIds(ids=>ids.includes(productId)?ids.filter(id=>id!==productId):[...ids,productId]);}
@@ -609,6 +639,7 @@ export default function App(){
         <a href="#home" aria-current={page==='home'?'page':undefined} onClick={e=>{e.preventDefault();goPage('home')}}>{lang==='ar'?'الرئيسية':'Home'}</a>
         <a href="#shop" aria-current={page==='shop'?'page':undefined} onClick={e=>{e.preventDefault();goPage('shop')}}>{copy.shop}</a>
         <a href="#contact" aria-current={page==='contact'?'page':undefined} onClick={e=>{e.preventDefault();goPage('contact')}}>{copy.contact}</a>
+        <button type="button" className="nav-track-order" onClick={()=>{setTrackOrderOpen(true);setMenuOpen(false);setTrackingResult(null);setTrackingError('');}}>{lang==='ar'?'تتبّع طلبك':'Track order'}</button>
       </nav>
       <div className="head-actions">
         <button className="language-toggle" onClick={()=>setLang(lang==='ar'?'en':'ar')} aria-label={copy.switchLanguage}>{lang==='ar'?'EN':'عربي'}</button>
@@ -902,6 +933,25 @@ export default function App(){
         <span>{copy.chatNow}</span>
       </a>
 
+    {trackOrderOpen&&<div className="product-modal-backdrop track-order-backdrop" onClick={()=>setTrackOrderOpen(false)}><section className="track-order-modal" role="dialog" aria-modal="true" aria-labelledby="track-order-title" dir={direction} onClick={e=>e.stopPropagation()}>
+      <button type="button" className="product-modal-close" onClick={()=>setTrackOrderOpen(false)} aria-label={copy.close}><X/></button>
+      <span className="eyebrow">{lang==='ar'?'متابعة طلبات قطرة فن':'DROP OF ART ORDER CARE'}</span>
+      <h2 id="track-order-title">{lang==='ar'?'تتبّعي حالة طلبك':'Track your order'}</h2>
+      <p>{lang==='ar'?'أدخلي رقم الطلب ورقم الهاتف المستخدم عند إرساله.':'Enter the order number and the phone number used at checkout.'}</p>
+      <form className="track-order-form" onSubmit={lookupOrder}>
+        <label>{lang==='ar'?'رقم الطلب':'Order number'}<input required value={trackingNumber} onChange={e=>setTrackingNumber(e.target.value)} placeholder={lang==='ar'?'مثال: DOA-0001':'e.g. DOA-0001'}/></label>
+        <label>{lang==='ar'?'رقم الهاتف':'Phone number'}<input required type="tel" inputMode="tel" value={trackingPhone} onChange={e=>setTrackingPhone(e.target.value)} placeholder="+961…"/></label>
+        <button className="primary wide" disabled={trackingBusy}>{trackingBusy?(lang==='ar'?'جارٍ البحث…':'Checking…'):(lang==='ar'?'عرض حالة الطلب':'Check order status')}</button>
+      </form>
+      {trackingError&&<p className="track-order-error" role="alert">{trackingError}</p>}
+      {trackingResult&&<div className="track-order-result" role="status">
+        <div><span>{lang==='ar'?'رقم الطلب':'Order number'}</span><b dir="ltr">{trackingResult.order_number}</b></div>
+        <div><span>{lang==='ar'?'الحالة الحالية':'Current status'}</span><b>{orderStatusLabel(trackingResult.status)}</b></div>
+        <div><span>{lang==='ar'?'تاريخ الطلب':'Order date'}</span><b>{new Date(trackingResult.created_at).toLocaleDateString(lang==='ar'?'ar-LB':'en-US')}</b></div>
+        <div><span>{lang==='ar'?'الإجمالي':'Total'}</span><b>{money(trackingResult.total)} {trackingResult.currency||'USD'}</b></div>
+      </div>}
+      <small>{lang==='ar'?'تُستخدم بياناتك فقط للتحقق من الطلب وعرض حالته، ولا نعرض العنوان أو تفاصيل التواصل.':'Your details are used only to verify the order. Addresses and private contact details are never displayed.'}</small>
+    </section></div>}
     {selectedProduct&&<div className="product-modal-backdrop" onClick={()=>setSelectedProduct(null)}><section className="product-modal" role="dialog" aria-modal="true" aria-label={copy.details} dir={direction} onClick={e=>e.stopPropagation()}><button className="product-modal-close" onClick={()=>setSelectedProduct(null)} aria-label={copy.close}><X/></button><div className="product-modal-gallery"><div className={`product-modal-main${imageZoomed?' is-zoomed':''}`} onClick={()=>setImageZoomed(v=>!v)} onTouchStart={e=>{e.currentTarget.dataset.touchX=String(e.touches[0].clientX);}} onTouchEnd={e=>{const start=Number(e.currentTarget.dataset.touchX||0);const delta=e.changedTouches[0].clientX-start;const imgs=selectedProduct.product_images||[];if(Math.abs(delta)>45&&imgs.length>1){const current=Math.max(0,imgs.findIndex(i=>i.url===selectedImage));const next=(current+(delta<0?1:-1)+imgs.length)%imgs.length;setSelectedImage(imgs[next].url);setImageZoomed(false);}}}>{selectedImage?<img src={selectedImage} onError={markImageUnavailable} alt={lang==='en'?(selectedProduct.name_en||selectedProduct.name_ar):selectedProduct.name_ar}/>:<div className="placeholder-art"><ImageIcon/></div>}</div>{selectedProduct.product_images?.length>1&&<div className="product-thumbs">{selectedProduct.product_images.map((image,index)=><button key={image.id||image.url} className={selectedImage===image.url?'active':''} onClick={()=>setSelectedImage(image.url)} aria-label={`${copy.productImages} ${index+1}`}><img src={image.url} onError={markImageUnavailable} alt=""/></button>)}</div>}</div><div className="product-modal-info"><span className="eyebrow">{lang==='en'?(selectedProduct.category_en||categoryText(selectedProduct.category)):selectedProduct.category}</span><h2>{lang==='en'?(selectedProduct.name_en||selectedProduct.name_ar):selectedProduct.name_ar}</h2><div className="product-modal-price">{selectedProduct.discount_price&&Number(selectedProduct.discount_price)<Number(selectedProduct.price)?<><b>{money(selectedProduct.discount_price)}</b><del>{money(selectedProduct.price)}</del></>:<b>{money(selectedProduct.price)}</b>}</div><p className="product-modal-description">{lang==='en'?(selectedProduct.description_en||selectedProduct.description_ar):selectedProduct.description_ar}</p><div className={`product-availability${soldOut(selectedProduct)?' is-unavailable':''}`}><span className="availability-dot"></span>{soldOut(selectedProduct)?(lang==='ar'?'نفدت الكمية حالياً':'Currently sold out'):(lang==='ar'?`متوفر: ${selectedProduct.stock_quantity} قطعة`:`In stock: ${selectedProduct.stock_quantity}`)}</div><div className="product-detail-specs">{(lang==='ar'?[['الخامة',selectedProduct.material_ar],['الحجم',selectedProduct.dimensions_ar],['العناية',selectedProduct.care_ar],['تفاصيل الصناعة',selectedProduct.handmade_note_ar],['مدة التجهيز',selectedProduct.production_time_ar]]:[['Material',selectedProduct.material_en||selectedProduct.material_ar],['Size',selectedProduct.dimensions_en||selectedProduct.dimensions_ar],['Care',selectedProduct.care_en||selectedProduct.care_ar],['Handmade note',selectedProduct.handmade_note_en||selectedProduct.handmade_note_ar],['Preparation time',selectedProduct.production_time_en||selectedProduct.production_time_ar]]).filter(item=>item[1]).map(([label,value])=><div className="product-spec-row" key={label}><b>{label}</b><span>{value}</span></div>)}</div>{Array.isArray(selectedProduct.color_options)&&selectedProduct.color_options.length>0&&<label className="personalization-field">{lang==='ar'?'اختاري اللون':'Choose a colour'}<select value={selectedColor} onChange={e=>setSelectedColor(e.target.value)}><option value="">{lang==='ar'?'اختياري':'Optional'}</option>{selectedProduct.color_options.map(color=><option key={color} value={color}>{color}</option>)}</select></label>}{selectedProduct.allow_personalization&&<label className="personalization-field">{selectedProduct.personalization_label||copy.personalize}<textarea rows="3" value={personalization} onChange={e=>setPersonalization(e.target.value)} placeholder={copy.personalizeHint}/></label>}<div className="product-quantity-control"><span>{lang==='ar'?'الكمية':'Quantity'}</span><div><button type="button" disabled={selectedQty<=1||soldOut(selectedProduct)} onClick={()=>setSelectedQty(q=>Math.max(1,q-1))} aria-label={lang==='ar'?'تقليل الكمية':'Decrease quantity'}>−</button><b>{selectedQty}</b><button type="button" disabled={soldOut(selectedProduct)||selectedQty>=Number(selectedProduct.stock_quantity)} onClick={()=>setSelectedQty(q=>Math.min(Number(selectedProduct.stock_quantity)||1,q+1))} aria-label={lang==='ar'?'زيادة الكمية':'Increase quantity'}>+</button></div></div><button className="primary wide product-modal-add" disabled={soldOut(selectedProduct)} onClick={()=>addToCart(selectedProduct,[selectedColor,personalization].filter(Boolean).join(' · '),selectedQty)}><ShoppingBag size={18}/>{soldOut(selectedProduct)?(lang==='ar'?'نفدت الكمية':'Sold out'):copy.addToBag}</button><button type="button" className="product-favorite-modal" onClick={()=>toggleFavorite(selectedProduct.id)}><Heart size={17} fill={favoriteIds.includes(selectedProduct.id)?'currentColor':'none'}/>{favoriteIds.includes(selectedProduct.id)?(lang==='ar'?'إزالة من المفضلة':'Remove from favourites'):(lang==='ar'?'أضيفي للمفضلة':'Save to favourites')}</button><button type="button" className="product-whatsapp-ask" onClick={()=>askAboutProduct(selectedProduct)}><MessageCircle size={17}/>{lang==='ar'?'اسألي عن المنتج عبر واتساب':'Ask about this piece on WhatsApp'}</button><button type="button" className="product-share-button" onClick={()=>{const shareUrl=window.location.href.split('#')[0]+`#product-${selectedProduct.id}`;if(navigator.share)navigator.share({title:lang==='ar'?selectedProduct.name_ar:(selectedProduct.name_en||selectedProduct.name_ar),text:lang==='ar'?'اكتشفي هذه القطعة من قطرة فن':'Discover this handmade piece from Drop of Art',url:shareUrl}).catch(()=>{});else{navigator.clipboard?.writeText(shareUrl);setNotice(lang==='ar'?'تم نسخ رابط القطعة':'Product link copied');}}}>{lang==='ar'?'مشاركة القطعة':'Share this piece'}</button><p className="product-modal-note">{copy.handmade} · {copy.whatsapp}</p><p className="product-modal-confirmation">{lang==='ar'?'يُؤكَّد توفر القطعة وإمكانية تخصيصها مع المالكة قبل اعتماد الطلب.':'Availability and customization are confirmed with the owner before the order is accepted.'}</p>{products.filter(p=>p.id!==selectedProduct.id&&p.category===selectedProduct.category&&!soldOut(p)).slice(0,4).length>0&&<div className="related-products"><b>{lang==='ar'?'قد تعجبك أيضاً':'You may also like'}</b><div>{products.filter(p=>p.id!==selectedProduct.id&&p.category===selectedProduct.category&&!soldOut(p)).slice(0,4).map(p=><button type="button" key={p.id} onClick={()=>openProduct(p)}><img src={p.image_url||''} onError={markImageUnavailable} alt="" loading="lazy"/><span>{lang==='en'?(p.name_en||p.name_ar):p.name_ar}</span></button>)}</div></div>}</div></section></div>}
   {cartOpen&&<div className="drawer-backdrop" onClick={()=>setCartOpen(false)}><aside className="cart-drawer" role="dialog" aria-modal="true" aria-label={copy.cartTitle} dir={direction} onClick={e=>e.stopPropagation()}>
       <div className="drawer-head"><h2>{copy.cartTitle}</h2><button className="icon-btn" onClick={()=>setCartOpen(false)} aria-label={copy.close}><X/></button></div>
