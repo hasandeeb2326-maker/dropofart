@@ -1,0 +1,33 @@
+name: Storefront build validation
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'index.html'
+      - 'vite.config.js'
+  push:
+    branches: [feature/jamrex-style-full-storefront]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm install
+      - run: npm run build -- --base=/dropofart/
+      - name: Verify production assets
+        run: |
+          test -s dist/index.html
+          grep -q '/dropofart/assets/' dist/index.html
+          test -s dist/config.js
