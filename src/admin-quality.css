@@ -343,3 +343,114 @@
     z-index:100!important;
   }
 }
+
+
+/* Settings and owner account — clearer hierarchy and mobile-friendly forms */
+.admin-app .admin-settings-form,
+.admin-app .admin-account-panel,
+.admin-app .admin-owner-invite-panel,
+.admin-app .admin-backup-panel {
+  border:1px solid var(--admin-line);
+  border-radius:16px;
+  background:var(--admin-paper);
+  padding:clamp(18px,2.8vw,28px);
+  margin-bottom:18px;
+}
+.admin-app .admin-settings-form {
+  display:grid;
+  gap:18px;
+}
+.admin-app .admin-settings-form .admin-panel-head,
+.admin-app .admin-account-panel .admin-panel-head,
+.admin-app .admin-owner-invite-panel .admin-panel-head,
+.admin-app .admin-backup-panel .admin-panel-head {
+  margin:0;
+}
+.admin-app .admin-account-form {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  align-items:end;
+  gap:14px;
+  margin-top:18px;
+  padding-top:18px;
+  border-top:1px solid var(--admin-line);
+}
+.admin-app .admin-account-form label {
+  display:block;
+  min-width:0;
+  margin:0;
+  color:#655b4f;
+  font-size:12px;
+  font-weight:800;
+}
+.admin-app .admin-account-form input {
+  display:block;
+  width:100%;
+  min-height:46px;
+  margin-top:8px;
+  padding:10px 13px;
+  border:1px solid #e3dbcf;
+  border-radius:10px;
+  background:#fff;
+  color:var(--admin-ink);
+  direction:ltr;
+  text-align:left;
+}
+.admin-app .admin-account-form input:focus {
+  border-color:var(--admin-olive);
+  outline:0;
+  box-shadow:0 0 0 3px rgba(104,116,91,.12);
+}
+.admin-app .admin-account-form button {
+  grid-column:1/-1;
+  justify-self:start;
+}
+.admin-app .admin-account-help,
+.admin-app .admin-image-help {
+  color:var(--admin-muted);
+  font-size:12px;
+  line-height:1.9;
+}
+.admin-app .admin-owner-invite-address {
+  display:inline-flex;
+  max-width:100%;
+  margin:14px 0 4px;
+  padding:10px 14px;
+  border:1px solid #e7dfd3;
+  border-radius:10px;
+  background:#f8f5ef;
+  color:#51483e;
+  overflow-wrap:anywhere;
+}
+.admin-app .admin-security-note {
+  display:flex;
+  align-items:flex-start;
+  gap:13px;
+  padding:17px 19px;
+  border:1px solid #dfe7d9;
+  border-radius:14px;
+  background:#f4f7f0;
+  color:#59664f;
+}
+.admin-app .admin-security-note p {
+  margin:5px 0 0;
+  color:#78816f;
+  font-size:12px;
+  line-height:1.8;
+}
+@media(max-width:760px) {
+  .admin-app .admin-account-form {
+    grid-template-columns:minmax(0,1fr);
+  }
+  .admin-app .admin-account-form button {
+    width:100%;
+    justify-self:stretch;
+  }
+  .admin-app .admin-settings-form,
+  .admin-app .admin-account-panel,
+  .admin-app .admin-owner-invite-panel,
+  .admin-app .admin-backup-panel {
+    padding:17px;
+    border-radius:13px;
+  }
+}
