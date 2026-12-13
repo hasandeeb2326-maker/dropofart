@@ -581,7 +581,7 @@ export default function App(){
   return <div className={`site page-${page}`} dir={direction} lang={lang}>
     {introVisible&&<div className="doa-intro-loader" role="status" aria-label="DROP OF ART"><img src={BASE_PATH + '/drop-of-art-logo-v2.webp'} alt=""/><span>DROP OF ART</span><i/></div>}
     <span className="doa-cursor" aria-hidden="true"/>
-    <a className="skip-link" href="#shop">{lang==='ar'?'تخطي إلى المتجر':'Skip to shop'}</a>
+    <a className="skip-link" href="#shop" onClick={e=>{e.preventDefault();goPage('shop')}}>{lang==='ar'?'تخطي إلى المتجر':'Skip to shop'}</a>
     <div className="announcement"><span>{copy.top}</span><i>✦</i><span>{copy.top2}</span></div>
     <header className={headerScrolled?"header is-scrolled":"header"}>
       <button className="icon-btn mobile-menu" onClick={()=>setMenuOpen(!menuOpen)} aria-label={copy.menu} aria-expanded={menuOpen}>{menuOpen?<X size={20}/>:<img className="mobile-menu-logo" src={BASE_PATH + '/drop-of-art-logo-v2.webp'} alt="" aria-hidden="true"/>}</button>
