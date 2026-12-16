@@ -305,3 +305,30 @@
   .marketplace-storefront .collections-page-card-info>button{width:32px;height:32px;flex-basis:32px}
   .marketplace-storefront .collections-page-discover{opacity:1;transform:none;inset-inline:8px;bottom:8px;padding:9px 10px;font-size:10px}
 }
+
+
+/* Mobile cart shortcut — keep the basket reachable without competing with WhatsApp. */
+.marketplace-storefront .mobile-cart-reopen{display:none}
+@media(max-width:760px){
+  .marketplace-storefront .mobile-cart-reopen{
+    position:fixed;display:inline-flex;align-items:center;justify-content:center;gap:9px;
+    left:12px;right:auto;bottom:calc(12px + env(safe-area-inset-bottom,0px));
+    min-width:108px;min-height:52px;padding:0 15px;
+    border:1px solid rgba(255,255,255,.72);border-radius:999px;
+    background:#68745b;color:#fffdf9;
+    box-shadow:0 10px 26px rgba(48,43,38,.2);
+    z-index:29;font:700 12px 'Tajawal','Inter',sans-serif;
+  }
+  .marketplace-storefront .mobile-cart-reopen svg{width:19px;height:19px;flex:0 0 auto}
+  .marketplace-storefront .mobile-cart-reopen b{
+    display:grid;place-items:center;min-width:21px;height:21px;padding:0 5px;
+    border-radius:50%;background:#fffdf9;color:#394536;font-size:10px;
+  }
+  .marketplace-storefront .mobile-cart-reopen:focus-visible{
+    outline:3px solid #c6ad7a;outline-offset:3px;
+  }
+}
+@media(max-width:360px){
+  .marketplace-storefront .mobile-cart-reopen{left:10px;min-width:52px;width:52px;padding:0}
+  .marketplace-storefront .mobile-cart-reopen span{display:none}
+}
