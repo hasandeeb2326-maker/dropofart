@@ -18,3 +18,10 @@ Full design-system command:
 - Work in small phases. After each phase, report changed files and verified checks, then stop for approval.
 - Do not introduce paid services or unnecessary dependencies.
 - Keep Arabic RTL and English LTR correct; test both.
+
+
+## Visual quality polish (Unslop)
+For UI audits and visual polish, also read:
+- `.agents/skills/unslop/SKILL.md`
+
+Use Unslop together with UI/UX Pro Max, not instead of it. The Drop Of Art design-system master and page overrides remain authoritative. Keep the approved brand identity and preserve all storefront, admin, and Supabase behavior. Unslop changes should be scoped, tested, and reported before any broader redesign.
