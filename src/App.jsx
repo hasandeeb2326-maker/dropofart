@@ -662,7 +662,7 @@ export default function App(){
       <button type="button" onClick={()=>{setTrackOrderOpen(true);setTrackingResult(null);setTrackingError('')}}>{lang==='ar'?'تتبّع طلب':'Track order'}</button>
     </nav>
 
-    {cart.length>0&&<button type="button" className="mobile-cart-reopen" onClick={()=>setCartOpen(true)} aria-label={copy.cartTitle+' ('+cart.reduce((n,p)=>n+p.qty,0)+')'}><ShoppingBag aria-hidden="true"/><span>{lang==='ar'?'السلة':'Bag'}</span><b>{cart.reduce((n,p)=>n+p.qty,0)}</b></button>}
+    {cart.length>0&&!cartOpen&&<button type="button" className="mobile-cart-reopen" onClick={()=>setCartOpen(true)} aria-label={copy.cartTitle+' ('+cart.reduce((n,p)=>n+p.qty,0)+')'}><ShoppingBag aria-hidden="true"/><span>{lang==='ar'?'السلة':'Bag'}</span><b>{cart.reduce((n,p)=>n+p.qty,0)}</b></button>}
 
     {page==='collections'&&<section className="collections-page" id="collections-page" data-reveal>
       <div className="collections-page-heading">
