@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import {
   ArrowLeft, ArrowRight, ArrowUpRight, BadgeCheck, CalendarDays, Check, ChevronDown,
@@ -42,6 +42,7 @@ const paymentKeys = [
   ['payment_bank_transfer_enabled','bank','payment_bank_instructions'],
   ['payment_omt_enabled','omt','payment_omt_instructions']
 ];
+const paymentMethodValues = {cash:'cash_on_delivery',whish:'whish_manual',bank:'bank_transfer',omt:'omt'};
 const money = value => new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:2}).format(Number(value || 0));
 const cleanPhone = value => String(value || PHONE).replace(/[^0-9]/g,'');
 const normalizeArabic = value => String(value || '')
@@ -125,6 +126,7 @@ export default function HadeelApp() {
   const [giftWrap,setGiftWrap] = useState(false);
   const [giftNote,setGiftNote] = useState('');
   const [deliveryType,setDeliveryType] = useState('delivery');
+  const deliverySelectionInitialized = useRef(false);
   const [deliveryZone,setDeliveryZone] = useState('');
   const [promoCode,setPromoCode] = useState('');
   const [paymentMethod,setPaymentMethod] = useState('cash_on_delivery');
@@ -181,6 +183,7 @@ export default function HadeelApp() {
   const activeSocials = useMemo(()=>socialItems.filter(([key])=>isExternalUrl(settings[key])),[settings]);
   const activeZones = zones.filter(zone=>zone.is_active);
   const enabledPayments = paymentKeys.filter(([flag])=>settings[flag]==='true');
+  const paymentSignature = enabledPayments.map(([,key])=>paymentMethodValues[key]||key).join('|');
   const pageTitles = {
     home: isAr?'الرئيسية':'Home',shop:t('nav.shop'),product:selectedProduct?(isAr?selectedProduct.name_ar:selectedProduct.name_en||selectedProduct.name_ar):t('nav.shop'),custom:t('nav.custom'),
     workshops:t('nav.workshops'),gallery:t('nav.gallery'),learn:t('nav.learn'),
@@ -256,6 +259,16 @@ export default function HadeelApp() {
   },[]);
 
   useEffect(()=>{loadStore()},[loadStore]);
+  useEffect(()=>{
+    if(!loading&&!deliverySelectionInitialized.current){
+      if(activeZones.length===0)setDeliveryType('pickup');
+      deliverySelectionInitialized.current=true;
+    }
+  },[loading,activeZones.length]);
+  useEffect(()=>{
+    const allowed=enabledPayments.map(([,key])=>paymentMethodValues[key]||key);
+    if(allowed.length&&!allowed.includes(paymentMethod))setPaymentMethod(allowed[0]);
+  },[paymentSignature,paymentMethod]);
   useEffect(()=>{if(route==='product'&&!selectedProduct&&products.length){const slug=decodeURIComponent(String(window.location.hash||'').split('/')[2]||'');const found=products.find(p=>p.id===slug||p.slug===slug);if(found)setSelectedProduct(found)}},[route,products,selectedProduct]);
   useEffect(()=>{
     try { localStorage.setItem('hadeel-language',lang); } catch {}
@@ -364,7 +377,9 @@ export default function HadeelApp() {
   },[products,query,activeCategory,availability,sort,minPrice,maxPrice,budgetRange,filterColor,filterMaterial,filterSize,filterOccasion,showFavorites,favorites]);
   const cartSubtotal=cart.reduce((sum,item)=>sum+Number(item.product.discount_price||item.product.price||0)*item.qty,0);
   const selectedZone=activeZones.find(zone=>zone.zone_code===deliveryZone);
-  const cartDelivery=deliveryType==='pickup'?0:Number(selectedZone?.fee??settings.delivery_fee??0);
+  const deliveryFeeBeforeFreeShipping=deliveryType==='pickup'?0:Number(selectedZone?.fee??0);
+  const freeShippingThreshold=Math.max(0,Number(settings.free_shipping_threshold||0));
+  const cartDelivery=deliveryType==='delivery'&&freeShippingThreshold>0&&cartSubtotal>=freeShippingThreshold?0:deliveryFeeBeforeFreeShipping;
   const cartTotal=cartSubtotal+cartDelivery;
   const featuredProducts=products.filter(p=>p.is_featured).slice(0,4);
   const newProducts=products.slice(0,4);
@@ -373,10 +388,20 @@ export default function HadeelApp() {
     e.preventDefault();setCustomBusy(true);setCustomNotice('');
     try{
       const payload={name:customDraft.name,phone:customDraft.phone,email:customDraft.email,item_type:customDraft.item,material:customDraft.material,size:customDraft.size,colors:customDraft.colors,style:customDraft.style,wording:customDraft.wording,occasion:customDraft.occasion,deadline:customDraft.deadline,budget:customDraft.budget,notes:customDraft.notes,idea:[customDraft.item,customDraft.material,customDraft.style,customDraft.wording,customDraft.occasion,customDraft.deadline,customDraft.notes].filter(Boolean).join(' — ')};
-      await sendCustomerSubmission('custom_request',payload,customFile);
-      setCustomNotice(t('custom.success'));setCustomDraft({item:'',material:'',size:'',colors:'',style:'',wording:'',occasion:'',deadline:'',budget:'',name:'',phone:'',email:'',notes:''});setCustomFile(null);
+      const saved=await sendCustomerSubmission('custom_request',payload,customFile);
+      setCustomNotice(t('custom.success')+(saved?.reference?' · '+(isAr?'رقم الطلب: ':'Reference: ')+saved.reference:''));setCustomDraft({item:'',material:'',size:'',colors:'',style:'',wording:'',occasion:'',deadline:'',budget:'',name:'',phone:'',email:'',notes:''});setCustomFile(null);
     }catch(error){setCustomNotice(error.message||t('custom.error'))}
     finally{setCustomBusy(false)}
+  }
+  async function submitProductInquiry(product,payload,file){
+    const itemName=isAr?(product.name_ar||'قطعة من هديل'):(product.name_en||product.name_ar);
+    const result=await sendCustomerSubmission('custom_request',{
+      ...payload,
+      item_type:itemName,
+      idea:[isAr?'طلب تخصيص لقطعة: ':'Custom request for: ',itemName,payload.idea||'',payload.notes||''].filter(Boolean).join(' — '),
+      product_id:product.id
+    },file);
+    return result;
   }
   async function submitBulkQuote(e){
     e.preventDefault();setBulkBusy(true);setBulkNotice('');
@@ -552,7 +577,7 @@ export default function HadeelApp() {
         {loading?<LoadingState t={t}/>:loadError&&products.length===0?<ErrorState t={t} onRetry={loadStore}/>:filteredProducts.length===0?<EmptyState title={products.length?t('shop.searchEmpty'):t('shop.noProducts')} body={t('shop.noProductsBody')}/>:<ProductGrid products={filteredProducts} lang={lang} t={t} favorites={favorites} toggleFavorite={id=>setFavorites(rows=>rows.includes(id)?rows.filter(x=>x!==id):[...rows,id])} onOpen={setSelectedProduct} onAdd={addToCart}/>}
       </main>}
       {route==='product'&&<main className="h-page h-product-page">
-        {selectedProduct?<ProductDetail product={selectedProduct} lang={lang} t={t} money={money} onAdd={addToCart} onWhatsApp={productWhatsApp} onBack={()=>navigate('shop')}/>:loading?<LoadingState t={t}/>:<EmptyState title={t('shop.searchEmpty')} body={t('shop.noProductsBody')}/>}
+        {selectedProduct?<ProductDetail product={selectedProduct} lang={lang} t={t} money={money} onAdd={addToCart} onWhatsApp={productWhatsApp} onCustomRequest={submitProductInquiry} onBack={()=>navigate('shop')}/>:loading?<LoadingState t={t}/>:<EmptyState title={t('shop.searchEmpty')} body={t('shop.noProductsBody')}/>}
       </main>}
       {route==='custom'&&<main className="h-page"><PageIntro eyebrow={t('custom.eyebrow')} title={t('custom.title')} body={t('custom.body')}/><form className="h-form h-custom-form" onSubmit={submitCustom}>
         <div className="h-form-steps">{t('custom.steps').map((s,i)=><span key={s}><i>{i+1}</i>{s}</span>)}</div>
@@ -600,10 +625,10 @@ export default function HadeelApp() {
         {orderResult?<div className="h-order-success"><Check/><h3>{t('cart.success')}</h3><b>{orderResult.order_number}</b><p>{t('cart.successBody')}</p><strong>{money(orderResult.total)}</strong>{orderWhatsAppHref&&<a className="h-button h-button-primary" href={orderWhatsAppHref} target="_blank" rel="noreferrer">{t('cart.whatsappFollow')}<MessageCircle/></a>}<button className="h-button h-button-outline" onClick={()=>{setOrderResult(null);setCartOpen(false)}}>{t('common.close')}</button></div>:cart.length===0?<EmptyState title={t('cart.empty')} body={t('cart.emptyBody')}/>:<><div className="h-cart-lines">{cart.map(line=><article key={line.product.id+'-'+line.personalization} className="h-cart-line"><div className="h-cart-thumb">{productImage(line.product)?<img src={productImage(line.product)} alt={isAr?line.product.name_ar:line.product.name_en||line.product.name_ar}/>:<Gem/>}</div><div className="h-cart-line-copy"><b>{isAr?line.product.name_ar:line.product.name_en||line.product.name_ar}</b><small>{money(line.product.discount_price||line.product.price)}</small>{line.personalization&&<small>{line.personalization}</small>}<div className="h-qty"><button onClick={()=>setCart(rows=>rows.map(x=>x===line?{...x,qty:Math.max(1,x.qty-1)}:x))} aria-label="minus"><Minus/></button><span>{line.qty}</span><button onClick={()=>setCart(rows=>rows.map(x=>x===line?{...x,qty:x.qty+1}:x))} aria-label="plus"><Plus/></button><button className="h-remove" onClick={()=>setCart(rows=>rows.filter(x=>x!==line))}>{t('cart.remove')}</button></div></div></article>)}</div>
           <form className="h-checkout-form" onSubmit={placeOrder}><div className="h-order-summary"><span>{t('cart.subtotal')} <b>{money(cartSubtotal)}</b></span><span>{t('cart.delivery')} <b>{deliveryType==='pickup'?money(0):selectedZone?money(selectedZone.fee):money(settings.delivery_fee||0)}</b></span><span className="h-total"><b>{t('cart.total')}</b><strong>{money(cartTotal)}</strong></span></div>
             <h3>{t('cart.checkoutTitle')}</h3><div className="h-form-grid"><label>{t('cart.name')}<input required value={customer.name} onChange={e=>setCustomer({...customer,name:e.target.value})}/></label><label>{t('cart.phone')}<input required type="tel" value={customer.phone} onChange={e=>setCustomer({...customer,phone:e.target.value})}/></label><label>{t('cart.email')}<input type="email" value={customer.email} onChange={e=>setCustomer({...customer,email:e.target.value})}/></label><label>{t('cart.city')}<input value={customer.city} onChange={e=>setCustomer({...customer,city:e.target.value})}/></label><label className="h-form-full">{t('cart.address')}<input value={customer.address} onChange={e=>setCustomer({...customer,address:e.target.value})}/></label><label className="h-form-full">{t('cart.notes')}<textarea rows="2" value={customer.notes} onChange={e=>setCustomer({...customer,notes:e.target.value})}/></label></div>
-            <fieldset><legend>{t('cart.deliveryMethod')}</legend><label><input type="radio" checked={deliveryType==='delivery'} onChange={()=>setDeliveryType('delivery')}/> {t('cart.delivery')}</label><label><input type="radio" checked={deliveryType==='pickup'} onChange={()=>setDeliveryType('pickup')}/> {t('cart.pickup')}</label></fieldset>{deliveryType==='delivery'&&activeZones.length>0&&<label>{t('cart.zone')}<select required value={deliveryZone} onChange={e=>setDeliveryZone(e.target.value)}><option value="">{t('cart.chooseZone')}</option>{activeZones.map(z=><option key={z.id} value={z.zone_code}>{isAr?z.name_ar:z.name_en} — {money(z.fee)}</option>)}</select></label>}
+            <fieldset><legend>{t('cart.deliveryMethod')}</legend><label><input type="radio" disabled={activeZones.length===0} checked={deliveryType==='delivery'} onChange={()=>setDeliveryType('delivery')}/> {t('cart.delivery')}</label><label><input type="radio" checked={deliveryType==='pickup'} onChange={()=>setDeliveryType('pickup')}/> {t('cart.pickup')}</label></fieldset>{deliveryType==='delivery'&&activeZones.length>0&&<label>{t('cart.zone')}<select required value={deliveryZone} onChange={e=>setDeliveryZone(e.target.value)}><option value="">{t('cart.chooseZone')}</option>{activeZones.map(z=><option key={z.id} value={z.zone_code}>{isAr?z.name_ar:z.name_en} — {money(z.fee)}</option>)}</select></label>}{deliveryType==='delivery'&&activeZones.length===0&&<p className="h-payment-note">{isAr?'التوصيل غير مفعّل حالياً. اختاري الاستلام من الاستوديو أو تواصلي معنا.':'Delivery areas are not configured yet. Choose pickup or contact the studio.'}</p>}
             <label>{t('cart.promo')}<input value={promoCode} onChange={e=>setPromoCode(e.target.value)} placeholder={t('cart.promoPlaceholder')}/></label><label className="h-inline-check"><input type="checkbox" checked={giftWrap} onChange={e=>setGiftWrap(e.target.checked)}/>{t('cart.giftWrap')}</label>{giftWrap&&<label>{t('cart.giftNote')}<textarea rows="2" value={giftNote} onChange={e=>setGiftNote(e.target.value)}/></label>}
-            <fieldset><legend>{t('cart.payment')}</legend>{enabledPayments.map(([flag,key])=><label key={flag}><input type="radio" name="h-payment" value={key==='cash'?'cash_on_delivery':key==='whish'?'whish_manual':key} checked={paymentMethod===(key==='cash'?'cash_on_delivery':key==='whish'?'whish_manual':key)} onChange={e=>setPaymentMethod(e.target.value)}/>{t('cart.'+key)}</label>)}</fieldset>
-            {paymentKeys.filter(([flag])=>settings[flag]==='true').map(([flag,key,instructionKey])=>paymentMethod===(key==='cash'?'cash_on_delivery':key==='whish'?'whish_manual':key)&&settings[instructionKey]&&<p key={flag} className="h-payment-note">{settings[instructionKey]}</p>)}
+            <fieldset><legend>{t('cart.payment')}</legend>{enabledPayments.map(([flag,key])=><label key={flag}><input type="radio" name="h-payment" value={paymentMethodValues[key]||key} checked={paymentMethod===(paymentMethodValues[key]||key)} onChange={e=>setPaymentMethod(e.target.value)}/>{t('cart.'+key)}</label>)}</fieldset>
+            {paymentKeys.filter(([flag])=>settings[flag]==='true').map(([flag,key,instructionKey])=>paymentMethod===(paymentMethodValues[key]||key)&&settings[instructionKey]&&<p key={flag} className="h-payment-note">{settings[instructionKey]}</p>)}
             <button type="submit" className="h-button h-button-primary h-wide" disabled={placingOrder}>{placingOrder?t('cart.submitting'):t('cart.submit')}<ArrowLeft/></button>
           </form></>}
       </aside></div>}
