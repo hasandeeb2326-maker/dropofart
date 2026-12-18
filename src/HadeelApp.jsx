@@ -648,7 +648,7 @@ function PageIntro({eyebrow,title,body}){return <div className="h-page-intro"><s
 function LoadingState({t}){return <div className="h-state" role="status"><LoaderCircle className="h-spin"/><p>{t('common.loading')}</p></div>}
 function ErrorState({t,onRetry}){return <div className="h-state h-state-error"><p>{t('common.error')}</p><button className="h-button h-button-outline" onClick={onRetry}>{t('common.retry')}</button></div>}
 function EmptyState({title,body}){return <div className="h-state"><Sparkles/><h3>{title}</h3>{body&&<p>{body}</p>}</div>}
-function ProductDetail({product,lang,t,money,onAdd,onWhatsApp,onBack}){
+function ProductDetail({product,lang,t,money,onAdd,onWhatsApp,onCustomRequest,onBack}){
   const arLang=lang==='ar';
   const [activeImage,setActiveImage]=useState(product.images?.find(image=>image.is_main)?.url||product.image_url||'');
   const [color,setColor]=useState('');
@@ -660,6 +660,12 @@ function ProductDetail({product,lang,t,money,onAdd,onWhatsApp,onBack}){
   const [qty,setQty]=useState(1);
   const [referenceFile,setReferenceFile]=useState(null);
   const [fileError,setFileError]=useState('');
+  const [inquiryName,setInquiryName]=useState('');
+  const [inquiryPhone,setInquiryPhone]=useState('');
+  const [inquiryEmail,setInquiryEmail]=useState('');
+  const [inquiryBusy,setInquiryBusy]=useState(false);
+  const [inquiryNotice,setInquiryNotice]=useState('');
+  const [shareNotice,setShareNotice]=useState('');
   const images=[...(product.images||[]).map(image=>image.url).filter(Boolean)];
   if(product.image_url&&!images.includes(product.image_url))images.unshift(product.image_url);
   const name=arLang?product.name_ar:product.name_en||product.name_ar;
@@ -672,7 +678,7 @@ function ProductDetail({product,lang,t,money,onAdd,onWhatsApp,onBack}){
   const maxStock=Number(product.stock_quantity||0);
   const leadMin=Number(product.lead_days_min??3);
   const leadMax=Number(product.lead_days_max??10);
-  const variants=[color&&((arLang?'اللون: ':'Colour: ')+color),size&&((arLang?'المقاس: ':'Size: ')+size),finish&&((arLang?'التشطيب: ':'Finish: ')+finish),personal&&((arLang?'التخصيص: ':'Personalization: ')+personal),giftWrap&&(arLang?'تغليف كهدية':'Gift wrap'),giftNote&&((arLang?'رسالة الهدية: ':'Gift note: ')+giftNote),referenceFile&&((arLang?'الصورة المرجعية: ':'Reference photo: ')+referenceFile.name)].filter(Boolean);
+  const variants=[color&&((arLang?'اللون: ':'Colour: ')+color),size&&((arLang?'المقاس: ':'Size: ')+size),finish&&((arLang?'التشطيب: ':'Finish: ')+finish),personal&&((arLang?'التخصيص: ':'Personalization: ')+personal)].filter(Boolean);
   function chooseReference(file){
     setFileError('');
     if(!file){setReferenceFile(null);return;}
@@ -683,6 +689,28 @@ function ProductDetail({product,lang,t,money,onAdd,onWhatsApp,onBack}){
   function add(){
     if(mode!=='made_to_order'&&qty>maxStock)return;
     onAdd(product,qty,variants.join(' · '));
+  }
+  async function submitInquiry(event){
+    event.preventDefault();
+    if(!inquiryName.trim()||!inquiryPhone.trim())return;
+    setInquiryBusy(true);setInquiryNotice('');
+    try{
+      const result=await onCustomRequest(product,{
+        name:inquiryName.trim(),phone:inquiryPhone.trim(),email:inquiryEmail.trim(),
+        size,colors:color,style:finish,wording:personal,
+        notes:[giftWrap? (arLang?'يرجى تغليفها كهدية':'Please gift wrap'):null,giftNote||null].filter(Boolean).join(' · '),
+        idea:[name,color,size,finish,personal].filter(Boolean).join(' — ')
+      },referenceFile);
+      setInquiryNotice(t('product.requestSuccess')+(result?.reference?' · '+(arLang?'رقم الطلب: ':'Reference: ')+result.reference:''));
+      setReferenceFile(null);
+    }catch(error){setInquiryNotice(error.message||t('product.requestError'))}
+    finally{setInquiryBusy(false)}
+  }
+  async function copyLink(){
+    try{
+      if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(window.location.href);setShareNotice(t('product.linkCopied'));}
+      else setShareNotice(window.location.href);
+    }catch{setShareNotice(window.location.href);}
   }
   return <article className="h-product-detail">
     <div className="h-product-detail-top"><button className="h-text-link" onClick={onBack}><ArrowLeft/>{arLang?'العودة إلى المتجر':'Back to shop'}</button><span>{arLang?'تفاصيل القطعة':'Piece details'}</span></div>
@@ -710,15 +738,28 @@ function ProductDetail({product,lang,t,money,onAdd,onWhatsApp,onBack}){
         {Array.isArray(product.size_options)&&product.size_options.length>0&&<label className="h-product-choice">{t('product.size')}<select value={size} onChange={event=>setSize(event.target.value)}><option value="">—</option>{product.size_options.map(option=><option key={option}>{option}</option>)}</select></label>}
         {Array.isArray(product.finish_options)&&product.finish_options.length>0&&<label className="h-product-choice">{t('product.finish')}<select value={finish} onChange={event=>setFinish(event.target.value)}><option value="">—</option>{product.finish_options.map(option=><option key={option}>{option}</option>)}</select></label>}
         {product.allow_personalization&&<label className="h-product-choice">{t('product.personalize')}<input value={personal} onChange={event=>setPersonal(event.target.value)} placeholder={t('product.personalizePlaceholder')}/></label>}
-        <label className="h-product-choice h-product-reference">{t('product.upload')}<input type="file" accept="image/jpeg,image/png,image/webp" onChange={event=>chooseReference(event.target.files?.[0]||null)}/>{fileError&&<small role="alert">{fileError}</small>}{referenceFile&&<small>{referenceFile.name}</small>}</label>
-        <label className="h-product-choice h-product-check"><input type="checkbox" checked={giftWrap} onChange={event=>setGiftWrap(event.target.checked)}/>{t('product.giftWrap')}</label>
-        {giftWrap&&<label className="h-product-choice">{t('product.giftNote')}<textarea rows="2" value={giftNote} onChange={event=>setGiftNote(event.target.value)}/></label>}
+        <form className="h-product-inquiry" onSubmit={submitInquiry}>
+          <h3>{t('product.requestTitle')}</h3>
+          <p>{t('product.requestBody')}</p>
+          <div className="h-product-inquiry-fields">
+            <label>{t('cart.name')}<input required value={inquiryName} onChange={event=>setInquiryName(event.target.value)}/></label>
+            <label>{t('cart.phone')}<input required type="tel" value={inquiryPhone} onChange={event=>setInquiryPhone(event.target.value)}/></label>
+            <label>{t('cart.email')}<input type="email" value={inquiryEmail} onChange={event=>setInquiryEmail(event.target.value)}/></label>
+            <label>{t('product.upload')}<input type="file" accept="image/jpeg,image/png,image/webp" onChange={event=>chooseReference(event.target.files?.[0]||null)}/></label>
+          </div>
+          {fileError&&<small role="alert">{fileError}</small>}
+          {referenceFile&&<small>{referenceFile.name}</small>}
+          <label className="h-product-choice h-product-check"><input type="checkbox" checked={giftWrap} onChange={event=>setGiftWrap(event.target.checked)}/>{t('product.giftWrap')}</label>
+          {giftWrap&&<label className="h-product-choice">{t('product.giftNote')}<textarea rows="2" value={giftNote} onChange={event=>setGiftNote(event.target.value)}/></label>}
+          <button className="h-button h-button-outline" disabled={inquiryBusy}>{inquiryBusy?t('common.sending'):t('product.sendRequest')}<Send/></button>
+          {inquiryNotice&&<p className="h-form-notice" role="status">{inquiryNotice}</p>}
+        </form>
         <div className="h-product-detail-qty"><span>{t('cart.quantity')}</span><div><button disabled={qty<=1} onClick={()=>setQty(value=>Math.max(1,value-1))} aria-label="Decrease quantity"><Minus/></button><b>{qty}</b><button disabled={mode!=='made_to_order'&&qty>=maxStock} onClick={()=>setQty(value=>Math.min(mode==='made_to_order'?30:maxStock,value+1))} aria-label="Increase quantity"><Plus/></button></div></div>
         <div className="h-product-detail-actions">
           <button className="h-button h-button-primary" disabled={mode!=='made_to_order'&&maxStock<1} onClick={add}>{t('product.add')}<ShoppingBag/></button>
           <button className="h-button h-button-outline" onClick={()=>onWhatsApp(product)}>{t('product.whatsapp')}<MessageCircle/></button>
         </div>
-        <button className="h-product-share" onClick={()=>{try{navigator.clipboard?.writeText(window.location.href); }catch{} }}>{arLang?'رابط مباشر للقطعة':'Direct piece link'}<ExternalLink size={15}/></button>
+        <button className="h-product-share" onClick={copyLink}>{arLang?'نسخ رابط القطعة':'Copy product link'}<ExternalLink size={15}/></button>{shareNotice&&<small className="h-share-notice">{shareNotice}</small>}
         {care&&<div className="h-care-note"><b>{t('product.care')}</b><p>{care}</p></div>}
         {product.food_safe_verified===true&&<p className="h-food-safe"><ShieldCheck/>{t('product.foodSafe')}</p>}
       </div>
