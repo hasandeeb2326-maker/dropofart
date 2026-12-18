@@ -120,6 +120,7 @@ const inboxConfig = {
   bulk_quotes:{title:'طلبات عروض الأسعار',table:'bulk_quotes',reference:'quote_ref',customer:'customer_name',phone:'phone',statuses:[['new','جديد'],['reviewing','قيد المراجعة'],['quoted','تم إرسال السعر'],['confirmed','مؤكد'],['completed','مكتمل'],['cancelled','ملغي']]}
 };
 const settingsFields = [
+  ['brand_logo_url','رابط شعار هديل (اختياري)','Hadeel logo URL (optional)','image'],
   ['whatsapp_number','رقم واتساب مع رمز البلد','WhatsApp phone','text'],
   ['whatsapp_greeting_ar','رسالة واتساب الافتراضية','WhatsApp greeting','textarea'],
   ['site_email','البريد الإلكتروني','Email','email'],
@@ -129,10 +130,15 @@ const settingsFields = [
   ['studio_working_hours_ar','ساعات العمل بالعربية','Hours in Arabic','text'],
   ['studio_working_hours_en','Opening hours in English','Hours in English','text'],
   ['social_instagram_url','رابط Instagram','Instagram URL','url'],
+  ['social_instagram_visible','إظهار أيقونة Instagram','Show Instagram icon','checkbox'],
   ['social_tiktok_url','رابط TikTok','TikTok URL','url'],
+  ['social_tiktok_visible','إظهار أيقونة TikTok','Show TikTok icon','checkbox'],
   ['social_facebook_url','رابط Facebook','Facebook URL','url'],
+  ['social_facebook_visible','إظهار أيقونة Facebook','Show Facebook icon','checkbox'],
   ['social_youtube_url','رابط YouTube','YouTube URL','url'],
+  ['social_youtube_visible','إظهار أيقونة YouTube','Show YouTube icon','checkbox'],
   ['social_pinterest_url','رابط Pinterest','Pinterest URL','url'],
+  ['social_pinterest_visible','إظهار أيقونة Pinterest','Show Pinterest icon','checkbox'],
   ['announcement_ar','شريط الإعلان بالعربية','Announcement in Arabic','text'],
   ['announcement_en','Announcement in English','Announcement in English','text'],
   ['about_title_ar','عنوان صفحة القصة بالعربية','About title Arabic','text'],
@@ -200,6 +206,7 @@ export default function HadeelAdminStudio({supabase,lang='ar'}){
   const [draft,setDraft]=useState({});
   const [settings,setSettings]=useState({});
   const [imageFile,setImageFile]=useState(null);
+  const [logoFile,setLogoFile]=useState(null);
   const [search,setSearch]=useState('');
 
   const config=tableConfig[tab];
@@ -279,9 +286,20 @@ export default function HadeelAdminStudio({supabase,lang='ar'}){
   async function saveSettings(e){
     e.preventDefault();setBusy(true);setNotice('');
     try{
-      const values=settingsFields.map(([key,,,,type])=>({key,value:type==='checkbox'?(settings[key]?'true':'false'):String(settings[key]??'')}));
+      const next={...settings};
+      if(logoFile){
+        if(!['image/jpeg','image/png','image/webp'].includes(logoFile.type))throw new Error('صيغة الشعار يجب أن تكون JPG أو PNG أو WebP.');
+        if(logoFile.size>5*1024*1024)throw new Error('حجم الشعار يجب ألا يتجاوز 5MB.');
+        const ext=logoFile.type==='image/jpeg'?'jpg':logoFile.type==='image/png'?'png':'webp';
+        const path='hadeel-studio/brand/'+crypto.randomUUID()+'.'+ext;
+        const {error:uploadError}=await supabase.storage.from('product-images').upload(path,logoFile,{contentType:logoFile.type,upsert:false});
+        if(uploadError)throw uploadError;
+        next.brand_logo_url=supabase.storage.from('product-images').getPublicUrl(path).data.publicUrl;
+      }
+      const values=settingsFields.map(([key,,,type])=>({key,value:type==='checkbox'?(next[key]===true||next[key]==='true'?'true':'false'):String(next[key]??'')}));
       const {error}=await supabase.from('store_settings').upsert(values,{onConflict:'key'});
-      if(error)throw error;setNotice(en?'Settings saved.':'تم حفظ إعدادات الموقع.');
+      if(error)throw error;
+      setSettings(next);setLogoFile(null);setNotice(en?'Settings saved.':'تم حفظ إعدادات الموقع.');
     }catch(error){setNotice('تعذّر حفظ الإعدادات: '+error.message);}
     finally{setBusy(false);}
   }
@@ -310,6 +328,7 @@ export default function HadeelAdminStudio({supabase,lang='ar'}){
     {tab==='settings'?<form className="admin-panel hadeel-admin-settings" onSubmit={saveSettings}><div className="admin-panel-head"><div><h2>{en?'Contact, brand and policies':'التواصل والهوية والسياسات'}</h2><p>{en?'Only filled social URLs are shown on the public site.':'لا تظهر أيقونة اجتماعية إلا عند إدخال رابطها هنا.'}</p></div></div><div className="hadeel-admin-form-grid">{settingsFields.map(([key,label,labelEn,type])=>{
       const value=settings[key]??(type==='checkbox'?false:'');
       if(type==='checkbox')return <label className="hadeel-admin-check" key={key}><input type="checkbox" checked={value===true||value==='true'} onChange={e=>setSettings(s=>({...s,[key]:e.target.checked?'true':'false'}))}/><span>{en?labelEn:label}</span></label>;
+      if(type==='image')return <label className="hadeel-admin-full" key={key}>{en?labelEn:label}<input type="url" dir="ltr" placeholder="https://…" value={value} onChange={e=>setSettings(s=>({...s,[key]:e.target.value}))}/><input type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>setLogoFile(e.target.files?.[0]||null)}/>{logoFile&&<small>{logoFile.name}</small>}</label>;
       return <label className={type==='textarea'?'hadeel-admin-full':''} key={key}>{en?labelEn:label}{type==='textarea'?<textarea rows="3" value={value} onChange={e=>setSettings(s=>({...s,[key]:e.target.value}))}/>:<input type={type==='number'?'number':type==='email'?'email':type==='url'?'url':'text'} dir={type==='url'||type==='email'?'ltr':undefined} value={value} onChange={e=>setSettings(s=>({...s,[key]:e.target.value}))}/>}</label>;
     })}</div><button className="admin-primary" disabled={busy||(tab==='catalog'&&!editing)}><Save size={16}/>{busy?(en?'Saving…':'جارٍ الحفظ…'):(en?'Save settings':'حفظ الإعدادات')}</button></form>
     :inbox?<div className="admin-panel"><div className="hadeel-admin-list-head"><h2>{en?inbox.title:inbox.title}</h2><input value={search} onChange={e=>setSearch(e.target.value)} placeholder={en?'Search name, phone or reference':'بحث بالاسم أو الهاتف أو المرجع'}/></div>{loading?<p>{en?'Loading…':'جارٍ التحميل…'}</p>:filtered.length===0?<div className="admin-empty-state">{en?'No requests yet.':'لا توجد طلبات بعد.'}</div>:<div className="hadeel-admin-records">{filtered.map(row=><article key={row.id}><div><b>{row[inbox.customer]} · {row[inbox.reference]}</b><p dir="ltr">{row[inbox.phone]}</p><small>{new Date(row.created_at).toLocaleString(en?'en-US':'ar-LB')}</small>{row.notes&&<p>{row.notes}</p>}{row.details&&<p>{row.details}</p>}</div><div className="hadeel-admin-record-actions"><select value={row.status} onChange={e=>setInboxStatus(row,e.target.value)}>{inbox.statuses.map(([key,label])=><option key={key} value={key}>{label}</option>)}</select><a href={'https://wa.me/'+String(row.phone||'').replace(/[^0-9]/g,'')} target="_blank" rel="noreferrer">WhatsApp</a></div></article>)}</div>}</div>
