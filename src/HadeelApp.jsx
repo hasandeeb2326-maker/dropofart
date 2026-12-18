@@ -78,7 +78,7 @@ const routeFromLocation = () => {
   const params = new URLSearchParams(window.location.search);
   if (hash === '#/admin' || params.get('admin') === '1' || window.location.pathname.endsWith('/admin')) return 'admin';
   const parts = hash.replace(/^#\/?/,'').split('/');
-  return routeNames.includes(parts[0]) ? parts[0] : 'home';
+  return parts[0] || 'home';
 };
 
 export default function HadeelApp() {
@@ -108,6 +108,14 @@ export default function HadeelApp() {
   const [availability,setAvailability] = useState('all');
   const [sort,setSort] = useState('newest');
   const [favorites,setFavorites] = useState(()=>{try{return safeJson(localStorage.getItem('hadeel-favorites')).filter(Boolean)}catch{return[]}});
+  const [showFavorites,setShowFavorites] = useState(false);
+  const [minPrice,setMinPrice] = useState('');
+  const [maxPrice,setMaxPrice] = useState('');
+  const [budgetRange,setBudgetRange] = useState('all');
+  const [filterColor,setFilterColor] = useState('');
+  const [filterMaterial,setFilterMaterial] = useState('');
+  const [filterSize,setFilterSize] = useState('');
+  const [filterOccasion,setFilterOccasion] = useState('');
   const [cart,setCart] = useState(()=>{try{return safeJson(localStorage.getItem('hadeel-cart'))}catch{return[]}});
   const [cartOpen,setCartOpen] = useState(false);
   const [selectedProduct,setSelectedProduct] = useState(null);
@@ -123,6 +131,7 @@ export default function HadeelApp() {
   const [customer,setCustomer] = useState({name:'',phone:'',email:'',city:'',address:'',notes:''});
   const [placingOrder,setPlacingOrder] = useState(false);
   const [orderResult,setOrderResult] = useState(null);
+  const [orderWhatsAppHref,setOrderWhatsAppHref] = useState('');
   const [notice,setNotice] = useState('');
   const [noticeType,setNoticeType] = useState('success');
   const [activeFaq,setActiveFaq] = useState(null);
@@ -169,7 +178,7 @@ export default function HadeelApp() {
   const whatsapp = cleanPhone(settings.whatsapp_number || PHONE);
   const whatsappUrl = 'https://wa.me/' + whatsapp;
   const whatsappGreeting = settings.whatsapp_greeting_ar || 'مرحبا هديل، بدي أستفسر عن...';
-  const activeSocials = socialItems.filter(([key])=>isExternalUrl(settings[key]));
+  const activeSocials = useMemo(()=>socialItems.filter(([key])=>isExternalUrl(settings[key])),[settings]);
   const activeZones = zones.filter(zone=>zone.is_active);
   const enabledPayments = paymentKeys.filter(([flag])=>settings[flag]==='true');
   const pageTitles = {
@@ -331,11 +340,20 @@ export default function HadeelApp() {
       const matchSearch=!needle||[p.name_ar,p.name_en,p.description_ar,p.description_en,p.category_ar,p.category_en].some(v=>normalizeArabic(v).includes(needle));
       const mode=p.availability_mode||'in_stock';
       const matchAvailability=availability==='all'||(availability==='in_stock'&&mode==='in_stock'&&Number(p.stock_quantity)>0)||(availability===mode);
-      return matchesCategory&&matchSearch&&matchAvailability;
+      const price=Number(p.discount_price||p.price||0);
+      const matchMin=minPrice===''||price>=Number(minPrice);
+      const matchMax=maxPrice===''||price<=Number(maxPrice);
+      const matchBudget=budgetRange==='all'||(budgetRange==='under25'&&price<25)||(budgetRange==='25to50'&&price>=25&&price<=50)||(budgetRange==='50to100'&&price>50&&price<=100)||(budgetRange==='over100'&&price>100);
+      const matchColor=!filterColor||(p.color_options||[]).some(v=>normalizeArabic(v)===normalizeArabic(filterColor));
+      const matchSize=!filterSize||(p.size_options||[]).some(v=>normalizeArabic(v)===normalizeArabic(filterSize));
+      const matchMaterial=!filterMaterial||normalizeArabic([p.material_ar,p.material_en].join(' ')).includes(normalizeArabic(filterMaterial));
+      const matchOccasion=!filterOccasion||(p.occasions||[]).includes(filterOccasion);
+      const matchFavorite=!showFavorites||favorites.includes(p.id);
+      return matchesCategory&&matchSearch&&matchAvailability&&matchMin&&matchMax&&matchBudget&&matchColor&&matchSize&&matchMaterial&&matchOccasion&&matchFavorite;
     });
     list=[...list].sort((a,b)=>sort==='price_asc'?Number(a.price)-Number(b.price):sort==='price_desc'?Number(b.price)-Number(a.price):new Date(b.created_at)-new Date(a.created_at));
     return list;
-  },[products,query,activeCategory,availability,sort]);
+  },[products,query,activeCategory,availability,sort,minPrice,maxPrice,budgetRange,filterColor,filterMaterial,filterSize,filterOccasion,showFavorites,favorites]);
   const cartSubtotal=cart.reduce((sum,item)=>sum+Number(item.product.discount_price||item.product.price||0)*item.qty,0);
   const selectedZone=activeZones.find(zone=>zone.zone_code===deliveryZone);
   const cartDelivery=deliveryType==='pickup'?0:Number(selectedZone?.fee??settings.delivery_fee??0);
@@ -413,7 +431,7 @@ export default function HadeelApp() {
       setOrderResult(data);setCart([]);setGiftWrap(false);setGiftNote('');setPromoCode('');
       const orderLines=(data.items||[]).map(item=>(isAr?item.name_ar:item.name_en||item.name_ar)+' × '+item.quantity+' — '+money(item.line_total));
       const message=(isAr?'مرحباً هديل، تم إرسال طلبي رقم ':'Hello Hadeel, I have placed order ')+data.order_number+'\n'+orderLines.join('\n')+'\n'+(isAr?'الإجمالي: ':'Total: ')+money(data.total)+'\n'+(isAr?'طريقة الاستلام: ':'Fulfilment: ')+(deliveryType==='pickup'?(isAr?'استلام':'Pickup'):(isAr?'توصيل':'Delivery'));
-      window.open(whatsappLink(message),'_blank','noopener,noreferrer');
+      setOrderWhatsAppHref(whatsappLink(message));
       setCartOpen(false);
     }catch(error){setNotice(error.message||t('cart.error'),'error')}
     finally{setPlacingOrder(false)}
@@ -482,8 +500,8 @@ export default function HadeelApp() {
         </nav>
         <div className="h-header-actions">
           <button type="button" className="h-icon-button" aria-label={t('nav.search')} onClick={()=>setSearchOpen(v=>!v)}><Search/></button>
-          <button type="button" className="h-icon-button h-fav-trigger" aria-label={t('nav.wishlist')} onClick={()=>{setRoute('shop');setAvailability('all');setQuery('');setNotice(isAr?'المفضلة محفوظة على هذا الجهاز.':'Wishlist is saved on this device.')}}><Heart/><small>{favorites.length||''}</small></button>
-          <button type="button" className="h-cart-trigger" onClick={()=>setCartOpen(true)}><ShoppingBag/><span>{t('nav.cart')}</span><b>{cart.reduce((sum,item)=>sum+item.qty,0)}</b></button>
+          <button type="button" className={'h-icon-button h-fav-trigger'+(showFavorites?' active':'')} aria-label={t('nav.wishlist')} onClick={()=>{setShowFavorites(v=>!v);setRoute('shop');setAvailability('all');setQuery('');window.scrollTo({top:0,behavior:'smooth'})}}><Heart/><small>{favorites.length||''}</small></button>
+          <button type="button" className="h-cart-trigger" onClick={()=>{setOrderResult(null);setCartOpen(true)}}><ShoppingBag/><span>{t('nav.cart')}</span><b>{cart.reduce((sum,item)=>sum+item.qty,0)}</b></button>
           <button type="button" className="h-language" onClick={()=>setLang(lang==='ar'?'en':'ar')}><Languages size={16}/>{t('nav.language')}</button>
         </div>
       </header>
@@ -522,7 +540,7 @@ export default function HadeelApp() {
         <Newsletter t={t} email={newsletterEmail} setEmail={setNewsletterEmail} busy={newsletterBusy} notice={newsletterNotice} onSubmit={subscribe}/>
       </main>}
       {route==='shop'&&<main className="h-page"><PageIntro eyebrow={t('shop.eyebrow')} title={t('shop.title')} body={t('shop.body')}/>
-        <div className="h-shop-tools"><div className="h-search-input"><Search/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder={t('nav.search')}/></div><select value={activeCategory} onChange={e=>setActiveCategory(e.target.value)}><option value="all">{t('shop.all')}</option>{categories.map(c=><option key={c.id} value={c.id}>{isAr?c.name_ar:c.name_en||c.name_ar}</option>)}</select><select value={availability} onChange={e=>setAvailability(e.target.value)}><option value="all">{t('shop.filterAvailability')}</option><option value="in_stock">{t('shop.inStock')}</option><option value="made_to_order">{t('shop.madeToOrder')}</option><option value="one_of_a_kind">{t('shop.oneOfAKind')}</option></select><select value={sort} onChange={e=>setSort(e.target.value)}><option value="newest">{t('shop.newest')}</option><option value="price_asc">{t('shop.lowHigh')}</option><option value="price_desc">{t('shop.highLow')}</option></select></div>
+        <div className="h-shop-tools"><div className="h-search-input"><Search/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder={t('nav.search')}/></div><select value={activeCategory} onChange={e=>setActiveCategory(e.target.value)}><option value="all">{t('shop.all')}</option>{categories.map(c=><option key={c.id} value={c.id}>{isAr?c.name_ar:c.name_en||c.name_ar}</option>)}</select><select value={availability} onChange={e=>setAvailability(e.target.value)}><option value="all">{t('shop.filterAvailability')}</option><option value="in_stock">{t('shop.inStock')}</option><option value="made_to_order">{t('shop.madeToOrder')}</option><option value="one_of_a_kind">{t('shop.oneOfAKind')}</option></select><select value={sort} onChange={e=>setSort(e.target.value)}><option value="newest">{t('shop.newest')}</option><option value="price_asc">{t('shop.lowHigh')}</option><option value="price_desc">{t('shop.highLow')}</option></select><input className="h-price-filter" type="number" min="0" value={minPrice} onChange={e=>setMinPrice(e.target.value)} placeholder={t('shop.minPrice')}/><input className="h-price-filter" type="number" min="0" value={maxPrice} onChange={e=>setMaxPrice(e.target.value)} placeholder={t('shop.maxPrice')}/><select value={budgetRange} onChange={e=>setBudgetRange(e.target.value)}><option value="all">{t('shop.filterBudget')}</option><option value="under25">{t('shop.under25')}</option><option value="25to50">$25–50</option><option value="50to100">$50–100</option><option value="over100">{t('shop.over100')}</option></select><select value={filterMaterial} onChange={e=>setFilterMaterial(e.target.value)}><option value="">{t('shop.filterMaterial')}</option>{[...new Set(products.map(p=>isAr?p.material_ar:p.material_en||p.material_ar).filter(Boolean))].map(v=><option key={v}>{v}</option>)}</select><select value={filterColor} onChange={e=>setFilterColor(e.target.value)}><option value="">{t('shop.filterColor')}</option>{[...new Set(products.flatMap(p=>p.color_options||[]))].map(v=><option key={v}>{v}</option>)}</select><select value={filterSize} onChange={e=>setFilterSize(e.target.value)}><option value="">{t('shop.filterSize')}</option>{[...new Set(products.flatMap(p=>p.size_options||[]))].map(v=><option key={v}>{v}</option>)}</select><select value={filterOccasion} onChange={e=>setFilterOccasion(e.target.value)}><option value="">{t('shop.filterOccasion')}</option>{occasionOptions.map(([id,a,b])=><option key={id} value={id}>{isAr?a:b}</option>)}</select><button type="button" className="h-clear-filters" onClick={()=>{setQuery('');setActiveCategory('all');setAvailability('all');setSort('newest');setMinPrice('');setMaxPrice('');setBudgetRange('all');setFilterMaterial('');setFilterColor('');setFilterSize('');setFilterOccasion('');setShowFavorites(false)}}>{t('shop.clear')}</button></div>
         {loading?<LoadingState t={t}/>:loadError&&products.length===0?<ErrorState t={t} onRetry={loadStore}/>:filteredProducts.length===0?<EmptyState title={products.length?t('shop.searchEmpty'):t('shop.noProducts')} body={t('shop.noProductsBody')}/>:<ProductGrid products={filteredProducts} lang={lang} t={t} favorites={favorites} toggleFavorite={id=>setFavorites(rows=>rows.includes(id)?rows.filter(x=>x!==id):[...rows,id])} onOpen={setSelectedProduct} onAdd={addToCart}/>}
       </main>}
       {route==='custom'&&<main className="h-page"><PageIntro eyebrow={t('custom.eyebrow')} title={t('custom.title')} body={t('custom.body')}/><form className="h-form h-custom-form" onSubmit={submitCustom}>
@@ -567,8 +585,8 @@ export default function HadeelApp() {
       {!routeNames.includes(route)&&<main className="h-page"><PageIntro title="404" body={t('common.noResults')}/><button className="h-button h-button-primary" onClick={()=>navigate('home')}>{t('nav.shop')}</button></main>}
       <footer className="h-footer"><div className="h-footer-brand"><a className="h-wordmark h-wordmark-footer" href="#/" onClick={e=>{e.preventDefault();navigate('home')}}><b>هديل</b><span>Hadeel</span></a><p>{t('footer.line')}</p>{socials('h-social')}</div><div className="h-footer-links"><b>{t('footer.quick')}</b>{['shop','custom','workshops','gallery','learn','about','contact','policies'].map(key=><button key={key} onClick={()=>navigate(key)}>{t('nav.'+key)||t('policies.title')}</button>)}</div><div className="h-footer-contact"><b>{t('footer.contact')}</b><a href={whatsappUrl+'?text='+encodeURIComponent(whatsappGreeting)} target="_blank" rel="noreferrer"><MessageCircle size={15}/> WhatsApp</a><a href={'tel:'+PHONE}><Phone size={15}/> {PHONE}</a>{settings.site_email&&<a href={'mailto:'+settings.site_email}><Mail size={15}/> {settings.site_email}</a>}</div><div className="h-footer-bottom"><span>© {new Date().getFullYear()} {t('brand')} · {t('footer.copyright')}</span><button onClick={()=>navigate('admin')}>Admin</button></div></footer>
       <a className="h-floating-wa" href={whatsappUrl+'?text='+encodeURIComponent(whatsappGreeting)} target="_blank" rel="noreferrer" aria-label={t('contact.whatsapp')}><MessageCircle/></a>
-      {cartOpen&&<div className="h-overlay" onClick={()=>setCartOpen(false)}><aside className="h-drawer" role="dialog" aria-modal="true" aria-label={t('cart.title')} onClick={e=>e.stopPropagation()}><div className="h-drawer-head"><h2>{t('cart.title')}</h2><button onClick={()=>setCartOpen(false)} aria-label={t('common.close')}><X/></button></div>
-        {orderResult?<div className="h-order-success"><Check/><h3>{t('cart.success')}</h3><b>{orderResult.order_number}</b><p>{t('cart.successBody')}</p><strong>{money(orderResult.total)}</strong><button className="h-button h-button-primary" onClick={()=>{setOrderResult(null);setCartOpen(false)}}>{t('common.close')}</button></div>:cart.length===0?<EmptyState title={t('cart.empty')} body={t('cart.emptyBody')}/>:<><div className="h-cart-lines">{cart.map(line=><article key={line.product.id+'-'+line.personalization} className="h-cart-line"><div className="h-cart-thumb">{productImage(line.product)?<img src={productImage(line.product)} alt={isAr?line.product.name_ar:line.product.name_en||line.product.name_ar}/>:<Gem/>}</div><div className="h-cart-line-copy"><b>{isAr?line.product.name_ar:line.product.name_en||line.product.name_ar}</b><small>{money(line.product.discount_price||line.product.price)}</small>{line.personalization&&<small>{line.personalization}</small>}<div className="h-qty"><button onClick={()=>setCart(rows=>rows.map(x=>x===line?{...x,qty:Math.max(1,x.qty-1)}:x))} aria-label="minus"><Minus/></button><span>{line.qty}</span><button onClick={()=>setCart(rows=>rows.map(x=>x===line?{...x,qty:x.qty+1}:x))} aria-label="plus"><Plus/></button><button className="h-remove" onClick={()=>setCart(rows=>rows.filter(x=>x!==line))}>{t('cart.remove')}</button></div></div></article>)}</div>
+      {cartOpen&&<div className="h-overlay" onClick={()=>setCartOpen(false)}><aside className="h-drawer" role="dialog" aria-modal="true" aria-label={t('cart.title')} onClick={e=>e.stopPropagation()}><div className="h-drawer-head"><h2>{t('cart.title')}</h2><button onClick={()=>{setCartOpen(false);setOrderResult(null)}} aria-label={t('common.close')}><X/></button></div>
+        {orderResult?<div className="h-order-success"><Check/><h3>{t('cart.success')}</h3><b>{orderResult.order_number}</b><p>{t('cart.successBody')}</p><strong>{money(orderResult.total)}</strong>{orderWhatsAppHref&&<a className="h-button h-button-primary" href={orderWhatsAppHref} target="_blank" rel="noreferrer">{t('cart.whatsappFollow')}<MessageCircle/></a>}<button className="h-button h-button-outline" onClick={()=>{setOrderResult(null);setCartOpen(false)}}>{t('common.close')}</button></div>:cart.length===0?<EmptyState title={t('cart.empty')} body={t('cart.emptyBody')}/>:<><div className="h-cart-lines">{cart.map(line=><article key={line.product.id+'-'+line.personalization} className="h-cart-line"><div className="h-cart-thumb">{productImage(line.product)?<img src={productImage(line.product)} alt={isAr?line.product.name_ar:line.product.name_en||line.product.name_ar}/>:<Gem/>}</div><div className="h-cart-line-copy"><b>{isAr?line.product.name_ar:line.product.name_en||line.product.name_ar}</b><small>{money(line.product.discount_price||line.product.price)}</small>{line.personalization&&<small>{line.personalization}</small>}<div className="h-qty"><button onClick={()=>setCart(rows=>rows.map(x=>x===line?{...x,qty:Math.max(1,x.qty-1)}:x))} aria-label="minus"><Minus/></button><span>{line.qty}</span><button onClick={()=>setCart(rows=>rows.map(x=>x===line?{...x,qty:x.qty+1}:x))} aria-label="plus"><Plus/></button><button className="h-remove" onClick={()=>setCart(rows=>rows.filter(x=>x!==line))}>{t('cart.remove')}</button></div></div></article>)}</div>
           <form className="h-checkout-form" onSubmit={placeOrder}><div className="h-order-summary"><span>{t('cart.subtotal')} <b>{money(cartSubtotal)}</b></span><span>{t('cart.delivery')} <b>{deliveryType==='pickup'?money(0):selectedZone?money(selectedZone.fee):money(settings.delivery_fee||0)}</b></span><span className="h-total"><b>{t('cart.total')}</b><strong>{money(cartTotal)}</strong></span></div>
             <h3>{t('cart.checkoutTitle')}</h3><div className="h-form-grid"><label>{t('cart.name')}<input required value={customer.name} onChange={e=>setCustomer({...customer,name:e.target.value})}/></label><label>{t('cart.phone')}<input required type="tel" value={customer.phone} onChange={e=>setCustomer({...customer,phone:e.target.value})}/></label><label>{t('cart.email')}<input type="email" value={customer.email} onChange={e=>setCustomer({...customer,email:e.target.value})}/></label><label>{t('cart.city')}<input value={customer.city} onChange={e=>setCustomer({...customer,city:e.target.value})}/></label><label className="h-form-full">{t('cart.address')}<input value={customer.address} onChange={e=>setCustomer({...customer,address:e.target.value})}/></label><label className="h-form-full">{t('cart.notes')}<textarea rows="2" value={customer.notes} onChange={e=>setCustomer({...customer,notes:e.target.value})}/></label></div>
             <fieldset><legend>{t('cart.deliveryMethod')}</legend><label><input type="radio" checked={deliveryType==='delivery'} onChange={()=>setDeliveryType('delivery')}/> {t('cart.delivery')}</label><label><input type="radio" checked={deliveryType==='pickup'} onChange={()=>setDeliveryType('pickup')}/> {t('cart.pickup')}</label></fieldset>{deliveryType==='delivery'&&activeZones.length>0&&<label>{t('cart.zone')}<select required value={deliveryZone} onChange={e=>setDeliveryZone(e.target.value)}><option value="">{t('cart.chooseZone')}</option>{activeZones.map(z=><option key={z.id} value={z.zone_code}>{isAr?z.name_ar:z.name_en} — {money(z.fee)}</option>)}</select></label>}
