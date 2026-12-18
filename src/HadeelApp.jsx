@@ -96,6 +96,8 @@ export default function HadeelApp() {
   const [courses,setCourses] = useState([]);
   const [articles,setArticles] = useState([]);
   const [gallery,setGallery] = useState([]);
+  const [galleryCategory,setGalleryCategory] = useState('all');
+  const [bulkFile,setBulkFile] = useState(null);
   const [faqs,setFaqs] = useState([]);
   const [reviews,setReviews] = useState([]);
   const [zones,setZones] = useState([]);
@@ -256,7 +258,11 @@ export default function HadeelApp() {
         const cat=catMap.get(p.category_id);
         return {...p,images:imgs,image_url:main?.url||p.image_url||'',category_ar:cat?.name_ar||'',category_en:cat?.name_en||''};
       }));
-      setCategories(value(2));setWorkshops(value(3));setCourses(value(4));setArticles(value(5));
+      setCategories(value(2));
+      const workshopRows=value(3);
+      const workshopSeats=await Promise.all(workshopRows.map(workshop=>supabase.rpc('get_workshop_seats_left',{p_workshop_id:workshop.id})));
+      setWorkshops(workshopRows.map((workshop,index)=>({...workshop,seats_left:workshopSeats[index]?.error?null:workshopSeats[index]?.data})));
+      setCourses(value(4));setArticles(value(5));
       setGallery(value(6));setFaqs(value(7));setReviews(value(8));setZones(value(9));
       const requiredOkay=jobs[0].status==='fulfilled'&&!jobs[0].value.error && jobs[1].status==='fulfilled'&&!jobs[1].value.error;
       if(!requiredOkay) setLoadError('partial');
@@ -414,12 +420,13 @@ export default function HadeelApp() {
   async function submitBulkQuote(e){
     e.preventDefault();setBulkBusy(true);setBulkNotice('');
     try{
-      const {error}=await supabase.from('bulk_quotes').insert({
-        customer_name:bulkDraft.name.trim(),phone:bulkDraft.phone.trim(),email:bulkDraft.email.trim()||null,
+      const payload={name:bulkDraft.name.trim(),phone:bulkDraft.phone.trim(),email:bulkDraft.email.trim(),
         project_type:bulkDraft.project_type,quantity:Number(bulkDraft.quantity)||1,budget:bulkDraft.budget||null,
-        target_date:bulkDraft.target_date||null,details:bulkDraft.details
-      });
-      if(error)throw error;setBulkNotice(t('custom.bulkSuccess'));setBulkDraft({name:'',phone:'',email:'',project_type:'events',quantity:'1',budget:'',target_date:'',details:''});
+        target_date:bulkDraft.target_date||null,details:bulkDraft.details};
+      const saved=await sendCustomerSubmission('bulk_quote',payload,bulkFile);
+      setBulkNotice(t('custom.bulkSuccess')+(saved?.reference?' · '+(isAr?'رقم الطلب: ':'Reference: ')+saved.reference:''));
+      setBulkDraft({name:'',phone:'',email:'',project_type:'events',quantity:'1',budget:'',target_date:'',details:''});
+      setBulkFile(null);
     }catch(error){setBulkNotice(error.message||'Could not send request.')}
     finally{setBulkBusy(false)}
   }
@@ -614,13 +621,14 @@ export default function HadeelApp() {
           <label>{t('custom.email')}<input type="email" value={bulkDraft.email} onChange={e=>setBulkDraft({...bulkDraft,email:e.target.value})}/></label><label>{t('custom.projectType')}<select value={bulkDraft.project_type} onChange={e=>setBulkDraft({...bulkDraft,project_type:e.target.value})}><option value="events">Wedding / Newborn favours</option><option value="corporate">Corporate gifts</option><option value="interior">Interior décor project</option></select></label>
           <label>{t('custom.quantity')}<input type="number" min="1" max="10000" value={bulkDraft.quantity} onChange={e=>setBulkDraft({...bulkDraft,quantity:e.target.value})}/></label><label>{t('custom.targetDate')}<input type="date" value={bulkDraft.target_date} onChange={e=>setBulkDraft({...bulkDraft,target_date:e.target.value})}/></label>
           <label>{t('custom.budget')}<input value={bulkDraft.budget} onChange={e=>setBulkDraft({...bulkDraft,budget:e.target.value})}/></label><label className="h-form-full">{t('custom.notes')}<textarea required rows="4" value={bulkDraft.details} onChange={e=>setBulkDraft({...bulkDraft,details:e.target.value})}/></label>
+          <label className="h-form-full">{t('custom.reference')}<input type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>setBulkFile(e.target.files?.[0]||null)}/></label>
         </div><button className="h-button h-button-primary" disabled={bulkBusy}>{bulkBusy?t('common.sending'):t('custom.bulkSubmit')}</button>{bulkNotice&&<p className="h-form-notice" role="status">{bulkNotice}</p>}</form>
       </section></main>}
       {route==='workshops'&&<main className="h-page"><PageIntro eyebrow={t('workshops.eyebrow')} title={t('workshops.title')} body={t('workshops.body')}/>
         <WorkshopCards workshops={workshops} lang={lang} t={t} onBook={setBookingTarget} emptyText={t('workshops.empty')}/>
         <section className="h-course-section"><div className="h-section-head"><span className="h-eyebrow">{t('workshops.courses')}</span><h2>{t('workshops.courses')}</h2></div>{courses.length?courses.map(course=><article key={course.id} className="h-course-card"><div><h3>{isAr?course.title_ar:course.title_en||course.title_ar}</h3><p>{isAr?course.excerpt_ar:course.excerpt_en||course.excerpt_ar}</p><small>{money(course.price)} · {isAr?course.duration_ar:course.duration_en}</small></div><button className="h-button h-button-secondary" onClick={()=>{setCourseTarget(course);setBookingDraft({name:'',phone:'',email:'',seats:1,notes:''});setCourseNotice('')}}>{t('workshops.enroll')}</button></article>):<EmptyState title={t('workshops.courseEmpty')} body={t('workshops.body')}/>}</section>
       </main>}
-      {route==='gallery'&&<main className="h-page"><PageIntro eyebrow={t('gallery.eyebrow')} title={t('gallery.title')} body={t('gallery.body')}/><GalleryGrid items={gallery} lang={lang} onOpen={item=>setSelectedProduct({gallery:item})} emptyText={t('gallery.empty')}/></main>}
+      {route==='gallery'&&<main className="h-page"><PageIntro eyebrow={t('gallery.eyebrow')} title={t('gallery.title')} body={t('gallery.body')}/><div className="h-gallery-filters">{[['all',t('gallery.all')],['gypsum',t('gallery.gypsum')],['resin',t('gallery.resin')],['handmade',t('gallery.handmade')],['projects',t('gallery.projects')]].map(([key,label])=><button type="button" key={key} className={galleryCategory===key?'active':''} onClick={()=>setGalleryCategory(key)}>{label}</button>)}</div><GalleryGrid items={galleryCategory==='all'?gallery:gallery.filter(item=>item.category===galleryCategory)} lang={lang} onOpen={item=>setSelectedProduct({gallery:item})} emptyText={t('gallery.empty')}/></main>}
       {route==='learn'&&<main className="h-page"><PageIntro eyebrow={t('learn.eyebrow')} title={t('learn.title')} body={t('learn.body')}/><ArticleCards articles={articles} lang={lang} emptyText={t('learn.empty')} onOpen={item=>setSelectedProduct({article:item})}/></main>}
       {route==='about'&&<main className="h-page"><PageIntro eyebrow={t('about.eyebrow')} title={settings.about_title_ar&&isAr?settings.about_title_ar:settings.about_title_en&&!isAr?settings.about_title_en:t('about.title')} body={isAr?(settings.about_body_ar||t('about.body')):(settings.about_body_en||t('about.body'))}/><section className="h-about-grid"><article><Leaf/><h2>{t('about.values')}</h2><p>{isAr?(settings.about_values_ar||t('home.whyItems')[0]?.[1]||''):(settings.about_values_en||t('home.whyItems')[0]?.[1]||'')}</p></article><article><Sparkles/><h2>{t('about.process')}</h2><p>{isAr?(settings.about_process_ar||'نراجع الفكرة والخامة والوقت والتفاصيل قبل تأكيد الطلب.'): (settings.about_process_en||'We review the idea, material, timing and details before confirming a request.')}</p></article></section></main>}
       {route==='contact'&&<main className="h-page"><PageIntro eyebrow={t('contact.eyebrow')} title={t('contact.title')} body={t('contact.body')}/><section className="h-contact-layout"><div className="h-contact-card"><a href={whatsappUrl+'?text='+encodeURIComponent(whatsappGreeting)} target="_blank" rel="noreferrer"><MessageCircle/><span><b>{t('contact.whatsapp')}</b><small dir="ltr">{settings.whatsapp_number||PHONE}</small></span><ArrowUpRight/></a><a href={callUrl}><Phone/><span><b>{t('contact.call')}</b><small dir="ltr">{settings.whatsapp_number||PHONE}</small></span><ArrowUpRight/></a>{settings.site_email&&<a href={'mailto:'+settings.site_email}><Mail/><span><b>{t('contact.email')}</b><small>{settings.site_email}</small></span><ArrowUpRight/></a>}{(isAr?settings.site_address_ar:settings.site_address_en)&&<div><MapPin/><span><b>{t('contact.address')}</b><small>{isAr?settings.site_address_ar:settings.site_address_en}</small></span></div>}{(isAr?settings.studio_working_hours_ar:settings.studio_working_hours_en)&&<div><Clock3/><span><b>{t('contact.hours')}</b><small>{isAr?settings.studio_working_hours_ar:settings.studio_working_hours_en}</small></span></div>}{settings.map_url&&isExternalUrl(settings.map_url)&&<a href={settings.map_url} target="_blank" rel="noreferrer"><MapPin/><span><b>{t('contact.map')}</b></span><ExternalLink/></a>}{activeSocials.length>0&&<div className="h-social-row">{socials()}</div>}</div>
