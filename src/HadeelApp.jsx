@@ -20,11 +20,11 @@ const BASE = import.meta.env.BASE_URL || '/';
 const dict = { ar, en };
 const routeNames = ['home','shop','product','custom','workshops','gallery','learn','about','contact','policies'];
 const socialItems = [
-  ['social_instagram_url', Instagram, 'Instagram', 'social_instagram_visible'],
-  ['social_tiktok_url', Music2, 'TikTok', 'social_tiktok_visible'],
-  ['social_facebook_url', Facebook, 'Facebook', 'social_facebook_visible'],
-  ['social_youtube_url', Youtube, 'YouTube', 'social_youtube_visible'],
-  ['social_pinterest_url', Pin, 'Pinterest', 'social_pinterest_visible']
+  ['social_instagram_url', Instagram, 'Instagram', 'social_instagram_visible', 'instagram'],
+  ['social_tiktok_url', Music2, 'TikTok', 'social_tiktok_visible', 'tiktok'],
+  ['social_facebook_url', Facebook, 'Facebook', 'social_facebook_visible', 'facebook'],
+  ['social_youtube_url', Youtube, 'YouTube', 'social_youtube_visible', 'youtube'],
+  ['social_pinterest_url', Pin, 'Pinterest', 'social_pinterest_visible', 'pinterest']
 ];
 const categoryTiles = [
   { key:'gypsum', ar:'فن الجفصين', en:'Gypsum Art', icon:Flower2, tone:'plaster' },
@@ -498,7 +498,7 @@ export default function HadeelApp() {
   }
 
   const productImage=(product)=>product.image_url||'';
-  const socials=(className='')=>activeSocials.map(([key,Icon,name])=><a className={className} key={key} href={settings[key]} target="_blank" rel="noreferrer" aria-label={name}><Icon size={18}/></a>);
+  const socials=(className='')=>activeSocials.map(([key,,name,,slug])=><a className={className+' h-social-brand'} key={key} href={settings[key]} target="_blank" rel="noopener noreferrer" aria-label={name} title={name}><img src={'https://cdn.simpleicons.org/'+slug+'/51483E'} alt="" width="19" height="19" loading="lazy"/></a>);
   const waButton=(label,cls='h-button h-button-primary')=><a className={cls} href={whatsappUrl+'?text='+encodeURIComponent(whatsappGreeting)} target="_blank" rel="noreferrer"><MessageCircle size={18}/>{label}</a>;
 
   useEffect(()=>{
