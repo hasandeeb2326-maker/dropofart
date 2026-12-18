@@ -499,33 +499,92 @@ export default function HadeelApp() {
   const waButton=(label,cls='h-button h-button-primary')=><a className={cls} href={whatsappUrl+'?text='+encodeURIComponent(whatsappGreeting)} target="_blank" rel="noreferrer"><MessageCircle size={18}/>{label}</a>;
 
   useEffect(()=>{
-    const meta=(name,content)=>{
-      let el=document.querySelector('meta[name="'+name+'"]');
-      if(!el){el=document.createElement('meta');el.name=name;document.head.appendChild(el);}
-      el.content=content;
+    const meta=(attribute,key,value)=>{
+      let element=document.querySelector('meta['+attribute+'="'+key+'"]');
+      if(!element){element=document.createElement('meta');element.setAttribute(attribute,key);document.head.appendChild(element);}
+      element.content=value;
     };
-    meta('description',isAr?'استوديو هديل للأعمال اليدوية في لبنان — فن الجفصين والريزين والهدايا المصنوعة بعناية.':'Hadeel handmade studio in Lebanon — gypsum art, finished resin décor and thoughtful gifts.');
-    meta('robots',route==='admin'?'noindex,nofollow':'index,follow');
-    const canonical=document.querySelector('link[rel="canonical"]');
-    if(canonical)canonical.href=window.location.origin+window.location.pathname;
-    let alt=document.querySelector('link[rel="alternate"][hreflang="ar-LB"]');
-    if(!alt){alt=document.createElement('link');alt.rel='alternate';alt.hreflang='ar-LB';document.head.appendChild(alt);}
-    alt.href=window.location.origin+window.location.pathname+'#/'+route;
-  },[route,isAr]);
+    const isProduct=route==='product'&&selectedProduct;
+    const isArticle=route==='learn'&&selectedProduct?.article;
+    const pageTitle=isProduct?(isAr?selectedProduct.name_ar:selectedProduct.name_en||selectedProduct.name_ar)
+      :isArticle?(isAr?selectedProduct.article.title_ar:selectedProduct.article.title_en||selectedProduct.article.title_ar)
+      :(pageTitles[route]||'Hadeel');
+    const pageDescription=isProduct?(isAr?(selectedProduct.description_ar||'قطعة يدوية من استوديو هديل في لبنان.'):(selectedProduct.description_en||'A handmade piece from Hadeel Studio in Lebanon.'))
+      :isArticle?(isAr?(selectedProduct.article.excerpt_ar||selectedProduct.article.title_ar):(selectedProduct.article.excerpt_en||selectedProduct.article.title_en||selectedProduct.article.title_ar))
+      :(isAr?'استوديو هديل للأعمال اليدوية في لبنان — فن الجفصين والريزين والهدايا المصنوعة بعناية.':'Hadeel handmade studio in Lebanon — gypsum art, finished resin décor and thoughtful gifts.');
+    document.title=pageTitle+' | '+(isAr?'هديل':'Hadeel');
+    meta('name','description',pageDescription);
+    meta('name','robots',route==='admin'?'noindex,nofollow':'index,follow');
+    meta('property','og:title',pageTitle+' | '+(isAr?'هديل':'Hadeel'));
+    meta('property','og:description',pageDescription);
+    meta('property','og:type',isProduct?'product':isArticle?'article':'website');
+    meta('property','og:site_name','Hadeel | هديل');
+    const canonical=window.location.origin+window.location.pathname+'#/'+route+(isProduct?'/'+encodeURIComponent(selectedProduct.slug||selectedProduct.id):'');
+    const canonicalLink=document.querySelector('link[rel="canonical"]');
+    if(canonicalLink)canonicalLink.href=canonical;
+    ['ar-LB','en'].forEach(language=>{
+      let alternate=document.querySelector('link[rel="alternate"][hreflang="'+language+'"]');
+      if(!alternate){alternate=document.createElement('link');alternate.rel='alternate';alternate.hreflang=language;document.head.appendChild(alternate);}
+      alternate.href=canonical;
+    });
+  },[route,isAr,selectedProduct,pageTitles]);
 
   useEffect(()=>{
     if(route==='admin')return;
-    const jsonLd={
+    const business={
       '@context':'https://schema.org','@type':'LocalBusiness',name:'Hadeel | هديل',
       description:'Handmade gypsum décor, finished resin art and handmade gifts in Lebanon.',
-      telephone:'+'+whatsapp,priceRange:'$',address:settings.site_address_en?{'@type':'PostalAddress',streetAddress:settings.site_address_en,addressCountry:'LB'}:undefined,
-      sameAs:activeSocials.map(([key])=>settings[key])
+      telephone:'+'+whatsapp,priceRange:'$$',
+      address:settings.site_address_en?{'@type':'PostalAddress',streetAddress:settings.site_address_en,addressCountry:'LB'}:undefined,
+      sameAs:activeSocials.map(([key,, ,visibleKey])=>settings[key]).filter(Boolean)
     };
-    const old=document.getElementById('hadeel-localbusiness-jsonld');
-    if(old)old.remove();
-    const script=document.createElement('script');script.id='hadeel-localbusiness-jsonld';script.type='application/ld+json';script.textContent=JSON.stringify(jsonLd);document.head.appendChild(script);
+    const structured=[business];
+    if(route==='product'&&selectedProduct){
+      const item=selectedProduct;
+      structured.push({'@context':'https://schema.org','@type':'Product',
+        name:isAr?(item.name_ar||item.name_en):(item.name_en||item.name_ar),
+        description:isAr?(item.description_ar||item.description_en):(item.description_en||item.description_ar),
+        image:item.image_url||undefined,sku:item.slug||item.id,material:item.material_en||item.material_ar,
+        offers:{'@type':'Offer',priceCurrency:'USD',price:Number(item.discount_price||item.price||0),
+          availability:(item.availability_mode==='made_to_order'||Number(item.stock_quantity)>0)?'https://schema.org/InStock':'https://schema.org/OutOfStock',
+          url:window.location.origin+window.location.pathname+'#/product/'+encodeURIComponent(item.slug||item.id)}
+      });
+    }
+    if(route==='learn'&&selectedProduct?.article){
+      const article=selectedProduct.article;
+      structured.push({'@context':'https://schema.org','@type':'Article',
+        headline:isAr?(article.title_ar||article.title_en):(article.title_en||article.title_ar),
+        description:isAr?(article.excerpt_ar||article.excerpt_en):(article.excerpt_en||article.excerpt_ar),
+        image:article.cover_image_url||undefined,datePublished:article.published_at||article.created_at,
+        author:{'@type':'Organization',name:'Hadeel | هديل'}
+      });
+    }
+    if(route==='workshops'){
+      workshops.filter(item=>item.status==='published'&&!item.is_sample&&item.starts_at).forEach(item=>{
+        structured.push({'@context':'https://schema.org','@type':'Event',
+          name:isAr?(item.title_ar||item.title_en):(item.title_en||item.title_ar),
+          startDate:item.starts_at,endDate:item.ends_at||undefined,
+          eventAttendanceMode:item.format==='online'?'https://schema.org/OnlineEventAttendanceMode':'https://schema.org/OfflineEventAttendanceMode',
+          location:item.format==='online'?undefined:{'@type':'Place','name':item.location_en||item.location_ar||'Lebanon'},
+          offers:{'@type':'Offer',price:Number(item.price||0),priceCurrency:'USD',
+            availability:item.booking_open?'https://schema.org/InStock':'https://schema.org/SoldOut'}
+        });
+      });
+    }
+    if(faqs.length){
+      structured.push({'@context':'https://schema.org','@type':'FAQPage',
+        mainEntity:faqs.map(item=>({'@type':'Question',
+          name:isAr?(item.question_ar||item.question_en):(item.question_en||item.question_ar),
+          acceptedAnswer:{'@type':'Answer',text:isAr?(item.answer_ar||item.answer_en):(item.answer_en||item.answer_ar)}
+        }))
+      });
+    }
+    const id='hadeel-structured-data';
+    const old=document.getElementById(id);if(old)old.remove();
+    const script=document.createElement('script');script.id=id;script.type='application/ld+json';
+    script.textContent=JSON.stringify(structured);document.head.appendChild(script);
     return()=>script.remove();
-  },[route,settings,activeSocials]);
+  },[route,settings,activeSocials,isAr,whatsapp,selectedProduct,workshops,faqs]);
 
   if(route==='admin'){
     return <AdminDashboard
