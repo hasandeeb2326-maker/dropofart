@@ -617,3 +617,18 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
  .h-price-filter{width:100%;min-width:0}
  .h-clear-filters{width:100%}
 }
+
+.h-gallery-filters{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:-10px 0 28px}
+.h-gallery-filters button{min-height:37px;padding:0 15px;border:1px solid var(--h-line);border-radius:999px;background:var(--h-white);color:var(--h-muted);font-size:11px;font-weight:700}
+.h-gallery-filters button.active{background:var(--h-charcoal);border-color:var(--h-charcoal);color:white}
+.h-workshop-seats{display:block;margin:0 0 10px;color:var(--h-teal);font-size:11px;font-weight:800}
+.h-course-lessons{margin:10px 0;padding:10px 12px;border-radius:10px;background:#F5F0E8;color:var(--h-charcoal);font-size:11px}
+.h-course-lessons summary{cursor:pointer;font-weight:800}
+.h-course-lessons ol{margin:8px 0 0;padding-inline-start:22px;color:var(--h-muted);line-height:1.9}
+.hadeel-notification-unread{background:#F7EFE7!important;border-inline-start:3px solid var(--h-terracotta)!important}
+.hadeel-notification-unread b{color:var(--h-terracotta)}
+@media(max-width:760px){
+ .h-gallery-filters{justify-content:flex-start;overflow-x:auto;flex-wrap:nowrap;margin-inline:-17px;padding:0 17px 6px}
+ .h-gallery-filters button{flex:0 0 auto}
+ .h-workshop-seats{font-size:10px}
+}
