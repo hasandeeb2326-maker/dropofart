@@ -96,6 +96,7 @@ export default function HadeelApp() {
   const [courses,setCourses] = useState([]);
   const [articles,setArticles] = useState([]);
   const [gallery,setGallery] = useState([]);
+  const [craftStories,setCraftStories] = useState([]);
   const [galleryCategory,setGalleryCategory] = useState('all');
   const [bulkFile,setBulkFile] = useState(null);
   const [faqs,setFaqs] = useState([]);
@@ -234,7 +235,8 @@ export default function HadeelApp() {
         supabase.from('gallery_items').select('*').eq('status','published').eq('is_sample',false).order('sort_order').order('created_at',{ascending:false}),
         supabase.from('faqs').select('*').eq('is_published',true).eq('is_sample',false).order('sort_order'),
         supabase.from('customer_reviews').select('id,customer_name,title,comment,rating,created_at').eq('status','approved').eq('is_sample',false).order('created_at',{ascending:false}).limit(8),
-        supabase.from('delivery_zones').select('*').eq('is_active',true).order('sort_order')
+        supabase.from('delivery_zones').select('*').eq('is_active',true).order('sort_order'),
+        supabase.from('craft_stories').select('*').eq('is_published',true).order('sort_order').order('created_at',{ascending:false}).limit(8)
       ]);
       const value=(index)=>jobs[index].status==='fulfilled'&&!jobs[index].value.error?jobs[index].value.data||[]:[];
       const settingsRows=value(0);
@@ -264,7 +266,7 @@ export default function HadeelApp() {
       const workshopSeats=await Promise.all(workshopRows.map(workshop=>supabase.rpc('get_workshop_seats_left',{p_workshop_id:workshop.id})));
       setWorkshops(workshopRows.map((workshop,index)=>({...workshop,seats_left:workshopSeats[index]?.error?null:workshopSeats[index]?.data})));
       setCourses(value(4));setArticles(value(5));
-      setGallery(value(6));setFaqs(value(7));setReviews(value(8));setZones(value(9));
+      setGallery(value(6));setFaqs(value(7));setReviews(value(8));setZones(value(9));setCraftStories(value(10));
       const requiredOkay=jobs[0].status==='fulfilled'&&!jobs[0].value.error && jobs[1].status==='fulfilled'&&!jobs[1].value.error;
       if(!requiredOkay) setLoadError('partial');
     } catch(error) {
@@ -646,6 +648,7 @@ export default function HadeelApp() {
         <section className="h-section"><div className="h-section-head h-section-between"><div><span className="h-eyebrow">{t('home.workshopsTitle')}</span><h2>{t('home.workshopsTitle')}</h2></div><button className="h-text-link" onClick={()=>navigate('workshops')}>{t('common.viewAll')}<ArrowLeft/></button></div><WorkshopCards workshops={workshops.slice(0,3)} lang={lang} t={t} onBook={setBookingTarget}/></section>
         <section className="h-section h-gallery-teaser"><div className="h-section-head h-section-between"><div><span className="h-eyebrow">{t('home.galleryTitle')}</span><h2>{t('home.galleryTitle')}</h2></div><button className="h-text-link" onClick={()=>navigate('gallery')}>{t('common.viewAll')}<ArrowLeft/></button></div><GalleryGrid items={gallery.slice(0,6)} lang={lang} onOpen={item=>setSelectedProduct({gallery:item})}/></section>
         <section className="h-section h-why-section"><div className="h-section-head"><span className="h-eyebrow">{t('home.whyTitle')}</span><h2>{t('home.whyTitle')}</h2></div><div className="h-why-grid">{[0,1,2,3].map((n)=><article key={n}><ShieldCheck/><b>{t('home.whyItems')[n]?.[0]||''}</b><p>{t('home.whyItems')[n]?.[1]||''}</p></article>)}</div></section>
+        {craftStories.length>0&&<section className="h-section h-craft-stories"><div className="h-section-head"><span className="h-eyebrow">{isAr?"من داخل عالم هديل":"INSIDE HADEEL STUDIO"}</span><h2>{isAr?"حكاية كل قطعة":"The story behind every piece"}</h2><p>{isAr?"شاهدي تفاصيل العمل والإبداع كما تختارها هديل من داخل الاستوديو.":"A closer look at the craft and creativity, shared by Hadeel from the studio."}</p></div><div className="h-craft-story-grid">{craftStories.map(item=><article className="h-craft-story-card" key={item.id}>{item.media_type==="video"?<video src={item.media_url} controls playsInline preload="metadata" aria-label={isAr?item.title_ar:item.title_en||item.title_ar}/>:<img src={item.media_url} alt={isAr?item.title_ar:item.title_en||item.title_ar} loading="lazy"/>}<div><h3>{isAr?item.title_ar:item.title_en||item.title_ar}</h3>{(isAr?item.description_ar:item.description_en||item.description_ar)&&<p>{isAr?item.description_ar:item.description_en||item.description_ar}</p>}</div></article>)}</div></section>}
         {reviews.length>0&&<section className="h-section"><div className="h-section-head"><span className="h-eyebrow">{t('home.reviewsTitle')}</span><h2>{t('home.reviewsTitle')}</h2></div><div className="h-review-grid">{reviews.map(row=><article key={row.id}><div className="h-stars">{'★'.repeat(Number(row.rating)||5)}</div><b>{row.title||row.customer_name}</b><p>{row.comment}</p><small>{row.customer_name}</small></article>)}</div></section>}
         <section className="h-section h-articles-teaser"><div className="h-section-head h-section-between"><div><span className="h-eyebrow">{t('home.articlesTitle')}</span><h2>{t('home.articlesTitle')}</h2></div><button className="h-text-link" onClick={()=>navigate('learn')}>{t('common.viewAll')}<ArrowLeft/></button></div><ArticleCards articles={articles.slice(0,3)} lang={lang} onOpen={item=>navigate('learn')}/></section>
         <Newsletter t={t} email={newsletterEmail} setEmail={setNewsletterEmail} busy={newsletterBusy} notice={newsletterNotice} onSubmit={subscribe}/>
