@@ -703,3 +703,69 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .h-craft-story-card h3{margin:0 0 8px;font-family:'Tajawal',sans-serif;font-size:19px;color:var(--ink,#40372f)}
 .h-craft-story-card p{margin:0;color:var(--muted,#887e72);line-height:1.9;font-size:14px}
 @media(max-width:600px){.h-craft-story-grid{gap:15px}.h-craft-story-card{border-radius:14px}.h-craft-story-card>div{padding:14px}}
+
+
+/* DROP OF ART — refined motion system */
+@keyframes doa-fade-up{
+  from{opacity:0;transform:translate3d(0,22px,0)}
+  to{opacity:1;transform:translate3d(0,0,0)}
+}
+@keyframes doa-soft-in{
+  from{opacity:0;filter:blur(5px)}
+  to{opacity:1;filter:blur(0)}
+}
+@keyframes doa-float{
+  0%,100%{transform:translate3d(0,0,0) rotate(9deg)}
+  50%{transform:translate3d(0,-10px,0) rotate(6deg)}
+}
+@keyframes doa-orbit{
+  from{transform:rotate(-9deg)}
+  to{transform:rotate(351deg)}
+}
+.h-hero-copy{animation:doa-fade-up .8s cubic-bezier(.2,.7,.2,1) both}
+.h-hero-gallery{animation:doa-soft-in 1s ease .12s both}
+.h-hero-stamp{animation:doa-float 5s ease-in-out 1s infinite}
+.h-announcement{animation:doa-soft-in .6s ease both}
+.h-header{transition:background .3s ease,box-shadow .3s ease}
+.h-nav a::after{transition:transform .3s cubic-bezier(.2,.7,.2,1)}
+.h-category-tile,.h-product-card,.h-workshop-card,.h-article-card,.h-review-grid article,.h-why-grid article,.h-craft-story-card{
+  transition:transform .35s cubic-bezier(.2,.7,.2,1),box-shadow .35s ease,border-color .3s ease;
+  will-change:transform
+}
+.h-category-tile:hover,.h-product-card:hover,.h-workshop-card:hover,.h-article-card:hover,.h-review-grid article:hover,.h-why-grid article:hover,.h-craft-story-card:hover{
+  transform:translateY(-6px);
+  box-shadow:0 20px 42px rgba(42,38,35,.11)
+}
+.h-product-photo img,.h-gallery-item img,.h-workshop-card>img,.h-article-card>img,.h-craft-story-card img{
+  transition:transform .75s cubic-bezier(.2,.7,.2,1),filter .5s ease
+}
+.h-product-card:hover .h-product-photo img,.h-gallery-item:hover img,.h-workshop-card:hover>img,.h-article-card:hover>img,.h-craft-story-card:hover img{
+  transform:scale(1.045);
+  filter:saturate(1.04)
+}
+.h-button,.h-icon-button,.h-language,.h-cart-trigger,.h-mobile-menu,.h-product-add,.h-product-fav{
+  transition:transform .22s ease,box-shadow .25s ease,background .25s ease,border-color .25s ease,color .25s ease
+}
+.h-button:active,.h-icon-button:active,.h-language:active,.h-cart-trigger:active,.h-product-add:active{
+  transform:scale(.97)
+}
+.h-banner-orbit{animation:doa-float 7s ease-in-out infinite}
+.h-process-grid>div{transition:transform .3s ease,background .3s ease,box-shadow .3s ease}
+.h-process-grid>div:hover{transform:translateY(-5px);background:#fffdf9;box-shadow:0 14px 28px rgba(42,38,35,.08)}
+.h-craft-story-card video{transition:filter .35s ease}
+.h-craft-story-card:hover video{filter:contrast(1.025) saturate(1.04)}
+.h-overlay{animation:doa-soft-in .2s ease both}
+.h-product-modal,.h-lightbox,.h-article-lightbox{animation:doa-fade-up .28s cubic-bezier(.2,.7,.2,1) both}
+@supports (animation-timeline:view()){
+  .h-section-head,.h-category-tile,.h-product-card,.h-process-grid>div,.h-custom-banner,.h-workshop-card,.h-gallery-item,.h-why-grid article,.h-review-grid article,.h-article-card,.h-craft-story-card{
+    animation:doa-fade-up linear both;
+    animation-timeline:view();
+    animation-range:entry 0% entry 22%
+  }
+}
+@media(hover:none){
+  .h-category-tile:hover,.h-product-card:hover,.h-workshop-card:hover,.h-article-card:hover,.h-review-grid article:hover,.h-why-grid article:hover,.h-craft-story-card:hover{transform:none}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
