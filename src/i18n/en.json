@@ -203,7 +203,8 @@
     "whatsappFollow": "Continue on WhatsApp",
     "error": "We could not place the order. Check your details and try again.",
     "pickupNote": "Pickup details will be confirmed with you after you submit the order.",
-    "international": "International delivery can be discussed on WhatsApp."
+    "international": "International delivery can be discussed on WhatsApp.",
+    "couponPending": "Your code is checked when the order is placed. Any discount will appear in the confirmation."
   },
   "custom": {
     "eyebrow": "Custom orders",

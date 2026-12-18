@@ -1065,7 +1065,7 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
     <main className="admin-login-page" dir={en ? "ltr" : "rtl"} lang={lang}>
       <div className="admin-login-card">
         <a className="admin-login-back" href={storePath}>← العودة إلى المتجر</a>
-        <div className="h-admin-login-wordmark" aria-label="هديل Hadeel"><strong>هديل</strong><span>Hadeel</span></div>
+        <img className="h-admin-login-logo" src={`${import.meta.env.BASE_URL}hadeel-logo.webp`} alt="قطرة فن | DROP OF ART by Hadeel" />
         <span className="admin-kicker">HADEEL · PRIVATE STUDIO</span>
         <h1>{session && !isOwner ? 'هذا الحساب غير مخوّل' : 'دخول المالكة'}</h1>
         <p className="admin-login-intro">{session && !isOwner ? 'هذا البريد ليس حساب المالكة المعتمد.' : 'أدخلي بريد المالكة، وسنرسل رابط دخول لمرة واحدة إلى بريدك. افتحي الرابط للعودة إلى لوحة التحكم.'}</p>
@@ -1150,7 +1150,7 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
     <div className="admin-app" dir={en ? "ltr" : "rtl"} lang={lang}>
       {mobileNav && <button type="button" className="admin-sidebar-backdrop" aria-label={tx('إغلاق القائمة','Close navigation')} onClick={() => setMobileNav(false)} />}
       <aside className={'admin-sidebar ' + (mobileNav ? 'is-open' : '')}>
-        <div className="admin-side-brand h-admin-side-wordmark"><div className="h-admin-mark">هـ</div><div><b>هديل</b><small>HADEEL STUDIO</small></div></div>
+        <div className="admin-side-brand h-admin-side-wordmark"><img className="h-admin-side-logo" src={`${import.meta.env.BASE_URL}hadeel-logo.webp`} alt="قطرة فن" /><div><b>قطرة فن</b><small>DROP OF ART · by Hadeel</small></div></div>
         <div className="admin-side-label">{tx("مساحة الإدارة","ADMIN WORKSPACE")}</div>
         <nav className="admin-side-nav">
           {nav.map(item => <button key={item.id} className={section === item.id ? 'active' : ''} onClick={() => { setSection(item.id); setMobileNav(false); }}><item.icon size={18}/><span>{item.label}</span>{item.id === 'orders' && newOrders > 0 && <i>{newOrders}</i>}{item.id === 'messages' && unreadMessages > 0 && <i>{unreadMessages}</i>}{item.id === 'custom' && newCustomRequests > 0 && <i>{newCustomRequests}</i>}{item.id === 'reviews' && pendingReviews > 0 && <i>{pendingReviews}</i>}{item.id === 'gallery' && pendingGallery > 0 && <i>{pendingGallery}</i>}</button>)}
