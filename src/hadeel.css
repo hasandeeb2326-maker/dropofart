@@ -769,3 +769,21 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+
+/* Official social brand marks — Drop of Art */
+.h-social-brand{
+  width:42px;height:42px;display:inline-flex;align-items:center;justify-content:center;
+  border:1px solid rgba(198,173,122,.42);border-radius:50%;
+  background:rgba(248,245,239,.92);color:#51483E;
+  box-shadow:0 5px 16px rgba(48,41,32,.06);
+  transition:transform .28s ease,background .28s ease,border-color .28s ease,box-shadow .28s ease
+}
+.h-social-brand img{display:block;width:19px;height:19px;object-fit:contain;transition:transform .28s ease}
+.h-social-brand:hover{transform:translateY(-4px);background:#E8DDCE;border-color:#C6AD7A;box-shadow:0 10px 22px rgba(48,41,32,.12)}
+.h-social-brand:hover img{transform:scale(1.12)}
+.h-social-brand:focus-visible{outline:3px solid #68745B;outline-offset:4px}
+.h-social-row .h-social-brand{width:46px;height:46px}
+.h-social-row .h-social-brand img{width:21px;height:21px}
+@media(max-width:600px){.h-social-brand{width:40px;height:40px}.h-social-brand img{width:18px;height:18px}}
+@media(prefers-reduced-motion:reduce){.h-social-brand,.h-social-brand img{transition:none}}
