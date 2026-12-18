@@ -155,7 +155,13 @@
     "careGypsum": "Gypsum is decorative and fragile. Keep it indoors and away from water unless the listing explicitly states that a protective seal has been applied.",
     "careResin": "Wipe gently with a damp cloth and keep away from high heat and prolonged direct sunlight. A piece is not food-safe unless its listing explicitly shows verified confirmation.",
     "foodSafe": "Verified food-contact suitability",
-    "foodSafeNo": "Food-contact suitability not verified"
+    "foodSafeNo": "Food-contact suitability not verified",
+    "requestTitle": "Request a custom version",
+    "requestBody": "Share your details or a reference photo. We will review the customization, timing and price with you.",
+    "sendRequest": "Send customization request",
+    "requestSuccess": "Your customization request was received.",
+    "requestError": "We could not send the customization request.",
+    "linkCopied": "Product link copied."
   },
   "cart": {
     "title": "Your bag",
