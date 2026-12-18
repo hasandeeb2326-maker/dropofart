@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
-  BookOpen, CalendarDays, CheckCircle2, ClipboardList, FileText, Image as ImageIcon,
+  Bell, BookOpen, CalendarDays, CheckCircle2, ClipboardList, FileText, Image as ImageIcon,
   LoaderCircle, MapPin, Package, Pencil, Plus, Save, Settings, Tag, Trash2, Users, X
 } from 'lucide-react';
 
@@ -220,6 +220,9 @@ export default function HadeelAdminStudio({supabase,lang='ar'}){
       if(next==='settings'){
         const {data,error}=await supabase.from('store_settings').select('key,value');
         if(error)throw error;setSettings(Object.fromEntries((data||[]).map(r=>[r.key,r.value])));
+      }else if(next==='notifications'){
+        const {data,error}=await supabase.from('admin_notifications').select('*').order('created_at',{ascending:false}).limit(200);
+        if(error)throw error;setRows(data||[]);
       }else{
         const table=tableConfig[next]?.table||inboxConfig[next]?.table;
         if(!table)throw new Error('Unknown section');
@@ -283,6 +286,15 @@ export default function HadeelAdminStudio({supabase,lang='ar'}){
     if(error){setNotice('تعذّر تحديث الحالة: '+error.message);return;}
     setRows(current=>current.map(item=>item.id===row.id?{...item,status}:item));
   }
+  async function markAllNotificationsRead(){
+    const unread=rows.filter(row=>!row.is_read);
+    if(!unread.length)return;
+    setBusy(true);
+    const {error}=await supabase.from('admin_notifications').update({is_read:true}).in('id',unread.map(row=>row.id));
+    setBusy(false);
+    if(error){setNotice('تعذّر تحديث التنبيهات: '+error.message);return;}
+    setRows(current=>current.map(row=>({...row,is_read:true})));
+  }
   async function saveSettings(e){
     e.preventDefault();setBusy(true);setNotice('');
     try{
@@ -316,6 +328,7 @@ export default function HadeelAdminStudio({supabase,lang='ar'}){
     ['delivery_zones','مناطق التوصيل','Delivery zones',MapPin],
     ['coupons','رموز الخصم','Coupons',Tag],
     ['bulk_quotes','عروض الأسعار','Quote requests',ClipboardList],
+    ['notifications','التنبيهات','Notifications',Bell],
     ['settings','إعدادات هديل','Hadeel settings',Settings]
   ];
   const inboxStatus=(key,status)=>{
@@ -323,7 +336,7 @@ export default function HadeelAdminStudio({supabase,lang='ar'}){
   };
   return <section className="admin-content hadeel-admin-studio">
     <div className="hadeel-admin-title"><div><span className="admin-kicker">HADEEL · CONTENT & STORE</span><h1>{en?'Hadeel studio manager':'إدارة استوديو هديل'}</h1><p>{en?'Manage workshops, articles, gallery, delivery, booking requests and bilingual settings.':'إدارة الورش والمقالات والمعرض ومناطق التوصيل والحجوزات والإعدادات بالعربية والإنجليزية.'}</p></div><button type="button" className="admin-refresh" onClick={()=>loadTab(tab)}><LoaderCircle size={15}/> {en?'Refresh':'تحديث'}</button></div>
-    <div className="hadeel-admin-tabs">{tabs.map(([key,label,labelEn,Icon])=><button key={key} type="button" className={tab===key?'active':''} onClick={()=>{setTab(key);setSearch('');setEditing(null);setImageFile(null);}}><Icon size={16}/><span>{en?labelEn:label}</span></button>)}</div>
+    <div className="hadeel-admin-tabs">{tabs.map(([key,label,labelEn,Icon])=><button key={key} type="button" className={tab===key?'active':''} onClick={()=>{setTab(key);setSearch('');setEditing(null);setImageFile(null);}}><Icon size={16}/><span>{en?labelEn:label}{key==='notifications'&&rows.filter(row=>!row.is_read).length>0?' · '+rows.filter(row=>!row.is_read).length:''}</span></button>)}</div>
     {notice&&<div className="admin-banner" role="status">{notice}<button type="button" onClick={()=>setNotice('')}><X size={15}/></button></div>}
     {tab==='settings'?<form className="admin-panel hadeel-admin-settings" onSubmit={saveSettings}><div className="admin-panel-head"><div><h2>{en?'Contact, brand and policies':'التواصل والهوية والسياسات'}</h2><p>{en?'Only filled social URLs are shown on the public site.':'لا تظهر أيقونة اجتماعية إلا عند إدخال رابطها هنا.'}</p></div></div><div className="hadeel-admin-form-grid">{settingsFields.map(([key,label,labelEn,type])=>{
       const value=settings[key]??(type==='checkbox'?false:'');
@@ -331,6 +344,7 @@ export default function HadeelAdminStudio({supabase,lang='ar'}){
       if(type==='image')return <label className="hadeel-admin-full" key={key}>{en?labelEn:label}<input type="url" dir="ltr" placeholder="https://…" value={value} onChange={e=>setSettings(s=>({...s,[key]:e.target.value}))}/><input type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>setLogoFile(e.target.files?.[0]||null)}/>{logoFile&&<small>{logoFile.name}</small>}</label>;
       return <label className={type==='textarea'?'hadeel-admin-full':''} key={key}>{en?labelEn:label}{type==='textarea'?<textarea rows="3" value={value} onChange={e=>setSettings(s=>({...s,[key]:e.target.value}))}/>:<input type={type==='number'?'number':type==='email'?'email':type==='url'?'url':'text'} dir={type==='url'||type==='email'?'ltr':undefined} value={value} onChange={e=>setSettings(s=>({...s,[key]:e.target.value}))}/>}</label>;
     })}</div><button className="admin-primary" disabled={busy||(tab==='catalog'&&!editing)}><Save size={16}/>{busy?(en?'Saving…':'جارٍ الحفظ…'):(en?'Save settings':'حفظ الإعدادات')}</button></form>
+    :tab==='notifications'?<div className="admin-panel"><div className="hadeel-admin-list-head"><div><h2>{en?'Studio notifications':'تنبيهات الاستوديو'}</h2><p>{en?rows.filter(row=>!row.is_read).length+' unread':'لديك '+rows.filter(row=>!row.is_read).length+' تنبيهات غير مقروءة'}</p></div><button className="admin-primary" type="button" onClick={markAllNotificationsRead} disabled={busy||rows.every(row=>row.is_read)}>{en?'Mark all read':'تحديد الكل كمقروء'}</button></div>{loading?<p>{en?'Loading…':'جارٍ التحميل…'}</p>:filtered.length===0?<div className="admin-empty-state">{en?'No notifications yet.':'لا توجد تنبيهات بعد.'}</div>:<div className="hadeel-admin-records">{filtered.map(row=><article className={row.is_read?'':'hadeel-notification-unread'} key={row.id}><div><b>{en?row.title_en:row.title_ar}</b><p>{en?row.detail_en:row.detail_ar}</p><small>{new Date(row.created_at).toLocaleString(en?'en-US':'ar-LB')}</small></div><div className="hadeel-admin-record-actions">{!row.is_read&&<button type="button" className="admin-text-button" onClick={async()=>{const {error}=await supabase.from('admin_notifications').update({is_read:true}).eq('id',row.id);if(error)setNotice(error.message);else setRows(current=>current.map(item=>item.id===row.id?{...item,is_read:true}:item));}}>{en?'Mark read':'تحديد كمقروء'}</button>}</div></article>)}</div>}</div>
     :inbox?<div className="admin-panel"><div className="hadeel-admin-list-head"><h2>{en?inbox.title:inbox.title}</h2><input value={search} onChange={e=>setSearch(e.target.value)} placeholder={en?'Search name, phone or reference':'بحث بالاسم أو الهاتف أو المرجع'}/></div>{loading?<p>{en?'Loading…':'جارٍ التحميل…'}</p>:filtered.length===0?<div className="admin-empty-state">{en?'No requests yet.':'لا توجد طلبات بعد.'}</div>:<div className="hadeel-admin-records">{filtered.map(row=><article key={row.id}><div><b>{row[inbox.customer]} · {row[inbox.reference]}</b><p dir="ltr">{row[inbox.phone]}</p><small>{new Date(row.created_at).toLocaleString(en?'en-US':'ar-LB')}</small>{row.notes&&<p>{row.notes}</p>}{row.details&&<p>{row.details}</p>}</div><div className="hadeel-admin-record-actions"><select value={row.status} onChange={e=>setInboxStatus(row,e.target.value)}>{inbox.statuses.map(([key,label])=><option key={key} value={key}>{label}</option>)}</select><a href={'https://wa.me/'+String(row.phone||'').replace(/[^0-9]/g,'')} target="_blank" rel="noreferrer">WhatsApp</a></div></article>)}</div>}</div>
     :<div className="hadeel-admin-module">
       <form className="admin-panel" onSubmit={saveRecord}><div className="admin-panel-head"><div><h2>{editing?(en?'Edit record':'تعديل سجل'):(en?'Create a record':'إضافة سجل جديد')}</h2><p>{tab==='catalog'?(en?'Select a product from the list to edit stock mode, lead time, variants and verification. Create products in the Products section.':'اختاري منتجاً من القائمة لتعديل طريقة التوفر ومدة التجهيز والخيارات والتحقق. أضيفي المنتج الأساسي من قسم المنتجات.'):(en?'Drafts and sample content stay hidden until you publish them.':'المسودات والمحتوى التجريبي لا يظهران للزوار حتى نشرهما.')}</p></div></div><div className="hadeel-admin-form-grid">{currentFields.filter(f=>f[0]!=='id').map(field=>renderField(field,draft,setDraft,{en,onFile:setImageFile}))}</div><div className="hadeel-admin-form-actions"><button type="submit" className="admin-primary" disabled={busy}><Save size={16}/>{busy?(en?'Saving…':'جارٍ الحفظ…'):(en?'Save record':'حفظ السجل')}</button><button type="button" className="admin-text-button" onClick={newRecord}>{en?'Clear form':'مسح النموذج'}</button></div></form>
