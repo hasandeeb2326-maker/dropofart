@@ -691,3 +691,15 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .h-coupon-note{display:block;margin-top:5px;color:var(--h-muted);font-size:10px;font-weight:500;line-height:1.6}
 .h-order-discount{margin:10px 0;color:var(--h-teal);font-size:13px}
 .h-qty button:disabled{opacity:.35;cursor:not-allowed}
+
+
+/* Owner-managed videos and behind-the-scenes stories */
+.h-craft-stories{padding-block:clamp(42px,6vw,76px)}
+.h-craft-story-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:22px;align-items:start}
+.h-craft-story-card{overflow:hidden;border:1px solid var(--line,#e8dfd3);border-radius:18px;background:var(--surface,#fffdf9);box-shadow:0 12px 34px rgba(54,45,35,.06)}
+.h-craft-story-card video,.h-craft-story-card img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#26231f}
+.h-craft-story-card video{max-height:460px}
+.h-craft-story-card>div{padding:18px 20px 20px}
+.h-craft-story-card h3{margin:0 0 8px;font-family:'Tajawal',sans-serif;font-size:19px;color:var(--ink,#40372f)}
+.h-craft-story-card p{margin:0;color:var(--muted,#887e72);line-height:1.9;font-size:14px}
+@media(max-width:600px){.h-craft-story-grid{gap:15px}.h-craft-story-card{border-radius:14px}.h-craft-story-card>div{padding:14px}}
