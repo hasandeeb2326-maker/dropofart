@@ -547,8 +547,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 
 
 /* Product detail, personalization and configurable wordmark */
-.h-brand-logo{width:126px;max-height:58px;object-fit:contain}
-.h-brand-logo-footer{width:min(180px,58vw);max-height:104px}
+.h-brand-logo{width:74px;height:74px;max-height:none;object-fit:contain}
+.h-brand-logo-footer{width:150px;height:150px;max-height:none;padding:6px;border-radius:16px;background:var(--h-plaster)}
+.h-admin-login-logo{display:block;width:164px;height:164px;margin:8px auto 15px;padding:3px;object-fit:contain;border-radius:18px;background:var(--h-plaster)}
+.h-admin-side-logo{width:58px;height:58px;flex:0 0 58px;object-fit:contain;border-radius:10px;background:var(--h-plaster);padding:2px}
 .h-product-detail{max-width:1180px;margin:0 auto}
 .h-product-detail-top{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 0 23px;color:var(--h-muted);font-size:11px}
 .h-product-detail-grid{display:grid;grid-template-columns:minmax(0,1.06fr) minmax(340px,.94fr);gap:clamp(28px,5vw,65px);align-items:start}
@@ -600,8 +602,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .h-clear-filters{min-height:42px;padding:0 12px;border:1px solid var(--h-line);border-radius:11px;background:transparent;color:var(--h-terracotta);font-size:11px;font-weight:700}
 .h-fav-trigger.active{border-color:var(--h-terracotta);color:var(--h-terracotta);background:#FFF1E9}
 @media(max-width:760px){
- .h-brand-logo{width:96px;max-height:47px}
- .h-brand-logo-footer{width:min(160px,54vw);max-height:85px}
+ .h-brand-logo{width:58px;height:58px;max-height:none}
+ .h-brand-logo-footer{width:min(150px,54vw);height:auto;aspect-ratio:1;max-height:none}
  .h-product-detail-grid{grid-template-columns:1fr;gap:22px}
  .h-product-detail-gallery{position:static}
  .h-product-detail-main-image{min-height:280px;max-height:52dvh;border-radius:17px}
@@ -685,3 +687,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
  .h-product-detail-status{font-size:13px}
  .h-price-filter{width:calc(50% - 8px);flex:1}
 }
+
+.h-coupon-note{display:block;margin-top:5px;color:var(--h-muted);font-size:10px;font-weight:500;line-height:1.6}
+.h-order-discount{margin:10px 0;color:var(--h-teal);font-size:13px}
+.h-qty button:disabled{opacity:.35;cursor:not-allowed}
