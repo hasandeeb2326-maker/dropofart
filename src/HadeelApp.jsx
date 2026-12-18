@@ -483,7 +483,7 @@ export default function HadeelApp() {
       const orderLines=(data.items||[]).map(item=>(isAr?item.name_ar:item.name_en||item.name_ar)+' × '+item.quantity+' — '+money(item.line_total));
       const message=(isAr?'مرحباً هديل، تم إرسال طلبي رقم ':'Hello Hadeel, I have placed order ')+data.order_number+'\n'+orderLines.join('\n')+'\n'+(isAr?'الإجمالي: ':'Total: ')+displayMoney(data.total)+'\n'+(isAr?'طريقة الاستلام: ':'Fulfilment: ')+(deliveryType==='pickup'?(isAr?'استلام':'Pickup'):(isAr?'توصيل':'Delivery'));
       setOrderWhatsAppHref(whatsappLink(message));
-      setCartOpen(false);
+      setCartOpen(true);
     }catch(error){setNotice(error.message||t('cart.error'),'error')}
     finally{setPlacingOrder(false)}
   }
