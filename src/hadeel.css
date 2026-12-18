@@ -544,3 +544,76 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 @media(prefers-reduced-motion:reduce){
  .hadeel-site *,.hadeel-site *::before,.hadeel-site *::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+
+/* Product detail, personalization and configurable wordmark */
+.h-brand-logo{width:126px;max-height:58px;object-fit:contain}
+.h-brand-logo-footer{width:min(180px,58vw);max-height:104px}
+.h-product-detail{max-width:1180px;margin:0 auto}
+.h-product-detail-top{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 0 23px;color:var(--h-muted);font-size:11px}
+.h-product-detail-grid{display:grid;grid-template-columns:minmax(0,1.06fr) minmax(340px,.94fr);gap:clamp(28px,5vw,65px);align-items:start}
+.h-product-detail-gallery{position:sticky;top:110px;min-width:0}
+.h-product-detail-main-image{position:relative;min-height:460px;max-height:690px;display:grid;place-items:center;border:1px solid var(--h-line);border-radius:23px;background:linear-gradient(145deg,#EEE7DD,#FBF8F3);overflow:hidden}
+.h-product-detail-main-image img{width:100%;height:100%;max-height:690px;min-height:460px;object-fit:contain;transition:transform .45s ease}
+.h-product-detail-main-image:hover img{transform:scale(1.025)}
+.h-product-detail-main-image .h-product-placeholder{min-height:460px}
+.h-product-detail-thumbs{display:flex;gap:9px;flex-wrap:wrap;margin-top:13px}
+.h-product-detail-thumbs button{width:72px;height:72px;padding:3px;border:1px solid var(--h-line);border-radius:13px;background:white;overflow:hidden}
+.h-product-detail-thumbs button.active{border:2px solid var(--h-terracotta)}
+.h-product-detail-thumbs img{width:100%;height:100%;object-fit:cover;border-radius:9px}
+.h-product-detail-copy{display:flex;flex-direction:column;align-items:stretch;gap:11px;min-width:0}
+.h-product-detail-copy h1{margin:4px 0 0;font-size:clamp(32px,4vw,48px)}
+.h-product-detail-price{display:flex;align-items:center;gap:10px;color:var(--h-terracotta);font:700 21px 'Inter',sans-serif}
+.h-product-detail-price del{font-size:13px;color:#93887D}
+.h-product-detail-description{margin:0;color:var(--h-muted);font-size:14px;line-height:2}
+.h-product-detail-copy>p{margin:0;color:var(--h-muted);font-size:12px}
+.h-product-detail-copy>p b{color:var(--h-charcoal)}
+.h-product-detail-status{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:11px 13px;border:1px solid rgba(30,111,114,.18);border-radius:12px;background:#E8F0EC;color:#315F59;font-size:12px;font-weight:800}
+.h-product-detail-status small{font-size:10px;color:#567A74}
+.h-product-choice{display:flex;flex-direction:column;gap:6px;color:var(--h-charcoal);font-size:11px;font-weight:800}
+.h-product-choice input:not([type=checkbox]),.h-product-choice select,.h-product-choice textarea{width:100%;min-height:43px;padding:9px 11px;border:1px solid var(--h-line);border-radius:11px;background:white;color:var(--h-charcoal);font-size:12px}
+.h-product-choice input[type=file]{background:#FBF8F4}
+.h-product-check{flex-direction:row;align-items:center;gap:8px}
+.h-product-check input{accent-color:var(--h-terracotta)}
+.h-product-reference{padding:13px;border:1px dashed rgba(42,38,35,.22);border-radius:12px;background:#F7F2EA}
+.h-product-reference small{font-size:10px;color:var(--h-teal)}
+.h-product-inquiry{display:grid;gap:10px;padding:15px;border:1px solid var(--h-line);border-radius:15px;background:#F1EBE2}
+.h-product-inquiry h3{margin:0;font:700 21px 'Amiri',serif}
+.h-product-inquiry>p{margin:0;color:var(--h-muted);font-size:11px}
+.h-product-inquiry-fields{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.h-product-inquiry-fields label{display:grid;gap:5px;color:var(--h-charcoal);font-size:10px;font-weight:700}
+.h-product-inquiry-fields label:last-child{grid-column:1/-1}
+.h-product-inquiry-fields input{width:100%;min-width:0;min-height:39px;padding:8px 10px;border:1px solid var(--h-line);border-radius:9px;background:white;font-size:11px}
+.h-product-inquiry .h-form-notice{margin:0;font-size:11px}
+.h-product-detail-qty{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:4px;font-size:12px;font-weight:800}
+.h-product-detail-qty>div{display:flex;align-items:center;gap:12px}
+.h-product-detail-qty button{width:31px;height:31px;display:grid;place-items:center;border:1px solid var(--h-line);border-radius:9px;background:white}
+.h-product-detail-qty button:disabled{opacity:.4;cursor:not-allowed}
+.h-product-detail-qty svg{width:15px;height:15px}
+.h-product-detail-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.h-product-detail-actions button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.h-product-share{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;padding:4px 0;border:0;background:transparent;color:var(--h-teal);font-size:11px;font-weight:700}
+.h-share-notice{color:var(--h-teal);font-size:10px;overflow-wrap:anywhere}
+.h-food-safe{display:flex;align-items:center;gap:7px;color:#315F59!important}
+.h-food-safe svg{width:17px;height:17px}
+.h-price-filter{width:112px;min-width:90px;min-height:44px;padding:0 10px;border:1px solid var(--h-line);border-radius:12px;background:var(--h-white);color:var(--h-charcoal)}
+.h-clear-filters{min-height:42px;padding:0 12px;border:1px solid var(--h-line);border-radius:11px;background:transparent;color:var(--h-terracotta);font-size:11px;font-weight:700}
+.h-fav-trigger.active{border-color:var(--h-terracotta);color:var(--h-terracotta);background:#FFF1E9}
+@media(max-width:760px){
+ .h-brand-logo{width:96px;max-height:47px}
+ .h-brand-logo-footer{width:min(160px,54vw);max-height:85px}
+ .h-product-detail-grid{grid-template-columns:1fr;gap:22px}
+ .h-product-detail-gallery{position:static}
+ .h-product-detail-main-image{min-height:280px;max-height:52dvh;border-radius:17px}
+ .h-product-detail-main-image img{min-height:280px;max-height:52dvh}
+ .h-product-detail-main-image .h-product-placeholder{min-height:280px}
+ .h-product-detail-copy h1{font-size:32px}
+ .h-product-detail-actions{grid-template-columns:1fr}
+ .h-product-inquiry{padding:12px}
+ .h-product-inquiry-fields{grid-template-columns:1fr}
+ .h-product-inquiry-fields label:last-child{grid-column:auto}
+ .h-product-detail-thumbs button{width:58px;height:58px}
+ .h-product-detail-top{margin-bottom:13px}
+ .h-price-filter{width:100%;min-width:0}
+ .h-clear-filters{width:100%}
+}
