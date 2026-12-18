@@ -8,6 +8,7 @@ import './storefront-experience.css';
 import './storefront-redesign.css';
 import './storefront-marketplace.css';
 import './admin-quality.css';
+import './storefront-premium.css';
 
 class AppErrorBoundary extends React.Component {
   constructor(props) {
@@ -39,7 +40,9 @@ const rootElement = document.getElementById('root');
 if (rootElement) {
   createRoot(rootElement).render(
     <React.StrictMode>
-      <AppErrorBoundary><App /></AppErrorBoundary>
+      <AppErrorBoundary>
+        <App />
+      </AppErrorBoundary>
     </React.StrictMode>
   );
 }

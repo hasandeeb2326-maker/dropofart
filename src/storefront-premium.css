@@ -1,0 +1,370 @@
+/* DROP OF ART — premium editorial storefront pass
+   Presentation-only layer. Commerce, data, routes and owner tools remain untouched. */
+.marketplace-storefront{
+  --market-ink:#40372f;
+  --market-muted:#766b60;
+  --market-paper:#f8f5ef;
+  --market-surface:#fffdf9;
+  --market-sand:#eee5d8;
+  --market-line:rgba(81,72,62,.15);
+  --market-olive:#68745b;
+  --market-sage:#a3ad98;
+  --market-gold:#b99b62;
+  background:var(--market-paper);
+  color:var(--market-ink);
+  font-family:'Tajawal','Inter',sans-serif;
+  overflow-x:clip;
+}
+.marketplace-storefront :where(button,a,input,select,textarea){font:inherit}
+.marketplace-storefront :where(button,a){-webkit-tap-highlight-color:transparent}
+.marketplace-storefront :where(button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible){
+  outline:3px solid rgba(104,116,91,.48);outline-offset:3px
+}
+.marketplace-storefront .announcement{
+  min-height:34px;padding:7px 18px;background:#51483e;color:#f8f5ef;
+  font-size:11px;letter-spacing:.035em;gap:12px
+}
+.marketplace-storefront .announcement i{color:#c6ad7a}
+.marketplace-storefront .header{
+  height:82px;min-height:82px;grid-template-columns:142px minmax(180px,1fr) auto auto;
+  gap:clamp(12px,1.8vw,26px);padding:9px clamp(18px,5.5vw,86px);
+  background:rgba(248,245,239,.96);border-bottom:1px solid var(--market-line);
+  box-shadow:0 4px 20px rgba(64,55,47,.035);backdrop-filter:blur(14px)
+}
+.marketplace-storefront .header.is-scrolled{height:72px;min-height:72px;background:rgba(248,245,239,.97);box-shadow:0 8px 28px rgba(64,55,47,.08)}
+.marketplace-storefront .brand{width:142px;height:66px}
+.marketplace-storefront .brand-logo{max-width:138px;max-height:62px;object-fit:contain}
+.marketplace-storefront .market-header-search{
+  height:43px;border-radius:3px;background:#f1ece3;border-color:#e6dccd;padding-inline:14px;
+  transition:border-color .2s,background .2s,box-shadow .2s
+}
+.marketplace-storefront .market-header-search:focus-within{background:#fff;border-color:#9aa58d;box-shadow:0 0 0 3px rgba(104,116,91,.09)}
+.marketplace-storefront .nav{gap:clamp(10px,1.5vw,22px)}
+.marketplace-storefront .nav a,.marketplace-storefront .nav button{
+  position:relative;padding:10px 0;color:#62594f;font-size:12px;font-weight:700
+}
+.marketplace-storefront .nav a::after,.marketplace-storefront .nav button::after{
+  content:"";position:absolute;inset-inline:0;bottom:3px;height:1px;background:var(--market-olive);
+  transform:scaleX(0);transform-origin:right;transition:transform .22s ease
+}
+.marketplace-storefront .nav a:hover::after,.marketplace-storefront .nav button:hover::after,
+.marketplace-storefront .nav a[aria-current="page"]::after{transform:scaleX(1)}
+.marketplace-storefront .nav a[aria-current="page"]{color:var(--market-olive)}
+.marketplace-storefront .head-actions{gap:7px}
+.marketplace-storefront .head-actions .icon-btn,.marketplace-storefront .language-toggle{
+  min-width:41px;height:41px;border:1px solid var(--market-line);border-radius:2px;background:#fffdf9;color:#51483e
+}
+.marketplace-storefront .cart-trigger{min-width:86px;padding-inline:12px!important}
+.marketplace-storefront .market-category-nav{
+  min-height:44px;padding:4px 18px;gap:clamp(14px,2.1vw,30px);
+  background:#f2ede5;border-bottom:1px solid rgba(81,72,62,.09)
+}
+.marketplace-storefront .market-category-nav button{font-size:12px;color:#6d6257;padding:8px 2px}
+.marketplace-storefront .market-category-nav button::after{height:1px;background:#68745b}
+.marketplace-storefront .doa-hero{
+  width:min(1480px,100%);min-height:580px;margin:0 auto;padding:clamp(62px,7vw,104px) clamp(24px,8vw,124px) 70px;
+  grid-template-columns:minmax(0,1fr) minmax(360px,.94fr);gap:clamp(34px,6vw,90px);
+  border:0;border-radius:0;background:#f4efe6;
+}
+.marketplace-storefront .doa-hero::before{
+  width:560px;height:560px;left:-250px;bottom:-365px;border-color:rgba(104,116,91,.16);
+  box-shadow:0 0 0 38px rgba(104,116,91,.025),0 0 0 78px rgba(104,116,91,.018)
+}
+.marketplace-storefront .doa-hero-copy{max-width:620px}
+.marketplace-storefront .doa-hero-kicker{font-size:10px;letter-spacing:.11em;color:#68745b}
+.marketplace-storefront .doa-kicker-mark{font-size:18px;color:#b99b62}
+.marketplace-storefront .doa-hero-kicker>i{width:34px;background:#b99b62}
+.marketplace-storefront .doa-hero h1{
+  margin:23px 0 17px;color:#40372f;font-family:'Amiri','Tajawal',serif;
+  font-size:clamp(48px,5.2vw,74px);line-height:1.3;letter-spacing:0;font-weight:700
+}
+.marketplace-storefront .doa-hero h1 em{color:#68745b}
+.marketplace-storefront .doa-hero-copy>p{max-width:500px;color:#766b60;font-size:15px;line-height:2.15}
+.marketplace-storefront .doa-hero-actions{gap:11px;margin-top:29px}
+.marketplace-storefront .doa-button-primary,.marketplace-storefront .doa-button-secondary{
+  min-height:49px;padding:0 22px;border-radius:2px;font-size:12px;font-weight:800;transition:background .2s,border-color .2s,transform .2s
+}
+.marketplace-storefront .doa-button-primary{background:#68745b;border-color:#68745b;box-shadow:none}
+.marketplace-storefront .doa-button-primary:hover{background:#536047;border-color:#536047;transform:translateY(-2px)}
+.marketplace-storefront .doa-button-secondary{background:transparent;border-color:rgba(81,72,62,.3);color:#51483e}
+.marketplace-storefront .doa-button-secondary:hover{background:#fffdf9;border-color:#b99b62;transform:translateY(-2px)}
+.marketplace-storefront .doa-hero-signature{margin-top:37px;gap:13px}
+.marketplace-storefront .doa-hero-signature>span{font-family:'Cormorant Garamond',serif;color:#a48a5d;font-size:18px}
+.marketplace-storefront .doa-hero-signature>i{background:#b99b62}
+.marketplace-storefront .doa-hero-signature p{font-family:'Amiri',serif;font-size:15px;color:#897e70}
+.marketplace-storefront .doa-hero-visual{height:430px;max-width:590px}
+.marketplace-storefront .doa-hero-orbit{border-color:rgba(185,155,98,.38)}
+.marketplace-storefront .doa-orbit-one{width:390px;height:390px;right:7%;top:5%}
+.marketplace-storefront .doa-orbit-two{width:320px;height:430px;right:18%;top:0;border-color:rgba(104,116,91,.24)}
+.marketplace-storefront .doa-hero-photo{border:6px solid #fffdf9;border-radius:2px;box-shadow:0 18px 48px rgba(64,55,47,.13)}
+.marketplace-storefront .doa-hero-photo-main{width:64%;height:82%;top:5%;right:18%;transform:rotate(1deg)}
+.marketplace-storefront .doa-hero-photo-side{width:36%;height:46%;left:0;top:34%;transform:rotate(-4deg)}
+.marketplace-storefront .doa-hero-photo-small{width:30%;height:35%;right:0;bottom:2%;transform:rotate(3deg)}
+.marketplace-storefront .doa-hero-seal{width:75px;height:75px;border-radius:50%;border-color:#b99b62;color:#68745b;box-shadow:0 6px 18px rgba(64,55,47,.08)}
+.marketplace-storefront .doa-hero-bottomline{font-size:8px;letter-spacing:.14em;color:#897e70}
+.marketplace-storefront .doa-hero-bottomline i{background:rgba(81,72,62,.18)}
+.marketplace-storefront .doa-category-index,.marketplace-storefront .featured-vases,
+.marketplace-storefront .shop-section,.marketplace-storefront .brand-intro,
+.marketplace-storefront .craft-values,.marketplace-storefront .craft-process-section,
+.marketplace-storefront .contact-experience,.marketplace-storefront .occasion-guide{
+  max-width:1440px;margin-inline:auto;padding-inline:clamp(20px,7vw,104px)
+}
+.marketplace-storefront .doa-category-index{padding-block:82px 70px}
+.marketplace-storefront .doa-category-heading{display:flex;align-items:end;justify-content:space-between;gap:22px;margin-bottom:30px}
+.marketplace-storefront .doa-section-kicker,.marketplace-storefront .eyebrow{
+  color:#68745b;font-size:10px;font-weight:800;letter-spacing:.1em
+}
+.marketplace-storefront .doa-category-heading h2,.marketplace-storefront .featured-vases-heading h2,
+.marketplace-storefront .section-heading h2,.marketplace-storefront .brand-intro-heading,
+.marketplace-storefront .craft-values-heading h2,.marketplace-storefront .craft-process-heading h2,
+.marketplace-storefront .contact-heading h2,.marketplace-storefront .occasion-guide-head h2{
+  margin:10px 0 7px;color:#40372f;font:700 clamp(31px,3.4vw,46px)/1.35 'Amiri','Tajawal',serif
+}
+.marketplace-storefront .doa-category-heading p,.marketplace-storefront .featured-vases-heading p,
+.marketplace-storefront .section-heading p,.marketplace-storefront .craft-process-heading p,
+.marketplace-storefront .contact-heading p{color:#766b60;font-size:14px;line-height:2}
+.marketplace-storefront .doa-category-heading>a,.marketplace-storefront .featured-vases-heading>a{
+  display:inline-flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #b99b62;
+  color:#68745b;font-size:12px;font-weight:800;white-space:nowrap
+}
+.marketplace-storefront .doa-category-list{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.marketplace-storefront .doa-category-link{
+  min-width:0;min-height:248px;padding:12px;display:flex;flex-direction:column;align-items:stretch;
+  text-align:start;background:#fffdf9;border:1px solid #e8dfd2;border-radius:2px;color:#51483e;
+  transition:transform .25s,border-color .25s,box-shadow .25s
+}
+.marketplace-storefront .doa-category-link:hover{transform:translateY(-4px);border-color:#c6ad7a;box-shadow:0 14px 30px rgba(64,55,47,.08)}
+.marketplace-storefront .doa-category-number{font-size:9px;color:#a18a63;letter-spacing:.08em}
+.marketplace-storefront .doa-category-number i{font-style:normal;color:#a49a8d}
+.marketplace-storefront .doa-category-image,.marketplace-storefront .doa-category-art{
+  width:100%;height:132px;margin:11px 0 12px;object-fit:cover;background:#eee5d8
+}
+.marketplace-storefront .doa-category-art{display:grid;place-content:center;justify-items:center;color:#8b927e;font:600 18px 'Cormorant Garamond',serif;letter-spacing:.1em;text-align:center}
+.marketplace-storefront .doa-category-art i{font-style:normal;color:#b99b62;margin-top:6px}
+.marketplace-storefront .doa-category-copy{display:grid;gap:4px}
+.marketplace-storefront .doa-category-copy b{font:700 18px/1.4 'Amiri','Tajawal',serif;color:#40372f}
+.marketplace-storefront .doa-category-copy small{font-size:9px;letter-spacing:.08em;color:#918678}
+.marketplace-storefront .doa-category-arrow{display:none}
+.marketplace-storefront .doa-category-foot{display:flex;align-items:center;justify-content:center;gap:14px;padding-top:22px;color:#918678;font-size:9px;letter-spacing:.14em}
+.marketplace-storefront .doa-category-foot i{font-style:normal;color:#b99b62}
+.marketplace-storefront .trust-panel{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;
+  margin:0 auto;padding:26px clamp(22px,8vw,120px);background:#e9e1d5;border-block:1px solid #e1d7c9
+}
+.marketplace-storefront .trust-panel::before{display:none}
+.marketplace-storefront .trust-item{justify-content:center;padding:6px 16px;border-inline-end:1px solid rgba(81,72,62,.13)}
+.marketplace-storefront .trust-item:last-child{border:0}
+.marketplace-storefront .trust-item>span{width:38px;height:38px;display:grid;place-items:center;background:#f8f5ef;color:#68745b;border:1px solid #ded3c3;border-radius:50%;font-size:16px}
+.marketplace-storefront .trust-item b{font-size:13px;color:#51483e}
+.marketplace-storefront .trust-item small{font-size:11px;color:#81766a}
+.marketplace-storefront .craft-marquee{background:#51483e;color:#f8f5ef;padding:14px 0}
+.marketplace-storefront .craft-marquee-track{animation-duration:48s}
+.marketplace-storefront .craft-marquee-set{gap:27px;font-size:11px;letter-spacing:.08em}
+.marketplace-storefront .craft-marquee-set i{color:#c6ad7a}
+.marketplace-storefront .craft-marquee-brand{font:600 19px 'Cormorant Garamond',serif;letter-spacing:.12em}
+.marketplace-storefront .featured-vases{padding-block:78px 84px}
+.marketplace-storefront .featured-vases-heading{margin-bottom:27px}
+.marketplace-storefront .featured-vases-grid,.marketplace-storefront .product-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.marketplace-storefront .product-card{position:relative;min-width:0;background:#fffdf9;border:1px solid #e9e1d7;border-radius:2px;box-shadow:none;overflow:hidden;transition:transform .28s,border-color .28s,box-shadow .28s}
+.marketplace-storefront .product-card:hover{transform:translateY(-4px);border-color:#d2c2a8;box-shadow:0 16px 36px rgba(64,55,47,.09)}
+.marketplace-storefront .product-visual{border:0;background:#eee7dc;overflow:hidden}
+.marketplace-storefront .product-image-stack{aspect-ratio:4/4.7;background:#eee7dc}
+.marketplace-storefront .product-image-primary,.marketplace-storefront .product-image-secondary{transition:transform .65s cubic-bezier(.2,.7,.2,1),opacity .35s}
+.marketplace-storefront .product-card:hover .product-image-primary{transform:scale(1.035)}
+.marketplace-storefront .product-meta{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:16px 15px 17px;align-items:start}
+.marketplace-storefront .product-copy{min-width:0}
+.marketplace-storefront .product-category{font-size:10px;color:#8b927e;letter-spacing:.04em}
+.marketplace-storefront .product-title{display:block;max-width:100%;margin-top:4px;text-align:start;color:#40372f;font:700 18px/1.4 'Amiri','Tajawal',serif}
+.marketplace-storefront .product-price b{color:#68745b;font-size:13px;white-space:nowrap}
+.marketplace-storefront .quick-add{min-height:36px;padding:8px 13px;border:1px solid #dcd2c4;border-radius:2px;background:#fffdf9;color:#51483e;font-size:11px;font-weight:800}
+.marketplace-storefront .quick-add:hover{background:#68745b;border-color:#68745b;color:white}
+.marketplace-storefront .favorite-toggle{top:12px;inset-inline-end:12px;width:36px;height:36px;border:1px solid rgba(81,72,62,.13);border-radius:50%;background:rgba(255,253,249,.95);color:#51483e}
+.marketplace-storefront .product-badge{border-radius:0;padding:6px 9px;font-size:9px;letter-spacing:.03em}
+.marketplace-storefront .shop-section{padding-block:86px 92px}
+.marketplace-storefront .section-heading{margin-bottom:24px;align-items:end}
+.marketplace-storefront .search{min-width:min(280px,100%);height:46px;border:1px solid #e5dccf;border-radius:2px;background:#fffdf9;padding:0 15px}
+.marketplace-storefront .search input{font-size:13px}
+.marketplace-storefront .catalog-service-notes{color:#82776a;font-size:12px;line-height:1.8}
+.marketplace-storefront .catalog-feature-tabs{display:flex;gap:6px;border-bottom:1px solid #e5dccf;padding-bottom:12px;margin:20px 0}
+.marketplace-storefront .catalog-feature-tab{min-height:38px;padding:0 15px;border:1px solid transparent;background:transparent;color:#75695d;font-size:12px}
+.marketplace-storefront .catalog-feature-tab.active{background:#68745b;color:white;border-color:#68745b}
+.marketplace-storefront .catalog-filter-row{display:flex;align-items:end;gap:10px;flex-wrap:wrap;margin:15px 0}
+.marketplace-storefront .catalog-price-field input,.marketplace-storefront .sort-select select{min-height:42px;border:1px solid #e4dbce;border-radius:2px;background:#fffdf9;color:#51483e}
+.marketplace-storefront .catalog-availability,.marketplace-storefront .catalog-clear-filters{min-height:42px;border:1px solid #e4dbce;border-radius:2px;background:#fffdf9;color:#62594f;padding:0 14px}
+.marketplace-storefront .catalog-availability.active{background:#e9eee5;border-color:#a3ad98;color:#536047}
+.marketplace-storefront .catalog-toolbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:20px 0 25px}
+.marketplace-storefront .chips{gap:8px;margin:0}
+.marketplace-storefront .chip{min-height:37px;padding:8px 15px;border:1px solid #e3d9cb;border-radius:2px;background:#fffdf9;color:#74695d;font-size:11px}
+.marketplace-storefront .chip.active,.marketplace-storefront .chip:hover{background:#68745b;border-color:#68745b;color:#fff;transform:none}
+.marketplace-storefront .sort-select{display:flex;align-items:center;gap:8px;color:#75695d;font-size:11px}
+.marketplace-storefront .sort-select select{padding:0 10px}
+.marketplace-storefront .empty-catalog{border:1px solid #e4dbce;border-radius:2px;background:#f2ede5}
+.marketplace-storefront .empty-catalog h3{font:700 27px 'Amiri','Tajawal',serif;color:#40372f}
+.marketplace-storefront .story{
+  margin:0 auto 76px;max-width:1320px;padding:clamp(34px,5vw,68px);
+  border:1px solid #e5dac9;border-radius:2px;background:#ece5da;box-shadow:none
+}
+.marketplace-storefront .story h2{font:700 clamp(28px,3vw,40px)/1.4 'Amiri','Tajawal',serif;color:#40372f}
+.marketplace-storefront .story p{color:#766b60;font-size:14px;line-height:2}
+.marketplace-storefront .story-logo-wrap{background:#f8f5ef;border-color:#d8c8ad;border-radius:50%}
+.marketplace-storefront .story-cta{display:inline-flex;align-items:center;gap:10px;margin-top:14px;color:#68745b;font-size:12px;font-weight:800}
+.marketplace-storefront .craft-values{padding-block:45px 80px}
+.marketplace-storefront .craft-values-grid{gap:14px}
+.marketplace-storefront .craft-values-grid article{border:1px solid #e8dfd2;border-radius:2px;background:#fffdf9;box-shadow:none;padding:25px}
+.marketplace-storefront .craft-values-grid article:hover{transform:translateY(-3px);border-color:#c6ad7a}
+.marketplace-storefront .craft-value-icon{background:#eee8de;color:#68745b;border-radius:50%}
+.marketplace-storefront .craft-process-section{padding-block:45px 80px}
+.marketplace-storefront .craft-process-empty{border:1px dashed #d7cbb9;background:#f2ede5;border-radius:2px;color:#82776a}
+.marketplace-storefront .craft-process-card{border:1px solid #e8dfd2;border-radius:2px;background:#fffdf9;box-shadow:none}
+.marketplace-storefront .craft-process-card img,.marketplace-storefront .craft-process-card video{aspect-ratio:4/3;object-fit:cover}
+.marketplace-storefront .contact-experience{padding-block:54px 88px}
+.marketplace-storefront .contact-studio{border:1px solid #e4dbce;border-radius:2px;background:#f1ece4;box-shadow:none}
+.marketplace-storefront .studio-intro{background:#51483e;color:#f8f5ef}
+.marketplace-storefront .studio-intro h3{color:#fffaf2}
+.marketplace-storefront .studio-intro p,.marketplace-storefront .studio-response-note{color:#e2d7c8}
+.marketplace-storefront .studio-main-cta{background:#68745b;color:white;border-radius:2px}
+.marketplace-storefront .studio-journey{background:#fffdf9}
+.marketplace-storefront .studio-step{border-bottom:1px solid #eee6da}
+.marketplace-storefront .studio-step>span{color:#a58b5e}
+.marketplace-storefront .custom-design-builder{border:1px solid #e5dccf;border-radius:2px;background:#fffdf9}
+.marketplace-storefront .custom-design-form input,.marketplace-storefront .custom-design-form select,
+.marketplace-storefront .custom-design-form textarea{min-height:45px;border:1px solid #e2d9cc;border-radius:2px;background:#fff;color:#51483e}
+.marketplace-storefront .faq-item{border-bottom:1px solid #e5dccf}
+.marketplace-storefront .faq-item>button{min-height:54px;color:#51483e}
+.marketplace-storefront footer{padding:60px 22px 28px;background:#40372f;color:#f8f5ef}
+.marketplace-storefront .footer-logo{width:min(220px,62vw);max-height:130px;object-fit:contain;mix-blend-mode:normal}
+.marketplace-storefront footer>p{color:#e8ddce;font:20px 'Amiri','Tajawal',serif}
+.marketplace-storefront .footer-social-heading{color:#c6ad7a}
+.marketplace-storefront .brand-social{border:1px solid rgba(255,255,255,.22);background:transparent;color:#f8f5ef}
+.marketplace-storefront .brand-social:hover{background:#68745b;border-color:#68745b}
+.marketplace-storefront .copyright{color:#c6bcae;letter-spacing:.12em}
+.marketplace-storefront .whatsapp-float{box-shadow:0 8px 22px rgba(27,111,68,.2)}
+.marketplace-storefront .cart-drawer{background:#f8f5ef;border-inline-start:1px solid #e5dccf}
+.marketplace-storefront .drawer-head{border-bottom:1px solid #e5dccf}
+.marketplace-storefront .cart-total{border-top:1px solid #e5dccf}
+.marketplace-storefront .product-modal{border:1px solid #e5dccf;border-radius:2px;background:#fffdf9}
+.marketplace-storefront .product-modal-info h2{font:700 30px/1.4 'Amiri','Tajawal',serif;color:#40372f}
+.marketplace-storefront .product-modal-add{border-radius:2px;background:#68745b}
+.marketplace-storefront .track-order-modal{border:1px solid #e5dccf;border-radius:2px}
+.marketplace-storefront .back-to-top{border-radius:2px;background:#51483e;color:#fff}
+@media(max-width:1100px){
+  .marketplace-storefront .header{grid-template-columns:120px minmax(140px,1fr) auto;gap:12px;padding-inline:22px}
+  .marketplace-storefront .brand{width:120px}
+  .marketplace-storefront .brand-logo{max-width:116px}
+  .marketplace-storefront .nav{gap:12px}
+  .marketplace-storefront .nav a,.marketplace-storefront .nav button{font-size:11px}
+  .marketplace-storefront .head-actions{grid-column:3;grid-row:1}
+  .marketplace-storefront .market-header-search{display:none}
+  .marketplace-storefront .doa-category-list{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .marketplace-storefront .featured-vases-grid,.marketplace-storefront .product-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:760px){
+  .marketplace-storefront .announcement{font-size:9px;gap:7px;min-height:32px}
+  .marketplace-storefront .header{height:70px;min-height:70px;display:flex;gap:8px;padding:7px 12px}
+  .marketplace-storefront .header.is-scrolled{height:66px;min-height:66px}
+  .marketplace-storefront .mobile-menu{display:inline-flex;order:0;width:40px;height:40px;border:1px solid #e6ddd0;border-radius:2px;background:#fffdf9}
+  .marketplace-storefront .mobile-menu-logo{width:25px;height:25px;object-fit:contain}
+  .marketplace-storefront .brand{width:105px;height:54px;margin-inline:auto}
+  .marketplace-storefront .brand-logo{max-width:104px;max-height:49px}
+  .marketplace-storefront .nav{display:none;position:absolute;top:100%;inset-inline:0;z-index:60;padding:16px 20px 20px;background:#f8f5ef;border-bottom:1px solid #e4dbcf;box-shadow:0 14px 25px rgba(64,55,47,.1);flex-direction:column;align-items:stretch;gap:3px}
+  .marketplace-storefront .nav.open{display:flex}
+  .marketplace-storefront .nav a,.marketplace-storefront .nav button{min-height:43px;text-align:start;font-size:13px;padding:10px 4px;border-bottom:1px solid rgba(81,72,62,.08)}
+  .marketplace-storefront .nav a::after,.marketplace-storefront .nav button::after{display:none}
+  .marketplace-storefront .head-actions{gap:5px;margin-inline-start:auto}
+  .marketplace-storefront .head-actions .icon-btn,.marketplace-storefront .language-toggle{width:37px;min-width:37px;height:37px;padding:0;border-radius:2px}
+  .marketplace-storefront .cart-trigger{width:68px!important;min-width:68px!important;gap:5px;padding-inline:6px!important}
+  .marketplace-storefront .cart-trigger-label{font-size:10px}
+  .marketplace-storefront .market-category-nav{justify-content:flex-start;min-height:42px;padding:4px 12px;gap:18px}
+  .marketplace-storefront .market-category-nav button{font-size:11px}
+  .marketplace-storefront .doa-hero{min-height:0;margin:0;padding:34px 20px 58px;grid-template-columns:1fr;gap:22px}
+  .marketplace-storefront .doa-hero-copy{grid-row:2}
+  .marketplace-storefront .doa-hero-visual{grid-row:1;height:clamp(245px,70vw,340px);width:100%;max-width:450px;margin-inline:auto}
+  .marketplace-storefront .doa-orbit-one{width:76%;height:96%;right:12%;top:0}
+  .marketplace-storefront .doa-orbit-two{width:62%;height:100%;right:20%;top:0}
+  .marketplace-storefront .doa-hero-photo{border-width:5px}
+  .marketplace-storefront .doa-hero-photo-main{width:61%;height:83%;right:19%;top:5%}
+  .marketplace-storefront .doa-hero-photo-side{width:35%;height:45%;left:1%;top:35%}
+  .marketplace-storefront .doa-hero-photo-small{width:28%;height:34%;right:1%;bottom:0}
+  .marketplace-storefront .doa-hero-seal{width:60px;height:60px;font-size:7px}
+  .marketplace-storefront .doa-hero h1{font-size:clamp(39px,10vw,53px);margin:16px 0 11px;line-height:1.35}
+  .marketplace-storefront .doa-hero-copy>p{font-size:13px;line-height:2}
+  .marketplace-storefront .doa-hero-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:20px}
+  .marketplace-storefront .doa-button-primary,.marketplace-storefront .doa-button-secondary{min-height:46px;padding:0 10px;font-size:11px;gap:6px}
+  .marketplace-storefront .doa-hero-signature{margin-top:22px}
+  .marketplace-storefront .doa-hero-signature p{font-size:13px}
+  .marketplace-storefront .doa-hero-bottomline{left:20px;right:20px;bottom:16px;font-size:7px;letter-spacing:.05em;gap:8px}
+  .marketplace-storefront .doa-category-index,.marketplace-storefront .featured-vases,
+  .marketplace-storefront .shop-section,.marketplace-storefront .brand-intro,
+  .marketplace-storefront .craft-values,.marketplace-storefront .craft-process-section,
+  .marketplace-storefront .contact-experience,.marketplace-storefront .occasion-guide{padding-inline:17px}
+  .marketplace-storefront .doa-category-index{padding-block:55px 48px}
+  .marketplace-storefront .doa-category-heading{align-items:start;display:block;margin-bottom:19px}
+  .marketplace-storefront .doa-category-heading h2,.marketplace-storefront .featured-vases-heading h2,
+  .marketplace-storefront .section-heading h2,.marketplace-storefront .brand-intro-heading,
+  .marketplace-storefront .craft-values-heading h2,.marketplace-storefront .craft-process-heading h2,
+  .marketplace-storefront .contact-heading h2,.marketplace-storefront .occasion-guide-head h2{font-size:30px}
+  .marketplace-storefront .doa-category-heading>a{margin-top:8px}
+  .marketplace-storefront .doa-category-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .marketplace-storefront .doa-category-link{min-height:210px;padding:10px}
+  .marketplace-storefront .doa-category-image,.marketplace-storefront .doa-category-art{height:112px;margin:8px 0 10px}
+  .marketplace-storefront .doa-category-copy b{font-size:16px}
+  .marketplace-storefront .doa-category-copy small{font-size:8px}
+  .marketplace-storefront .doa-category-foot{font-size:8px;gap:8px;letter-spacing:.06em}
+  .marketplace-storefront .trust-panel{grid-template-columns:repeat(2,minmax(0,1fr));padding:17px 12px;gap:12px 0}
+  .marketplace-storefront .trust-item{justify-content:flex-start;padding:8px 9px;border-inline-end:0}
+  .marketplace-storefront .trust-item:nth-child(odd){border-inline-end:1px solid rgba(81,72,62,.13)}
+  .marketplace-storefront .trust-item>span{width:32px;height:32px;flex:0 0 32px;font-size:14px}
+  .marketplace-storefront .trust-item b{font-size:11px}
+  .marketplace-storefront .trust-item small{font-size:9px}
+  .marketplace-storefront .featured-vases{padding-block:55px}
+  .marketplace-storefront .featured-vases-grid,.marketplace-storefront .product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+  .marketplace-storefront .product-image-stack{aspect-ratio:4/4.8}
+  .marketplace-storefront .product-meta{grid-template-columns:minmax(0,1fr);gap:7px;padding:12px 10px}
+  .marketplace-storefront .product-title{font-size:16px}
+  .marketplace-storefront .product-price b{font-size:12px}
+  .marketplace-storefront .quick-add{min-height:34px;padding:7px 10px;font-size:10px}
+  .marketplace-storefront .shop-section{padding-block:58px 64px}
+  .marketplace-storefront .section-heading{display:grid;gap:12px}
+  .marketplace-storefront .section-heading p{font-size:12px}
+  .marketplace-storefront .search{width:100%;min-width:0}
+  .marketplace-storefront .catalog-feature-tabs{overflow-x:auto;white-space:nowrap}
+  .marketplace-storefront .catalog-filter-row{align-items:stretch}
+  .marketplace-storefront .catalog-price-field{flex:1;min-width:110px}
+  .marketplace-storefront .catalog-toolbar{display:grid;gap:13px}
+  .marketplace-storefront .chips{overflow-x:auto;flex-wrap:nowrap;padding-bottom:7px;scrollbar-width:none}
+  .marketplace-storefront .chips::-webkit-scrollbar{display:none}
+  .marketplace-storefront .chip{white-space:nowrap;flex:0 0 auto}
+  .marketplace-storefront .sort-select{justify-content:flex-start}
+  .marketplace-storefront .story{margin:0 12px 48px;padding:25px 20px;gap:15px}
+  .marketplace-storefront .story-logo-wrap{width:72px;flex:0 0 72px;padding:4px}
+  .marketplace-storefront .story h2{font-size:25px}
+  .marketplace-storefront .story p{font-size:12px}
+  .marketplace-storefront .craft-values,.marketplace-storefront .craft-process-section{padding-block:38px 55px}
+  .marketplace-storefront .craft-values-grid{grid-template-columns:1fr;gap:10px}
+  .marketplace-storefront .craft-values-grid article{padding:20px}
+  .marketplace-storefront .contact-experience{padding-block:38px 58px}
+  .marketplace-storefront .contact-studio{grid-template-columns:1fr}
+  .marketplace-storefront .studio-intro,.marketplace-storefront .studio-journey{padding:23px 19px}
+  .marketplace-storefront .custom-design-builder{padding:20px 16px}
+  .marketplace-storefront footer{padding:48px 18px 24px}
+  .marketplace-storefront .footer-logo{width:min(185px,60vw)}
+  .marketplace-storefront .whatsapp-float{right:14px;bottom:14px;min-height:48px;padding:0 14px}
+  .marketplace-storefront .cart-drawer{width:min(440px,100%);padding:20px}
+}
+@media(max-width:390px){
+  .marketplace-storefront .brand{width:88px}
+  .marketplace-storefront .brand-logo{max-width:88px}
+  .marketplace-storefront .head-actions{gap:3px}
+  .marketplace-storefront .head-actions .icon-btn,.marketplace-storefront .language-toggle{width:34px;min-width:34px;height:34px}
+  .marketplace-storefront .cart-trigger{width:62px!important;min-width:62px!important}
+  .marketplace-storefront .doa-hero{padding-inline:16px}
+  .marketplace-storefront .doa-hero-actions{grid-template-columns:1fr}
+  .marketplace-storefront .doa-hero-bottomline{font-size:6px}
+  .marketplace-storefront .product-grid,.marketplace-storefront .featured-vases-grid{gap:8px}
+  .marketplace-storefront .product-meta{padding:10px 8px}
+}
+@media(prefers-reduced-motion:reduce){
+  .marketplace-storefront *, .marketplace-storefront *::before,.marketplace-storefront *::after{
+    scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important
+  }
+}
