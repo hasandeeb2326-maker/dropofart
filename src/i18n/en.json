@@ -125,7 +125,12 @@
       "handmade": "Handmade",
       "unique": "One of a kind",
       "custom": "Made to order"
-    }
+    },
+    "minPrice": "Min price",
+    "maxPrice": "Max price",
+    "filterBudget": "Budget",
+    "under25": "Under $25",
+    "over100": "Over $100"
   },
   "product": {
     "add": "Add to bag",
@@ -237,7 +242,7 @@
   "workshops": {
     "eyebrow": "Workshops and gatherings",
     "title": "Learn something new by hand",
-    "body": "Small workshops and creative gatherings are listed when their dates and details are confirmed.",
+    "body": "Dates and details are listed once confirmed by the studio.",
     "empty": "There are no open workshop bookings at the moment.",
     "seats": "Seats available",
     "date": "Date",
