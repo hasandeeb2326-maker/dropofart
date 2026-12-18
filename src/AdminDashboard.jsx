@@ -1092,7 +1092,7 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
     { id: 'custom', label: tx('الطلبات المخصصة','Custom Requests'), icon: ClipboardList },
     { id: 'reviews', label: tx('تقييمات الزبائن','Customer reviews'), icon: Star },
     { id: 'gallery', label: tx('معرض العملاء','Customer gallery'), icon: ImagePlus },
-    { id: 'craft', label: tx('من أيدينا إليك','Our craft process'), icon: ClipboardList },
+    { id: 'craft', label: tx('فيديوهات لماذا هديل','Why Hadeel videos'), icon: ClipboardList },
     { id: 'categories', label: tx('التصنيفات','Categories'), icon: Tag },
     { id: 'settings', label: tx('الإعدادات','Settings'), icon: Settings }
   ];
@@ -1404,9 +1404,9 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
           <div className="admin-customer-gallery-grid">{gallery.map(item=><article className="admin-customer-gallery-card" key={item.id}><img src={item.image_url} alt="صورة من زبون"/><div><b>{item.customer_name||'زبون قطرة فن'}</b><p>{item.caption||'من دون تعليق'}</p><small>{new Date(item.created_at).toLocaleString('ar-LB')}</small><span className={'inbox-status review-status-'+item.status}>{({pending:'بانتظار الموافقة',approved:'منشورة',rejected:'مرفوضة',hidden:'مخفية'})[item.status]||item.status}</span><div className="customer-inbox-actions"><button className="admin-primary" onClick={()=>moderateGallery(item,'approved')}>موافقة ونشر</button><button className="admin-text-button" onClick={()=>moderateGallery(item,'hidden')}>إخفاء</button><button className="admin-text-button" onClick={()=>moderateGallery(item,'rejected')}>رفض</button><button className="admin-text-button danger" onClick={()=>deleteGalleryItem(item)}>حذف</button></div></div></article>)}{gallery.length===0&&<div className="admin-empty-state"><ImagePlus/><b>لا توجد صور من الزبائن بعد</b><p>ستظهر الصور هنا بعد إرسالها من المتجر.</p></div>}</div>
         </section>}
         {section === 'craft' && <section className="admin-content">
-          <div className="admin-page-title"><div><span className="admin-kicker">HANDMADE JOURNAL</span><h1>من أيدينا إليك</h1><p>أضيفي صوراً أو فيديوهات حقيقية لمراحل الصناعة والخامات والتفاصيل.</p></div></div>
+          <div className="admin-page-title"><div><span className="admin-kicker">WHY HADEEL · STUDIO STORIES</span><h1>لماذا هديل؟</h1><p>أضيفي فيديوهات وصوراً حقيقية من الاستوديو لتظهر في قسم «لماذا هديل؟» على واجهة المتجر.</p></div></div>
           <form className="admin-panel admin-product-editor" onSubmit={saveCraftStory}>
-            <div className="admin-panel-head"><div><h2>{craftDraft.id?'تعديل مرحلة':'إضافة مرحلة جديدة'}</h2><p>تُرفع الصور والفيديوهات إلى مساحة تخزين المتجر، ويمكن إظهارها أو إبقاؤها مخفية.</p></div></div>
+            <div className="admin-panel-head"><div><h2>{craftDraft.id?'تعديل الفيديو أو الصورة':'إضافة فيديو أو صورة'}</h2><p>اختاري فيديو أو صورة من هاتفك، اكتبي عنواناً ووصفاً، ثم فعّلي النشر ليظهر المحتوى على واجهة المتجر.</p></div></div>
             <div className="admin-form-grid">
               <label>العنوان بالعربية<input required value={craftDraft.title_ar} onChange={e=>setCraftDraft(d=>({...d,title_ar:e.target.value}))}/></label>
               <label>Title in English<input dir="ltr" value={craftDraft.title_en} onChange={e=>setCraftDraft(d=>({...d,title_en:e.target.value}))}/></label>
@@ -1416,7 +1416,7 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
               <label>Materials in English<input dir="ltr" value={craftDraft.material_en} onChange={e=>setCraftDraft(d=>({...d,material_en:e.target.value}))}/></label>
               <label>نوع الوسائط<select value={craftDraft.media_type} onChange={e=>setCraftDraft(d=>({...d,media_type:e.target.value}))}><option value="image">صورة</option><option value="video">فيديو</option></select></label>
               <label>ترتيب العرض<input type="number" value={craftDraft.sort_order} onChange={e=>setCraftDraft(d=>({...d,sort_order:e.target.value}))}/></label>
-              <label className="admin-full">رفع صورة أو فيديو<input type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" onChange={e=>setCraftFile(e.target.files?.[0]||null)}/><small>الحد الأقصى 25MB. MP4 وWebM للفيديو.</small></label>
+              <label className="admin-full">رفع صورة أو فيديو<input type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" onChange={e=>setCraftFile(e.target.files?.[0]||null)}/><small>الحد الأقصى 25MB. للفيديو استخدمي MP4 أو WebM.</small></label>
               <label className="admin-check"><input type="checkbox" checked={craftDraft.is_published} onChange={e=>setCraftDraft(d=>({...d,is_published:e.target.checked}))}/> نشر في واجهة المتجر</label>
             </div>
             {craftDraft.media_url&&!craftFile&&<p>الوسائط الحالية محفوظة. ارفعي ملفاً جديداً لاستبدالها.</p>}
