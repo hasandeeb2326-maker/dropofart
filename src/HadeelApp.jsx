@@ -623,8 +623,87 @@ function PageIntro({eyebrow,title,body}){return <div className="h-page-intro"><s
 function LoadingState({t}){return <div className="h-state" role="status"><LoaderCircle className="h-spin"/><p>{t('common.loading')}</p></div>}
 function ErrorState({t,onRetry}){return <div className="h-state h-state-error"><p>{t('common.error')}</p><button className="h-button h-button-outline" onClick={onRetry}>{t('common.retry')}</button></div>}
 function EmptyState({title,body}){return <div className="h-state"><Sparkles/><h3>{title}</h3>{body&&<p>{body}</p>}</div>}
+function ProductDetail({product,lang,t,money,onAdd,onWhatsApp,onBack}){
+  const arLang=lang==='ar';
+  const [activeImage,setActiveImage]=useState(product.images?.find(image=>image.is_main)?.url||product.image_url||'');
+  const [color,setColor]=useState('');
+  const [size,setSize]=useState('');
+  const [finish,setFinish]=useState('');
+  const [personal,setPersonal]=useState('');
+  const [giftWrap,setGiftWrap]=useState(false);
+  const [giftNote,setGiftNote]=useState('');
+  const [qty,setQty]=useState(1);
+  const [referenceFile,setReferenceFile]=useState(null);
+  const [fileError,setFileError]=useState('');
+  const images=[...(product.images||[]).map(image=>image.url).filter(Boolean)];
+  if(product.image_url&&!images.includes(product.image_url))images.unshift(product.image_url);
+  const name=arLang?product.name_ar:product.name_en||product.name_ar;
+  const description=arLang?product.description_ar:product.description_en||product.description_ar;
+  const material=arLang?(product.material_ar||product.material_en):(product.material_en||product.material_ar);
+  const dimensions=arLang?(product.dimensions_ar||product.dimensions_en):(product.dimensions_en||product.dimensions_ar);
+  const care=arLang?(product.care_ar||product.care_en):(product.care_en||product.care_ar);
+  const mode=product.availability_mode||'in_stock';
+  const price=Number(product.discount_price||product.price||0);
+  const maxStock=Number(product.stock_quantity||0);
+  const leadMin=Number(product.lead_days_min??3);
+  const leadMax=Number(product.lead_days_max??10);
+  const variants=[color&&((arLang?'اللون: ':'Colour: ')+color),size&&((arLang?'المقاس: ':'Size: ')+size),finish&&((arLang?'التشطيب: ':'Finish: ')+finish),personal&&((arLang?'التخصيص: ':'Personalization: ')+personal),giftWrap&&(arLang?'تغليف كهدية':'Gift wrap'),giftNote&&((arLang?'رسالة الهدية: ':'Gift note: ')+giftNote),referenceFile&&((arLang?'الصورة المرجعية: ':'Reference photo: ')+referenceFile.name)].filter(Boolean);
+  function chooseReference(file){
+    setFileError('');
+    if(!file){setReferenceFile(null);return;}
+    if(!['image/jpeg','image/png','image/webp'].includes(file.type)){setFileError(arLang?'صيغة الصورة يجب أن تكون JPG أو PNG أو WebP.':'Use JPG, PNG or WebP images.');return;}
+    if(file.size>5*1024*1024){setFileError(arLang?'حجم الصورة يجب ألا يتجاوز 5MB.':'Image size must be 5MB or less.');return;}
+    setReferenceFile(file);
+  }
+  function add(){
+    if(mode!=='made_to_order'&&qty>maxStock)return;
+    onAdd(product,qty,variants.join(' · '));
+  }
+  return <article className="h-product-detail">
+    <div className="h-product-detail-top"><button className="h-text-link" onClick={onBack}><ArrowLeft/>{arLang?'العودة إلى المتجر':'Back to shop'}</button><span>{arLang?'تفاصيل القطعة':'Piece details'}</span></div>
+    <div className="h-product-detail-grid">
+      <div className="h-product-detail-gallery">
+        <div className="h-product-detail-main-image">
+          {activeImage?<img src={activeImage} alt={arLang?(product.alt_ar||name):(product.alt_en||name)} />:<div className="h-product-placeholder"><Gem/><small>HADEEL</small></div>}
+          {product.is_featured&&<span className="h-product-ribbon">{t('shop.badges.handmade')}</span>}
+        </div>
+        {images.length>1&&<div className="h-product-detail-thumbs">{images.map((url,index)=><button type="button" className={activeImage===url?'active':''} key={url} onClick={()=>setActiveImage(url)}><img src={url} alt={name+' '+(index+1)}/></button>)}</div>}
+        {product.video_url&&isExternalUrl(product.video_url)&&<a className="h-text-link" href={product.video_url} target="_blank" rel="noreferrer">{arLang?'مشاهدة فيديو القطعة':'Watch product video'}<ArrowUpRight/></a>}
+      </div>
+      <div className="h-product-detail-copy">
+        <span className="h-eyebrow">{arLang?(product.category_ar||product.material_ar):(product.category_en||product.material_en||product.category_ar)}</span>
+        <h1>{name}</h1>
+        <div className="h-product-detail-price"><b>{money(price)}</b>{product.discount_price&&Number(product.discount_price)<Number(product.price)&&<del>{money(product.price)}</del>}</div>
+        <p className="h-product-detail-description">{description}</p>
+        <div className="h-product-detail-status">
+          <span>{mode==='made_to_order'?t('shop.madeToOrder'):mode==='one_of_a_kind'?t('shop.oneOfAKind'):maxStock>0?t('shop.inStock'):(arLang?'غير متوفر حالياً':'Currently unavailable')}</span>
+          {mode==='made_to_order'?<small>{leadMin}–{leadMax} {t('common.days')}</small>:mode==='one_of_a_kind'?<small>{arLang?'قطعة واحدة':'One piece'}</small>:<small>{maxStock>0?(arLang?'المتوفر: ':'Available: ')+maxStock:(arLang?'نفد المخزون':'Out of stock')}</small>}
+        </div>
+        {material&&<p><b>{t('product.material')}: </b>{material}</p>}
+        {dimensions&&<p><b>{t('product.dimensions')}: </b>{dimensions}</p>}
+        {Array.isArray(product.color_options)&&product.color_options.length>0&&<label className="h-product-choice">{t('product.color')}<select value={color} onChange={event=>setColor(event.target.value)}><option value="">—</option>{product.color_options.map(option=><option key={option}>{option}</option>)}</select></label>}
+        {Array.isArray(product.size_options)&&product.size_options.length>0&&<label className="h-product-choice">{t('product.size')}<select value={size} onChange={event=>setSize(event.target.value)}><option value="">—</option>{product.size_options.map(option=><option key={option}>{option}</option>)}</select></label>}
+        {Array.isArray(product.finish_options)&&product.finish_options.length>0&&<label className="h-product-choice">{t('product.finish')}<select value={finish} onChange={event=>setFinish(event.target.value)}><option value="">—</option>{product.finish_options.map(option=><option key={option}>{option}</option>)}</select></label>}
+        {product.allow_personalization&&<label className="h-product-choice">{t('product.personalize')}<input value={personal} onChange={event=>setPersonal(event.target.value)} placeholder={t('product.personalizePlaceholder')}/></label>}
+        <label className="h-product-choice h-product-reference">{t('product.upload')}<input type="file" accept="image/jpeg,image/png,image/webp" onChange={event=>chooseReference(event.target.files?.[0]||null)}/>{fileError&&<small role="alert">{fileError}</small>}{referenceFile&&<small>{referenceFile.name}</small>}</label>
+        <label className="h-product-choice h-product-check"><input type="checkbox" checked={giftWrap} onChange={event=>setGiftWrap(event.target.checked)}/>{t('product.giftWrap')}</label>
+        {giftWrap&&<label className="h-product-choice">{t('product.giftNote')}<textarea rows="2" value={giftNote} onChange={event=>setGiftNote(event.target.value)}/></label>}
+        <div className="h-product-detail-qty"><span>{t('cart.quantity')}</span><div><button disabled={qty<=1} onClick={()=>setQty(value=>Math.max(1,value-1))} aria-label="Decrease quantity"><Minus/></button><b>{qty}</b><button disabled={mode!=='made_to_order'&&qty>=maxStock} onClick={()=>setQty(value=>Math.min(mode==='made_to_order'?30:maxStock,value+1))} aria-label="Increase quantity"><Plus/></button></div></div>
+        <div className="h-product-detail-actions">
+          <button className="h-button h-button-primary" disabled={mode!=='made_to_order'&&maxStock<1} onClick={add}>{t('product.add')}<ShoppingBag/></button>
+          <button className="h-button h-button-outline" onClick={()=>onWhatsApp(product)}>{t('product.whatsapp')}<MessageCircle/></button>
+        </div>
+        <button className="h-product-share" onClick={()=>{try{navigator.clipboard?.writeText(window.location.href); }catch{} }}>{arLang?'رابط مباشر للقطعة':'Direct piece link'}<ExternalLink size={15}/></button>
+        {care&&<div className="h-care-note"><b>{t('product.care')}</b><p>{care}</p></div>}
+        {product.food_safe_verified===true&&<p className="h-food-safe"><ShieldCheck/>{t('product.foodSafe')}</p>}
+      </div>
+    </div>
+  </article>;
+}
+
 function ProductGrid({products,lang,t,favorites,toggleFavorite,onOpen,onAdd}){
   const arLang=lang==='ar';
+  if(!products.length)return <EmptyState title={t('shop.noProducts')} body={t('shop.noProductsBody')}/>;
   return <div className="h-product-grid">{products.map(product=>{
     const name=arLang?product.name_ar:product.name_en||product.name_ar;
     const mode=product.availability_mode||'in_stock';
