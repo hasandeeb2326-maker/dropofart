@@ -193,7 +193,7 @@ export default function HadeelApp() {
   const whatsappUrl = 'https://wa.me/' + whatsapp;
   const callUrl = 'tel:+' + whatsapp;
   const whatsappGreeting = settings.whatsapp_greeting_ar || 'مرحبا هديل، بدي أستفسر عن...';
-  const brandLogoUrl = isExternalUrl(settings.brand_logo_url) ? settings.brand_logo_url : `${BASE}hadeel-logo.webp`;
+  const brandLogoUrl = isExternalUrl(settings.brand_logo_url) ? settings.brand_logo_url : `${BASE}drop-of-art-logo-v2.webp`;
   const activeSocials = useMemo(()=>socialItems.filter(([key,, ,visibleKey])=>isExternalUrl(settings[key])&&settings[visibleKey]==='true'),[settings]);
   const activeZones = zones.filter(zone=>zone.is_active);
   const enabledPayments = paymentKeys.filter(([flag])=>settings[flag]==='true');
@@ -609,7 +609,13 @@ export default function HadeelApp() {
       <div className="h-announcement"><Sparkles size={13}/><span>{settings.announcement_ar||t('announcement')}</span><i>✦</i>{settings.announcement_en&&<span dir="ltr" className="h-announcement-en">{settings.announcement_en}</span>}</div>
       <header className="h-header">
         <button className="h-mobile-menu" type="button" aria-label={t('nav.shop')} onClick={()=>setMenuOpen(v=>!v)}><Menu/></button>
-        <a className="h-wordmark" href="#/" onClick={e=>{e.preventDefault();navigate('home')}} aria-label="قطرة فن Drop of Art by Hadeel"><img className="h-brand-logo" src={brandLogoUrl} alt="قطرة فن | DROP OF ART by Hadeel" /></a>
+        <a className="h-wordmark" href="#/" onClick={e=>{e.preventDefault();navigate('home')}} aria-label="قطرة فن Drop of Art by Hadeel">
+          <img className="h-brand-logo h-brand-logo-desktop" src={brandLogoUrl} alt="قطرة فن | DROP OF ART by Hadeel" onError={e=>{e.currentTarget.onerror=null;e.currentTarget.src=`${BASE}drop-of-art-logo-v2.webp`;}} />
+          <span className="h-brand-lockup-mobile" aria-hidden="true">
+            <img src={`${BASE}hadeel-icon.svg`} alt="" />
+            <span className="h-brand-lockup-mobile-copy"><b>قطرة فن</b><small>DROP OF ART · by Hadeel</small></span>
+          </span>
+        </a>
         <nav className={'h-nav'+(menuOpen?' is-open':'')} aria-label="Main navigation">
           {['shop','custom','workshops','gallery','learn','about','contact'].map(key=><a href={'#/'+key} key={key} onClick={e=>{e.preventDefault();navigate(key)}}>{t('nav.'+key)}</a>)}
         </nav>
