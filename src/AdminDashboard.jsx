@@ -4,7 +4,7 @@ import CloudAgent from './CloudAgent.jsx';
 import {
   LayoutDashboard, Package, ShoppingCart, Settings, LogOut, Plus, Search,
   Pencil, Trash2, X, Menu, Image as ImageIcon, MessageCircle, RefreshCw,
-  CheckCircle2, Clock3, Truck, CircleDollarSign, LockKeyhole, Eye, EyeOff, Upload, ImagePlus, XCircle, PackageCheck, BadgePercent, Tag, AlertTriangle, Star, FileDown, ExternalLink, FolderOpen, CalendarDays, ChartNoAxesCombined, Mail, ClipboardList, Bot, Sparkles, Palette, Video
+  CheckCircle2, Clock3, Truck, CircleDollarSign, LockKeyhole, Eye, EyeOff, Upload, ImagePlus, XCircle, PackageCheck, BadgePercent, Tag, AlertTriangle, Star, FileDown, ExternalLink, FolderOpen, CalendarDays, ChartNoAxesCombined, Mail, ClipboardList, Bot, Sparkles, Palette, Video, Cloud
 } from 'lucide-react';
 
 const money = value => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 2 }).format(Number(value || 0));
