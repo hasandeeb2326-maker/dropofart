@@ -42,7 +42,15 @@ export default function CloudAgent({ supabase, context, lang = 'ar' }) {
       }
       setMessages([...next, { role: 'assistant', content: data.reply }].slice(-12));
     } catch (err) {
-      const message = String(err?.message || '');
+      let serverMessage = '';
+      try {
+        const response = err?.context;
+        if (response?.clone) {
+          const payload = await response.clone().json();
+          serverMessage = String(payload?.error || '');
+        }
+      } catch {}
+      const message = serverMessage || String(err?.message || '');
       if (/GEMINI_API_KEY|not configured|missing secret/i.test(message)) {
         setError(tx('الوكيل السحابي جاهز برمجياً، لكن لم يُضف مفتاح Gemini إلى أسرار Supabase بعد. أضيفي GEMINI_API_KEY وDROP_OF_ART_OWNER_EMAIL في إعدادات Edge Function.','The cloud agent is integrated, but Gemini is not configured in Supabase yet. Add GEMINI_API_KEY and DROP_OF_ART_OWNER_EMAIL to Edge Function secrets.'));
       } else if (/401|403|unauthorized|forbidden/i.test(message)) {
