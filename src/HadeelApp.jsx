@@ -88,6 +88,62 @@ const revealEase = [0.22, 1, 0.36, 1];
 const revealVariants = { hidden: { opacity: 0, y: 28, filter: 'blur(5px)' }, visible: { opacity: 1, y: 0, filter: 'blur(0px)', transition: { duration: 0.68, ease: revealEase } } };
 function Reveal({ as = 'div', className = '', children, amount = 0.14, ...props }) { const reduce=useReducedMotion(); const Tag=motion[as]||motion.div; return <Tag className={className + " transform-gpu will-change-transform"} variants={revealVariants} initial={reduce?false:'hidden'} whileInView="visible" viewport={{once:true,amount,margin:'0px 0px -55px 0px'}} transition={reduce?{duration:0}:{ease:revealEase}} {...props}>{children}</Tag>; }
 
+
+function CraftJourneyCard({item,index,total,progress,lang,isAr}) {
+  const span=1/Math.max(total,1);
+  const start=index*span;
+  const enter=start+span*.2;
+  const hold=start+span*.8;
+  const end=(index+1)*span;
+  const opacity=useTransform(progress,index===0?[0,enter,hold,end]:[start,enter,hold,end],index===0?[1,1,1,0]:[0,1,1,0]);
+  const y=useTransform(progress,index===0?[0,enter,end]:[start,enter,end],index===0?[0,0,-38]:[46,0,-38]);
+  const scale=useTransform(progress,index===0?[0,enter,end]:[start,enter,end],index===0?[1,1,1.035]:[.94,1,1.035]);
+  const title=isAr?(item.title_ar||item.title_en):(item.title_en||item.title_ar);
+  const description=isAr?(item.description_ar||item.description_en):(item.description_en||item.description_ar);
+  return <motion.article className="h-craft-journey-card" style={{opacity,y,scale}} aria-label={title}>
+    <div className="h-craft-journey-media">
+      {item.media_type==="video"
+        ? <video src={item.media_url} controls playsInline preload="metadata" aria-label={title}/>
+        : <img src={item.media_url} alt={title} loading="lazy"/>}
+      <span className="h-craft-journey-number">{String(index+1).padStart(2,"0")} / {String(total).padStart(2,"0")}</span>
+      <span className="h-craft-journey-material">{isAr?(item.material_ar||"صناعة يدوية"):(item.material_en||"HANDMADE")}</span>
+    </div>
+    <div className="h-craft-journey-copy">
+      <span className="h-craft-journey-kicker">{isAr?"من داخل الاستوديو":"INSIDE THE STUDIO"}</span>
+      <h3>{title}</h3>
+      {description&&<p>{description}</p>}
+      <span className="h-craft-journey-rule"/>
+    </div>
+  </motion.article>;
+}
+
+function CraftJourney({items,lang,isAr,reduce}) {
+  const sectionRef=useRef(null);
+  const {scrollYProgress}=useScroll({target:sectionRef,offset:["start start","end end"]});
+  const smoothedProgress=useSpring(scrollYProgress,{stiffness:105,damping:26,restDelta:.001});
+  const progress=reduce?scrollYProgress:smoothedProgress;
+  if(!items?.length)return null;
+  return <section ref={sectionRef} className="h-craft-journey" style={{height:Math.max(items.length,1)*78+22+"vh"}} aria-label={isAr?"حكاية صناعة القطع":"The making journey"}>
+    <div className="h-craft-journey-sticky">
+      <div className="h-craft-journey-top">
+        <div className="h-craft-journey-intro">
+          <span className="h-eyebrow">{isAr?"من داخل عالم قطرة فن":"INSIDE DROP OF ART"}</span>
+          <h2>{isAr?"من أول لمسة... إلى قطعة إلها حكاية":"From the first touch to a piece with a story"}</h2>
+          <p>{isAr?"مرّري لتكتشفي تفاصيل حقيقية من مراحل الصناعة. كل مشهد من محتوى الاستوديو الذي تنشره هديل.":"Scroll through real moments from the making process, published by the studio."}</p>
+        </div>
+        <div className="h-craft-journey-progress" aria-hidden="true">
+          <span>{isAr?"رحلة الصناعة":"THE MAKING JOURNEY"}</span>
+          <div><motion.i style={{scaleX:progress,transformOrigin:isAr?"right":"left"}}/></div>
+        </div>
+      </div>
+      <div className="h-craft-journey-stage">
+        {items.map((item,index)=><CraftJourneyCard key={item.id} item={item} index={index} total={items.length} progress={progress} lang={lang} isAr={isAr}/>)}
+      </div>
+      <div className="h-craft-journey-hint"><span>{isAr?"تابعي التمرير":"KEEP SCROLLING"}</span><i>↓</i></div>
+    </div>
+  </section>;
+}
+
 export default function HadeelApp() {
   const shouldReduceMotion = useReducedMotion();
   const { scrollYProgress } = useScroll();
@@ -678,7 +734,7 @@ export default function HadeelApp() {
         <Reveal as="section" className="h-section"><div className="h-section-head h-section-between"><div><span className="h-eyebrow">{t('home.workshopsTitle')}</span><h2>{t('home.workshopsTitle')}</h2></div><button className="h-text-link" onClick={()=>navigate('workshops')}>{t('common.viewAll')}<ArrowLeft/></button></div><WorkshopCards workshops={workshops.slice(0,3)} lang={lang} t={t} onBook={setBookingTarget}/></Reveal>
         <Reveal as="section" className="h-section h-gallery-teaser"><div className="h-section-head h-section-between"><div><span className="h-eyebrow">{t('home.galleryTitle')}</span><h2>{t('home.galleryTitle')}</h2></div><button className="h-text-link" onClick={()=>navigate('gallery')}>{t('common.viewAll')}<ArrowLeft/></button></div><GalleryGrid items={gallery.slice(0,6)} lang={lang} onOpen={item=>setSelectedProduct({gallery:item})}/></Reveal>
         <Reveal as="section" className="h-section h-why-section"><div className="h-section-head"><span className="h-eyebrow">{t('home.whyTitle')}</span><h2>{t('home.whyTitle')}</h2></div><div className="h-why-grid">{[0,1,2,3].map((n)=><article key={n}><ShieldCheck/><b>{t('home.whyItems')[n]?.[0]||''}</b><p>{t('home.whyItems')[n]?.[1]||''}</p></article>)}</div></Reveal>
-        {craftStories.length>0&&<motion.section className="h-section h-craft-stories h-craft-film" initial={shouldReduceMotion?false:{opacity:0}} whileInView={{opacity:1}} viewport={{once:true,amount:.12}} transition={{duration:.8}}><div className="h-craft-film-orbit" aria-hidden="true"/><div className="h-section-head h-craft-film-head"><span className="h-eyebrow">{isAr?"من داخل عالم هديل":"INSIDE HADEEL STUDIO"}</span><h2>{isAr?"كل قطعة تبدأ بحكاية":"Every piece has a story"}</h2><p>{isAr?"لقطات حقيقية من تفاصيل الصناعة، من أول لمسة حتى القطعة النهائية.":"Real moments from the making process, from the first touch to the final piece."}</p><span className="h-craft-film-count">{String(craftStories.length).padStart(2,'0')} <i>{isAr?"حكايات من الاستوديو":"STUDIO STORIES"}</i></span></div><div className="h-craft-story-grid">{craftStories.map((item,index)=><motion.article className="h-craft-story-card h-craft-film-card" key={item.id} initial={shouldReduceMotion?false:{opacity:0,y:34,scale:.97}} whileInView={{opacity:1,y:0,scale:1}} viewport={{once:true,amount:.16}} transition={{duration:.72,delay:shouldReduceMotion?0:(index%3)*.12,ease:revealEase}} whileHover={shouldReduceMotion?{}:{y:-8}}><div className="h-craft-film-media">{item.media_type==="video"?<video src={item.media_url} controls playsInline preload="metadata" aria-label={isAr?item.title_ar:item.title_en||item.title_ar}/>:<img src={item.media_url} alt={isAr?item.title_ar:item.title_en||item.title_ar} loading="lazy"/>}<span className="h-craft-film-index">{String(index+1).padStart(2,'0')}</span><span className="h-craft-film-type">{item.media_type==="video"?(isAr?"فيديو من الاستوديو":"STUDIO FILM"):(isAr?"لحظة إبداع":"MAKING MOMENT")}</span></div><div className="h-craft-film-copy"><h3>{isAr?item.title_ar:item.title_en||item.title_ar}</h3>{(isAr?item.description_ar:item.description_en||item.description_ar)&&<p>{isAr?item.description_ar:item.description_en||item.description_ar}</p>}<span className="h-craft-film-line"/></div></motion.article>)}</div></motion.section>}
+        <CraftJourney items={craftStories} lang={lang} isAr={isAr} reduce={shouldReduceMotion}/>
         {reviews.length>0&&<section className="h-section"><div className="h-section-head"><span className="h-eyebrow">{t('home.reviewsTitle')}</span><h2>{t('home.reviewsTitle')}</h2></div><div className="h-review-grid">{reviews.map(row=><article key={row.id}><div className="h-stars">{'★'.repeat(Number(row.rating)||5)}</div><b>{row.title||row.customer_name}</b><p>{row.comment}</p><small>{row.customer_name}</small></article>)}</div></section>}
         <Reveal as="section" className="h-section h-articles-teaser"><div className="h-section-head h-section-between"><div><span className="h-eyebrow">{t('home.articlesTitle')}</span><h2>{t('home.articlesTitle')}</h2></div><button className="h-text-link" onClick={()=>navigate('learn')}>{t('common.viewAll')}<ArrowLeft/></button></div><ArticleCards articles={articles.slice(0,3)} lang={lang} onOpen={item=>navigate('learn')}/></Reveal>
         <Newsletter t={t} email={newsletterEmail} setEmail={setNewsletterEmail} busy={newsletterBusy} notice={newsletterNotice} onSubmit={subscribe}/>
