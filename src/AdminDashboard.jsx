@@ -222,47 +222,6 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
   useEffect(() => { setOwnerEmailDraft(session?.user?.email || email || ''); }, [session?.user?.email, email]);
 
   useEffect(() => {
-    if (section !== 'agent') return undefined;
-    let active = true;
-    setAgentCapability({status:'checking',title:'جارٍ فحص توافق الجهاز',detail:'نفحص دعم WebGPU وميزة shader-f16 اللازمة للنموذج المحلي.'});
-    const inspect = async () => {
-      try {
-        if (!window.isSecureContext) {
-          if (active) setAgentCapability({status:'unsupported',title:'اتصال غير آمن',detail:'يلزم فتح لوحة الإدارة عبر HTTPS حتى يتمكن المتصفح من استخدام WebGPU.'});
-          return;
-        }
-        if (!navigator.gpu) {
-          if (active) setAgentCapability({status:'unsupported',title:'WebGPU غير متاح',detail:'هذا المتصفح أو الجهاز لا يوفّر WebGPU حالياً. سيبقى فحص المتجر السريع متاحاً من دون تنزيل النموذج.'});
-          return;
-        }
-        const adapter = await navigator.gpu.requestAdapter();
-        if (!active) return;
-        if (!adapter) {
-          setAgentCapability({status:'unsupported',title:'لم يتم العثور على معالج رسومي مناسب',detail:'لم يتمكن المتصفح من الوصول إلى GPU. جرّبي متصفحاً يدعم WebGPU مع تسريع الرسوميات.'});
-          return;
-        }
-        const supportsF16 = Boolean(adapter.features?.has?.('shader-f16'));
-        const maxBuffer = Number(adapter.limits?.maxBufferSize || 0);
-        const memory = Number(navigator.deviceMemory || 0);
-        if (!supportsF16) {
-          setAgentCapability({status:'limited',title:'الجهاز لا يحقق متطلبات النموذج الحالية',detail:'WebGPU متاح، لكن ميزة shader-f16 المطلوبة غير مدعومة. يمكنك استخدام الفحص السريع، أما تشغيل Gemma المحلي فلن يبدأ على هذا الجهاز بهذه الإعدادات.'});
-          return;
-        }
-        const details = [
-          'WebGPU و shader-f16 متاحان.',
-          maxBuffer ? 'حدّ الذاكرة الرسومية الذي يعلنه المتصفح: '+(maxBuffer/1_000_000_000).toFixed(1)+' GB.' : '',
-          memory ? 'ذاكرة الجهاز التي يكشفها المتصفح: '+memory+' GB تقريباً.' : 'المتصفح لا يكشف مقدار ذاكرة الجهاز.'
-        ].filter(Boolean).join(' ');
-        setAgentCapability({status:'ready',title:'المتصفح يدعم متطلبات WebGPU الأساسية',detail:details+' هذا فحص توافق أولي ولا يضمن توفر ذاكرة كافية لتنزيل النموذج وتشغيله.'});
-      } catch (error) {
-        if (active) setAgentCapability({status:'error',title:'تعذّر فحص WebGPU',detail:error?.message || 'تعذّر الوصول إلى معلومات المعالج الرسومي.'});
-      }
-    };
-    inspect();
-    return () => { active = false; };
-  }, [section]);
-
-  useEffect(() => {
     if (!mobileNav) return;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
