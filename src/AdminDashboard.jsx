@@ -1,9 +1,10 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import HadeelAdminStudio from './HadeelAdminStudio.jsx';
+import CloudAgent from './CloudAgent.jsx';
 import {
   LayoutDashboard, Package, ShoppingCart, Settings, LogOut, Plus, Search,
   Pencil, Trash2, X, Menu, Image as ImageIcon, MessageCircle, RefreshCw,
-  CheckCircle2, Clock3, Truck, CircleDollarSign, LockKeyhole, Eye, EyeOff, Upload, ImagePlus, XCircle, PackageCheck, BadgePercent, Tag, AlertTriangle, Star, FileDown, ExternalLink, FolderOpen, CalendarDays, ChartNoAxesCombined, Mail, ClipboardList, Bot, Sparkles
+  CheckCircle2, Clock3, Truck, CircleDollarSign, LockKeyhole, Eye, EyeOff, Upload, ImagePlus, XCircle, PackageCheck, BadgePercent, Tag, AlertTriangle, Star, FileDown, ExternalLink, FolderOpen, CalendarDays, ChartNoAxesCombined, Mail, ClipboardList, Bot, Sparkles, Palette, Video
 } from 'lucide-react';
 
 const money = value => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 2 }).format(Number(value || 0));
@@ -1162,14 +1163,14 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
     { id: 'overview', label: tx('الرئيسية','Overview'), icon: LayoutDashboard },
     { id: 'agent', label: tx('وكيل الذكاء الاصطناعي','AI Store Agent'), icon: Sparkles },
     { id: 'products', label: tx('المنتجات','Products'), icon: Package },
-    { id: 'studio', label: tx('استوديو هديل','Hadeel studio'), icon: Sparkles },
+    { id: 'studio', label: tx('استوديو هديل','Hadeel studio'), icon: Palette },
     { id: 'orders', label: tx('الطلبات','Orders'), icon: ShoppingCart },
     { id: 'finance', label: tx('المبيعات والحسابات','Sales & Finance'), icon: CircleDollarSign },
     { id: 'messages', label: tx('رسائل الزبائن','Customer Messages'), icon: Mail },
     { id: 'custom', label: tx('الطلبات المخصصة','Custom Requests'), icon: ClipboardList },
     { id: 'reviews', label: tx('تقييمات الزبائن','Customer reviews'), icon: Star },
     { id: 'gallery', label: tx('معرض العملاء','Customer gallery'), icon: ImagePlus },
-    { id: 'craft', label: tx('فيديوهات لماذا هديل','Why Hadeel videos'), icon: ClipboardList },
+    { id: 'craft', label: tx('فيديوهات لماذا هديل','Why Hadeel videos'), icon: Video },
     { id: 'categories', label: tx('التصنيفات','Categories'), icon: Tag },
     { id: 'settings', label: tx('الإعدادات','Settings'), icon: Settings }
   ];
@@ -1294,16 +1295,15 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
 
         {section === 'agent' && <section className="admin-content admin-agent-page">
           <div className="admin-page-title">
-            <div><span className="admin-kicker">DROP OF ART · PRIVATE LOCAL AI</span><h1><Sparkles size={28}/> وكيل قطرة فن الذكي</h1><p>اسأليه عن المنتجات والمخزون وأداء المتجر، أو استخدمي الفحص المحلي السريع من بيانات لوحة الإدارة.</p></div>
-            <span className="admin-count">Gemma 4 · يعمل محلياً</span>
+            <div><span className="admin-kicker">DROP OF ART · CLOUD AI</span><h1><Sparkles size={28}/> وكيل قطرة فن الذكي</h1><p>مساعد سحابي داخل لوحة الإدارة، يعمل دون تنزيل نموذج على هاتفك.</p></div>
+            <span className="admin-count"><Cloud size={14}/> Cloud Agent</span>
           </div>
           <div className="admin-agent-intro admin-panel">
             <div className="admin-agent-orb"><Bot size={30}/></div>
-            <div><h2>مساعد خاص للاستوديو</h2><p>يعمل نموذج Gemma 4 داخل المتصفح على جهازك، ويرتبط بأدوات قراءة محدودة لبيانات قطرة فن. لا يحتاج إلى اشتراك API مدفوع.</p><small>الخصوصية: أدوات المتجر لا تكشف أسماء العملاء أو أرقامهم أو عناوينهم أو نصوص رسائلهم. لا توجد صلاحية تعديل أو حذف.</small></div>
+            <div><h2>مساعد خاص للاستوديو</h2><p>محادثة ذكاء اصطناعي عبر السحابة لمساعدتك في التخطيط وتحليل المتجر وكتابة المحتوى.</p><small>لا يملك صلاحية تعديل المنتجات أو الطلبات. لا نرسل أسماء العملاء أو أرقامهم أو عناوينهم إلى مزوّد الذكاء الاصطناعي.</small></div>
           </div>
-
           <section className="admin-panel admin-agent-local-audit">
-            <div className="admin-panel-head"><div><span className="admin-kicker">STORE HEALTH CHECK</span><h2><Sparkles size={18}/> فحص المتجر السريع</h2><p>نتائج مباشرة من البيانات المحمّلة في لوحة الإدارة، من دون تنزيل نموذج أو إرسال بيانات إلى خدمة خارجية.</p></div></div>
+            <div className="admin-panel-head"><div><span className="admin-kicker">STORE HEALTH CHECK</span><h2><Sparkles size={18}/> فحص المتجر السريع</h2><p>فحص محلي فوري لقواعد المتجر والبيانات المحمّلة، من دون تنزيل نموذج.</p></div></div>
             <div className="admin-agent-shortcuts">
               <button type="button" onClick={()=>runStoreAgent(en?'full store audit':'فحص شامل للمتجر')}><LayoutDashboard size={17}/> {tx('فحص شامل','Full audit')}</button>
               <button type="button" onClick={()=>runStoreAgent(en?'product catalog':'فحص المنتجات')}><Package size={17}/> {tx('المنتجات','Products')}</button>
@@ -1312,9 +1312,9 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
               <button type="button" onClick={()=>runStoreAgent(en?'reviews and customer trust':'فحص التقييمات')}><Star size={17}/> {tx('ثقة العملاء','Customer trust')}</button>
             </div>
             <form className="admin-agent-question" onSubmit={event=>{event.preventDefault();runStoreAgent(agentQuestion);}}>
-              <label htmlFor="doa-agent-audit-question">{tx('اكتبي سؤالاً أو موضوع الفحص','Type a question or audit topic')}</label>
+              <label htmlFor="doa-agent-audit-question">{tx('فحص سريع حسب الموضوع','Quick store audit')}</label>
               <div><input id="doa-agent-audit-question" value={agentQuestion} onChange={event=>setAgentQuestion(event.target.value)} placeholder={tx('مثلاً: ما الذي يحتاج إلى تحسين في المنتجات؟','For example: what needs improvement in the catalog?')} /><button type="submit" className="admin-primary"><Search size={16}/> {tx('حلّل','Analyze')}</button></div>
-              <small>{tx('هذا الفحص يعتمد على قواعد واضحة وأرقام المتجر المحمّلة؛ الحوار التوليدي موجود في الوكيل المحلي أدناه.','This is a transparent rules-based check. The generative AI chat is below.')}</small>
+              <small>{tx('هذا الفحص يعتمد على قواعد واضحة وأرقام المتجر المحمّلة.','This transparent check uses loaded store data.')}</small>
             </form>
             {agentReport && <div className="admin-agent-report" aria-live="polite">
               <div className="admin-panel-head"><div><span className="admin-kicker">REPORT · {agentReport.createdAt}</span><h2>{agentReport.title}</h2><p>{agentReport.question}</p></div><button type="button" className="admin-text-button" onClick={()=>setAgentReport(null)}>{tx('إخفاء التقرير','Hide report')}</button></div>
@@ -1325,36 +1325,27 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
                   <button type="button" onClick={()=>{setSection(finding.section);setAgentReport(null);}}>{finding.action} ←</button>
                 </article>)}
               </div>
-              <div className="admin-agent-footer"><span>{agentReport.coverage} · التقرير إرشادي ولا يغيّر أي بيانات.</span><button type="button" className="admin-text-button" onClick={refresh}><RefreshCw size={15}/> {tx('تحديث البيانات وإعادة الفحص','Refresh data')}</button></div>
+              <div className="admin-agent-footer"><span>{agentReport.coverage} · التقرير إرشادي ولا يغيّر أي بيانات.</span><button type="button" className="admin-text-button" onClick={refresh}><RefreshCw size={15}/> {tx('تحديث البيانات','Refresh data')}</button></div>
             </div>}
           </section>
-
-          <div className="admin-agent-runtime-note">
-            <b>حالة توافق جهازك</b>
-            <div className={'admin-agent-status is-'+agentCapability.status}>
-              {agentCapability.status==='ready'?<CheckCircle2 size={17}/>:agentCapability.status==='checking'?<Clock3 size={17}/>:<AlertTriangle size={17}/>}
-              <strong>{agentCapability.title}</strong>
-            </div>
-            <span>{agentCapability.detail}</span>
-            <span>يتطلب النموذج متصفحاً يدعم WebGPU وميزة shader-f16. التنزيل الأول للنموذج كبير (حوالي 1.9 GB بحسب نسخة النموذج)، لذلك قد لا يناسب الأجهزة ذات الذاكرة المحدودة. اتركي لوحة الإدارة مفتوحة أثناء المحادثة.</span>
-          </div>
-          <div className="admin-agent-frame-actions">
-            <span>{agentFrameLoaded?tx('واجهة الوكيل جاهزة للفتح','Agent interface loaded'):tx('جارٍ تجهيز واجهة الوكيل…','Loading agent interface…')}</span>
-            <button type="button" className="admin-text-button" onClick={()=>{setAgentFrameLoaded(false);setAgentFrameKey(value=>value+1);}}><RefreshCw size={15}/> {tx('إعادة تحميل الوكيل','Reload agent')}</button>
-          </div>
-          <div className="admin-agent-frame-wrap">
-            <iframe
-              key={agentFrameKey}
-              id="dropofart-ai-agent"
-              title="وكيل الذكاء الاصطناعي لقطرة فن"
-              src={`${import.meta.env.BASE_URL}ai-agent/index.html`}
-              loading="eager"
-              onLoad={()=>setAgentFrameLoaded(true)}
-              onError={()=>setAgentFrameLoaded(false)}
-              allow="clipboard-read; clipboard-write"
-            />
-          </div>
-          <div className="admin-agent-privacy-note"><LockKeyhole size={16}/><span>الصلاحيات الحالية: قراءة ملخص المنتجات والتصنيفات والمخزون، والبحث في المنتجات، وقراءة إحصاءات آخر 100 طلب محمّل فقط، مع أعداد غير شخصية للرسائل والطلبات المخصصة والتقييمات المعلّقة. لا يستطيع الوكيل تعديل المنتجات أو تغيير حالة الطلبات.</span></div>
+          <CloudAgent supabase={supabase} lang={lang} context={{
+            publishedProducts:adminProducts.filter(p=>p.status==='published'&&p.is_available).length,
+            totalProducts:adminProducts.length,
+            productsMissingImages:adminProducts.filter(p=>p.status==='published'&&!(p.image_url||p.product_images?.length)).length,
+            productsMissingDescriptions:adminProducts.filter(p=>p.status==='published'&&!String(p.description_ar||p.description_en||'').trim()).length,
+            openOrders:orders.filter(o=>['new','confirmed','preparing'].includes(o.status)).length,
+            loadedOrders:orders.length,
+            unreadMessages:messages.filter(m=>m.status==='unread').length,
+            newCustomRequests:customRequests.filter(r=>r.status==='new').length,
+            approvedReviews:reviews.filter(r=>r.status==='approved').length,
+            approvedCustomerPhotos:gallery.filter(g=>g.status==='approved').length,
+            deliveryPolicyConfigured:Boolean(deliveryPolicy.trim()),
+            paymentPolicyConfigured:Boolean(paymentPolicy.trim()),
+            returnsPolicyConfigured:Boolean(returnsPolicy.trim()),
+            deliveryFee:Number(deliveryFee)||0,
+            currency:'USD'
+          }}/>
+          <div className="admin-agent-privacy-note"><LockKeyhole size={16}/><span>المحادثة السحابية تحتاج إلى إعداد مفتاح Gemini داخل أسرار Supabase. لا تضعي المفتاح في ملفات الموقع أو GitHub. الوكيل للمالكة فقط، ويعمل بصلاحيات قراءة واستشارة.</span></div>
         </section>}
         {section === 'products' && <section className="admin-content">
           <div className="admin-page-title"><div><span className="admin-kicker">{tx("كتالوج قطرة فن","DROP OF ART CATALOG")}</span><h1>{tx("إدارة المنتجات","Product management")}</h1><p>{tx("أضيفي المنتجات الفنية وعدّلي تفاصيلها وحالة توفرها.","Add handmade pieces, edit their details and manage availability.")}</p></div></div>
