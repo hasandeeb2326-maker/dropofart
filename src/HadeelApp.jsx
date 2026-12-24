@@ -1,5 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from 'framer-motion';
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+gsap.registerPlugin(ScrollTrigger);
 import { createRoot } from 'react-dom/client';
 import {
   ArrowLeft, ArrowRight, ArrowUpRight, BadgeCheck, CalendarDays, Check, ChevronDown,
@@ -144,6 +147,28 @@ function CraftJourney({items,lang,isAr,reduce}) {
   </section>;
 }
 
+
+function ResinSignature() {
+  return <div className="h-resin-signature" aria-hidden="true">
+    <svg viewBox="0 0 520 420" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="doa-resin-gold" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#E9D5A2"/><stop offset=".48" stopColor="#B88D45"/><stop offset="1" stopColor="#F2E2B8"/>
+        </linearGradient>
+        <linearGradient id="doa-resin-mauve" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#D8B9CE" stopOpacity=".12"/><stop offset=".55" stopColor="#A88BB5" stopOpacity=".42"/><stop offset="1" stopColor="#E8D5E5" stopOpacity=".12"/>
+        </linearGradient>
+      </defs>
+      <path className="h-resin-wash" d="M72 220C80 90 192 35 300 55c100 18 155 90 142 183-10 77-77 132-173 143-98 11-190-34-197-116-5-59 29-104 82-127 50-22 110-12 144 18" fill="none" stroke="url(#doa-resin-mauve)" strokeWidth="34" strokeLinecap="round"/>
+      <path className="h-resin-orbit-path" pathLength="100" d="M54 245C50 112 157 34 274 43c111 8 195 81 194 177-1 95-82 159-190 162-112 3-203-57-208-144-4-64 37-113 103-131" fill="none" stroke="url(#doa-resin-gold)" strokeWidth="1.35" strokeLinecap="round"/>
+      <path className="h-resin-inner-path" d="M100 310c55 50 153 65 232 25 48-24 77-63 79-104" fill="none" stroke="#C7A66A" strokeOpacity=".55" strokeWidth="1"/>
+      <circle className="h-resin-drop h-resin-drop-one" cx="84" cy="104" r="4" fill="#C7A66A"/>
+      <circle className="h-resin-drop h-resin-drop-two" cx="438" cy="116" r="3" fill="#B99A60"/>
+      <circle className="h-resin-drop h-resin-drop-three" cx="390" cy="354" r="5" fill="#B89AB8"/>
+    </svg>
+  </div>;
+}
+
 export default function HadeelApp() {
   const shouldReduceMotion = useReducedMotion();
   const { scrollYProgress } = useScroll();
@@ -165,6 +190,31 @@ export default function HadeelApp() {
     heroPointerX.set(0);
     heroPointerY.set(0);
   }, [heroPointerX, heroPointerY]);
+
+  useEffect(() => {
+    if (route !== 'home' || shouldReduceMotion) return undefined;
+    const root = document.documentElement;
+    if (!root) return undefined;
+    const context = gsap.context(() => {
+      gsap.fromTo('.h-resin-orbit-path', { strokeDasharray: 100, strokeDashoffset: 100 }, {
+        strokeDashoffset: 0, duration: 2.15, ease: 'power2.inOut', delay: .35
+      });
+      gsap.fromTo('.h-resin-wash', { opacity: 0, scale: .86, transformOrigin: '50% 50%' }, {
+        opacity: 1, scale: 1, duration: 1.5, ease: 'power3.out', delay: .2
+      });
+      gsap.fromTo('.h-resin-drop', { opacity: 0, scale: 0, transformOrigin: '50% 50%' }, {
+        opacity: 1, scale: 1, duration: .65, stagger: .18, ease: 'back.out(2)', delay: 1
+      });
+      gsap.to('.h-resin-drop', { y: -5, duration: 2.6, stagger: .35, repeat: -1, yoyo: true, ease: 'sine.inOut', delay: 1.8 });
+      gsap.utils.toArray('.h-process-grid > div').forEach((card, index) => {
+        gsap.fromTo(card, { y: 34, opacity: 0, rotateX: -5 }, {
+          y: 0, opacity: 1, rotateX: 0, duration: .8, delay: index * .09, ease: 'power3.out',
+          scrollTrigger: { trigger: '.h-process-grid', start: 'top 82%', once: true }
+        });
+      });
+    }, root);
+    return () => context.revert();
+  }, [route, shouldReduceMotion]);
   const [lang,setLang] = useState(getInitialLanguage);
   const [route,setRoute] = useState(routeFromLocation);
   const [menuOpen,setMenuOpen] = useState(false);
@@ -712,7 +762,7 @@ export default function HadeelApp() {
             <div className="h-hero-foot"><span>GYPSUM</span><i>·</i><span>RESIN ART</span><i>·</i><span>HANDMADE</span></div>
           </motion.div>
           <motion.div className="h-hero-gallery will-change-transform" initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: shouldReduceMotion ? 0 : 0.82, delay: shouldReduceMotion ? 0 : 0.12, ease: [0.22, 1, 0.36, 1] }} onPointerMove={handleHeroPointerMove} onPointerLeave={resetHeroPointer} whileTap={shouldReduceMotion?undefined:{scale:.985}} style={{rotateX:heroRotateX,rotateY:heroRotateY,transformPerspective:1000,transformStyle:'preserve-3d'}} aria-label={isAr?'نماذج من أعمال الاستوديو':'Studio craft details'}>
-            <motion.span className="h-hero-spotlight" style={{x:heroGlowX,y:heroGlowY}} aria-hidden="true"/>
+            <ResinSignature/><motion.span className="h-hero-spotlight" style={{x:heroGlowX,y:heroGlowY}} aria-hidden="true"/>
             {settings.hero_image_1?<img className="h-hero-img h-hero-img-main" src={settings.hero_image_1} alt={isAr?'صورة من أعمال الاستوديو':'Studio handmade work'} fetchPriority="high"/>:<div className="h-hero-art h-hero-art-main"><img src={brandLogoUrl} alt="قطرة فن | DROP OF ART by Hadeel"/><small>HANDMADE STUDIO</small></div>}
             {settings.hero_image_2?<img className="h-hero-img h-hero-img-side" src={settings.hero_image_2} alt={isAr?'تفاصيل قطعة مصنوعة يدوياً':'Handmade piece detail'} loading="lazy"/>:<div className="h-hero-art h-hero-art-side"><Gem/><small>RESIN</small></div>}
             {settings.hero_image_3?<img className="h-hero-img h-hero-img-small" src={settings.hero_image_3} alt={isAr?'تفاصيل حرفية':'Craft detail'} loading="lazy"/>:<div className="h-hero-art h-hero-art-small"><Leaf/><small>CRAFT</small></div>}
@@ -721,7 +771,7 @@ export default function HadeelApp() {
           <span className="h-hero-bottom">{isAr?'من لبنان، بتفاصيل تشبهك':'From Lebanon, with details that feel like you'}</span>
         </section>
         <Reveal as="section" className="h-section h-category-section"><div className="h-section-head"><span className="h-eyebrow">{t('home.categoriesTitle')}</span><h2>{t('home.categoriesTitle')}</h2><p>{t('home.categoriesBody')}</p></div>
-          <div className="h-category-grid">{categoryTiles.map(item=><motion.button key={item.key} className={'h-category-tile tone-'+item.tone+' transform-gpu'} whileHover={shouldReduceMotion?undefined:{y:-8,scale:1.02}} whileTap={shouldReduceMotion?undefined:{scale:.98}} transition={{type:"spring",stiffness:260,damping:20}} onClick={()=>{setActiveCategory('all');setAvailability('all');setRoute('shop');setQuery(item.key==='gypsum'?'جفصين':item.key==='resin'?'ريزين':'يدوية')}}><item.icon/><span>{isAr?item.ar:item.en}</span><small>{isAr?'اكتشفي المجموعة':'Explore collection'}</small><ArrowUpRight/></motion.button>)}</div>
+          <div className="h-category-grid">{categoryTiles.map(item=><motion.button key={item.key} className={'h-category-tile tone-'+item.tone+' transform-gpu'} whileHover={shouldReduceMotion?undefined:{y:-8,scale:1.02}} whileTap={shouldReduceMotion?undefined:{scale:.98}} transition={{type:"spring",stiffness:260,damping:20}} onClick={()=>{setActiveCategory('all');setAvailability('all');setRoute('shop');setQuery(item.key==='gypsum'?'جفصين':item.key==='resin'?'ريزين':'يدوية')}}><i className={item.key==='gypsum'?'fi fi-rr-flower':item.key==='resin'?'fi fi-rr-gem':'fi fi-rr-hand-holding-heart'} aria-hidden="true"/><span>{isAr?item.ar:item.en}</span><small>{isAr?'اكتشفي المجموعة':'Explore collection'}</small><ArrowUpRight/></motion.button>)}</div>
         </Reveal>
         <Reveal as="section" className="h-section h-product-section"><div className="h-section-head h-section-between"><div><span className="h-eyebrow">{t('home.newTitle')}</span><h2>{t('home.newTitle')}</h2></div><button className="h-text-link" onClick={()=>navigate('shop')}>{t('common.viewAll')}<ArrowLeft/></button></div>
           <ProductGrid products={newProducts} lang={lang} t={t} favorites={favorites} toggleFavorite={id=>setFavorites(rows=>rows.includes(id)?rows.filter(x=>x!==id):[...rows,id])} onOpen={openProduct} onAdd={addToCart}/>
@@ -729,7 +779,7 @@ export default function HadeelApp() {
         <Reveal as="section" className="h-section h-featured-section"><div className="h-section-head h-section-between"><div><span className="h-eyebrow">{t('home.featuredTitle')}</span><h2>{t('home.featuredTitle')}</h2></div><button className="h-text-link" onClick={()=>navigate('shop')}>{t('common.viewAll')}<ArrowLeft/></button></div>
           <ProductGrid products={featuredProducts} lang={lang} t={t} favorites={favorites} toggleFavorite={id=>setFavorites(rows=>rows.includes(id)?rows.filter(x=>x!==id):[...rows,id])} onOpen={setSelectedProduct} onAdd={addToCart}/>
         </Reveal>
-        <Reveal as="section" className="h-process-section"><div className="h-section-head"><span className="h-eyebrow">{t('home.howTitle')}</span><h2>{t('home.howTitle')}</h2><p>{t('home.howBody')}</p></div><motion.div className="h-process-grid" variants={{visible:{transition:{staggerChildren:.12,delayChildren:.08}}}}>{t('home.steps').map((item,index)=><motion.div key={item} variants={revealVariants}><i>0{index+1}</i><span>{['✧','◌','✦','♡'][index]}</span><b>{item}</b></motion.div>)}</motion.div></Reveal>
+        <Reveal as="section" className="h-process-section"><div className="h-section-head"><span className="h-eyebrow">{t('home.howTitle')}</span><h2>{t('home.howTitle')}</h2><p>{t('home.howBody')}</p></div><motion.div className="h-process-grid" variants={{visible:{transition:{staggerChildren:.12,delayChildren:.08}}}}>{t('home.steps').map((item,index)=><motion.div key={item} variants={revealVariants}><i>0{index+1}</i><span><i className={['fi fi-rr-lightbulb','fi fi-rr-palette','fi fi-rr-hand-heart','fi fi-rr-box-open'][index]} aria-hidden="true"/></span><b>{item}</b></motion.div>)}</motion.div></Reveal>
         <Reveal as="section" className="h-custom-banner"><div><span className="h-eyebrow">{t('home.customTitle')}</span><h2>{t('home.customTitle')}</h2><p>{t('home.customBody')}</p><button className="h-button h-button-light" onClick={()=>navigate('custom')}>{t('home.customButton')}<ArrowLeft/></button></div><div className="h-banner-orbit"><Gift/><span>هديل</span></div></Reveal>
         <Reveal as="section" className="h-section"><div className="h-section-head h-section-between"><div><span className="h-eyebrow">{t('home.workshopsTitle')}</span><h2>{t('home.workshopsTitle')}</h2></div><button className="h-text-link" onClick={()=>navigate('workshops')}>{t('common.viewAll')}<ArrowLeft/></button></div><WorkshopCards workshops={workshops.slice(0,3)} lang={lang} t={t} onBook={setBookingTarget}/></Reveal>
         <Reveal as="section" className="h-section h-gallery-teaser"><div className="h-section-head h-section-between"><div><span className="h-eyebrow">{t('home.galleryTitle')}</span><h2>{t('home.galleryTitle')}</h2></div><button className="h-text-link" onClick={()=>navigate('gallery')}>{t('common.viewAll')}<ArrowLeft/></button></div><GalleryGrid items={gallery.slice(0,6)} lang={lang} onOpen={item=>setSelectedProduct({gallery:item})}/></Reveal>
@@ -787,7 +837,7 @@ export default function HadeelApp() {
         <form className="h-form" onSubmit={submitContact}><h2>{t('contact.message')}</h2><div className="h-form-grid"><label>{t('custom.name')}<input required value={contactDraft.name} onChange={e=>setContactDraft({...contactDraft,name:e.target.value})}/></label><label>{t('custom.phone')}<input required type="tel" value={contactDraft.phone} onChange={e=>setContactDraft({...contactDraft,phone:e.target.value})}/></label><label>{t('custom.email')}<input type="email" value={contactDraft.email} onChange={e=>setContactDraft({...contactDraft,email:e.target.value})}/></label><label>{t('contact.subject')}<input required value={contactDraft.subject} onChange={e=>setContactDraft({...contactDraft,subject:e.target.value})}/></label><label className="h-form-full">{t('contact.messageBody')}<textarea required rows="5" value={contactDraft.message} onChange={e=>setContactDraft({...contactDraft,message:e.target.value})}/></label><label className="h-form-full">{t('contact.attachment')}<input type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>setContactFile(e.target.files?.[0]||null)}/></label></div><button className="h-button h-button-primary" disabled={contactBusy}>{contactBusy?t('common.sending'):t('contact.submit')}<Send/></button>{contactNotice&&<p className="h-form-notice">{contactNotice}</p>}</form></section><section className="h-faq-section"><div className="h-section-head"><span className="h-eyebrow">{t('contact.faq')}</span><h2>{t('contact.faq')}</h2></div>{faqs.map((faq,index)=><article className="h-faq" key={faq.id}><button onClick={()=>setActiveFaq(activeFaq===index?null:index)}><b>{isAr?faq.question_ar:faq.question_en||faq.question_ar}</b><ChevronDown/></button>{activeFaq===index&&<p>{isAr?faq.answer_ar:faq.answer_en||faq.answer_ar}</p>}</article>)}</section></main>}
       {route==='policies'&&<main className="h-page"><PageIntro eyebrow={t('policies.eyebrow')} title={t('policies.title')}/><section className="h-policy-grid">{[['shipping','delivery_policy_ar','delivery_policy_en'],['returns','returns_policy_ar','returns_policy_en'],['madeToOrder','made_to_order_terms_ar','made_to_order_terms_en'],['care','care_policy_ar','care_policy_en'],['privacy','privacy_policy_ar','privacy_policy_en'],['terms','terms_ar','terms_en']].map(([key,arKey,enKey])=><article key={key}><h2>{t('policies.'+key)}</h2><p>{isAr?(settings[arKey]||t('policies.notSet')):(settings[enKey]||t('policies.notSet'))}</p></article>)}</section></main>}
       {!routeNames.includes(route)&&<main className="h-page"><PageIntro title="404" body={t('common.noResults')}/><button className="h-button h-button-primary" onClick={()=>navigate('home')}>{t('nav.shop')}</button></main>}
-      <footer className="h-footer"><div className="h-footer-brand"><a className="h-wordmark h-wordmark-footer" href="#/" onClick={e=>{e.preventDefault();navigate('home')}} aria-label="قطرة فن | DROP OF ART by Hadeel"><img className="h-brand-logo h-brand-logo-footer" src={brandLogoUrl} alt="قطرة فن | DROP OF ART by Hadeel" loading="lazy" /></a><p>{t('footer.line')}</p>{socials('h-social')}</div><div className="h-footer-links"><b>{t('footer.quick')}</b>{['shop','custom','workshops','gallery','learn','about','contact','policies'].map(key=><button key={key} onClick={()=>navigate(key)}>{t('nav.'+key)||t('policies.title')}</button>)}</div><div className="h-footer-contact"><b>{t('footer.contact')}</b><a href={whatsappUrl+'?text='+encodeURIComponent(whatsappGreeting)} target="_blank" rel="noreferrer"><MessageCircle size={15}/> WhatsApp</a><a href={callUrl}><Phone size={15}/> {settings.whatsapp_number||PHONE}</a><button type="button" onClick={()=>setTrackOpen(true)}>{isAr?'تتبّع الطلب':'Track an order'}</button>{settings.site_email&&<a href={'mailto:'+settings.site_email}><Mail size={15}/> {settings.site_email}</a>}</div><div className="h-footer-bottom"><span>© {new Date().getFullYear()} {t('brand')} · {t('footer.copyright')}</span><button onClick={()=>navigate('admin')}>Admin</button></div></footer>
+      <footer className="h-footer"><div className="h-footer-brand"><a className="h-wordmark h-wordmark-footer" href="#/" onClick={e=>{e.preventDefault();navigate('home')}} aria-label="قطرة فن | DROP OF ART by Hadeel"><img className="h-brand-logo h-brand-logo-footer" src={brandLogoUrl} alt="قطرة فن | DROP OF ART by Hadeel" loading="lazy" /></a><p>{t('footer.line')}</p>{socials('h-social')}</div><div className="h-footer-links"><b>{t('footer.quick')}</b>{['shop','custom','workshops','gallery','learn','about','contact','policies'].map(key=><button key={key} onClick={()=>navigate(key)}>{t('nav.'+key)||t('policies.title')}</button>)}</div><div className="h-footer-contact"><b>{t('footer.contact')}</b><a href={whatsappUrl+'?text='+encodeURIComponent(whatsappGreeting)} target="_blank" rel="noreferrer"><MessageCircle size={15}/> WhatsApp</a><a href={callUrl}><Phone size={15}/> {settings.whatsapp_number||PHONE}</a><button type="button" onClick={()=>setTrackOpen(true)}>{isAr?'تتبّع الطلب':'Track an order'}</button>{settings.site_email&&<a href={'mailto:'+settings.site_email}><Mail size={15}/> {settings.site_email}</a>}</div><div className="h-footer-bottom"><span>© {new Date().getFullYear()} {t('brand')} · {t('footer.copyright')}</span><a className="h-flaticon-credit" href="https://www.flaticon.com/uicons" target="_blank" rel="noreferrer">UIcons by Flaticon</a><button onClick={()=>navigate('admin')}>Admin</button></div></footer>
       <a className="h-floating-wa" href={whatsappUrl+'?text='+encodeURIComponent(whatsappGreeting)} target="_blank" rel="noreferrer" aria-label={t('contact.whatsapp')}><MessageCircle/></a>
       {cartOpen&&<motion.div className="h-overlay" initial={{opacity:0}} animate={{opacity:1}} transition={{duration:.2}} onClick={()=>setCartOpen(false)}><motion.aside className="h-drawer" initial={{x:isAr?36:-36,opacity:.8}} animate={{x:0,opacity:1}} transition={{type:"spring",stiffness:320,damping:30}} role="dialog" aria-modal="true" aria-label={t('cart.title')} onClick={e=>e.stopPropagation()}><div className="h-drawer-head"><h2>{t('cart.title')}</h2><button onClick={()=>{setCartOpen(false);setOrderResult(null)}} aria-label={t('common.close')}><X/></button></div>
         {orderResult?<div className="h-order-success"><Check/><h3>{t('cart.success')}</h3><b>{orderResult.order_number}</b><p>{t('cart.successBody')}</p>{Number(orderResult.discount_amount)>0&&<p className="h-order-discount">{t('cart.discount')}: <b>{displayMoney(orderResult.discount_amount)}</b></p>}<strong>{displayMoney(orderResult.total)}</strong>{orderWhatsAppHref&&<a className="h-button h-button-primary" href={orderWhatsAppHref} target="_blank" rel="noreferrer">{t('cart.whatsappFollow')}<MessageCircle/></a>}<button className="h-button h-button-outline" onClick={()=>{setOrderResult(null);setCartOpen(false)}}>{t('common.close')}</button></div>:cart.length===0?<EmptyState title={t('cart.empty')} body={t('cart.emptyBody')}/>:<><div className="h-cart-lines">{cart.map(line=><article key={line.product.id+'-'+line.personalization} className="h-cart-line"><div className="h-cart-thumb">{productImage(line.product)?<img src={productImage(line.product)} alt={isAr?line.product.name_ar:line.product.name_en||line.product.name_ar}/>:<Gem/>}</div><div className="h-cart-line-copy"><b>{isAr?line.product.name_ar:line.product.name_en||line.product.name_ar}</b><small>{displayMoney(line.product.discount_price||line.product.price)}</small>{line.personalization&&<small>{line.personalization}</small>}<div className="h-qty"><button onClick={()=>setCart(rows=>rows.map(x=>x===line?{...x,qty:Math.max(1,x.qty-1)}:x))} aria-label="minus"><Minus/></button><span>{line.qty}</span><button disabled={line.qty>=((line.product.availability_mode||'in_stock')==='made_to_order'?30:Math.max(1,Math.min(30,Number(line.product.stock_quantity||0))))} onClick={()=>setCart(rows=>rows.map(x=>x===line?{...x,qty:Math.min((x.product.availability_mode||'in_stock')==='made_to_order'?30:Math.max(1,Math.min(30,Number(x.product.stock_quantity||0))),x.qty+1)}:x))} aria-label="plus"><Plus/></button><button className="h-remove" onClick={()=>setCart(rows=>rows.filter(x=>x!==line))}>{t('cart.remove')}</button></div></div></article>)}</div>

@@ -1105,3 +1105,19 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
  .h-craft-journey-hint i{animation:none}
  .h-craft-journey-card{will-change:auto}
 }
+
+/* DROP OF ART signature motion — resin flow, drawn gold orbit, and tactile depth */
+.h-hero-gallery{isolation:isolate}
+.h-resin-signature{position:absolute;z-index:1;inset:-7% -5%;pointer-events:none;overflow:visible;opacity:.96}
+.h-resin-signature svg{display:block;width:100%;height:100%;overflow:visible}
+.h-resin-orbit-path{stroke-dasharray:100;stroke-dashoffset:100;filter:drop-shadow(0 2px 3px rgba(184,141,69,.18))}
+.h-resin-wash{opacity:0;transform-box:fill-box}
+.h-resin-inner-path{opacity:.62;stroke-dasharray:2 8}
+.h-resin-drop{opacity:0;filter:drop-shadow(0 2px 3px rgba(79,55,40,.16))}
+.h-resin-drop-two{fill:#C7A66A}
+.h-resin-drop-three{fill:#A88BB5}
+.h-category-tile>i:first-child{display:block;font-size:34px;line-height:1;margin-bottom:auto;color:var(--h-terracotta)}
+.h-process-grid>div>i[class^="fi"],.h-process-grid>div>i[class*=" fi-"]{font-size:25px;font-style:normal;color:var(--h-teal);line-height:1}
+.h-process-grid>div{transform-style:preserve-3d;will-change:transform,opacity}
+@media(max-width:700px){.h-resin-signature{inset:-4% -2%;opacity:.72}.h-resin-orbit-path{stroke-width:1.7}}
+@media(prefers-reduced-motion:reduce){.h-resin-signature,.h-resin-orbit-path,.h-resin-wash,.h-resin-drop{animation:none!important;transition:none!important}}
