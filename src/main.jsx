@@ -4,6 +4,7 @@ import HadeelApp from './HadeelApp.jsx';
 import './styles.css';
 import './admin-quality.css';
 import './hadeel.css';
+import './tailwind.css';
 
 class AppErrorBoundary extends React.Component {
   constructor(props) {

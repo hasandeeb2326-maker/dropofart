@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
 import { createRoot } from 'react-dom/client';
 import {
   ArrowLeft, ArrowRight, ArrowUpRight, BadgeCheck, CalendarDays, Check, ChevronDown,
@@ -83,6 +84,7 @@ const routeFromLocation = () => {
 };
 
 export default function HadeelApp() {
+  const shouldReduceMotion = useReducedMotion();
   const [lang,setLang] = useState(getInitialLanguage);
   const [route,setRoute] = useState(routeFromLocation);
   const [menuOpen,setMenuOpen] = useState(false);
@@ -622,16 +624,16 @@ export default function HadeelApp() {
       {menuOpen&&<button className="h-menu-backdrop" aria-label={t('common.close')} onClick={()=>setMenuOpen(false)}/>}
       {route==='home'&&<main>
         <section className="h-hero">
-          <div className="h-hero-copy"><span className="h-eyebrow"><i/> {t('home.eyebrow')}</span><h1>{t('home.title')}</h1><p>{t('home.subtitle')}</p>
+          <motion.div className="h-hero-copy will-change-transform" initial={shouldReduceMotion ? false : { opacity: 0, y: 22 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: shouldReduceMotion ? 0 : 0.72, ease: [0.22, 1, 0.36, 1] }}><span className="h-eyebrow"><i/> {t('home.eyebrow')}</span><h1>{t('home.title')}</h1><p>{t('home.subtitle')}</p>
             <div className="h-hero-actions"><button className="h-button h-button-primary" onClick={()=>navigate('shop')}>{t('home.shopCta')}<ArrowLeft/></button><button className="h-button h-button-outline" onClick={()=>navigate('custom')}>{t('home.customCta')}<ArrowUpRight/></button></div>
             <div className="h-hero-foot"><span>GYPSUM</span><i>·</i><span>RESIN ART</span><i>·</i><span>HANDMADE</span></div>
-          </div>
-          <div className="h-hero-gallery" aria-label={isAr?'نماذج من أعمال الاستوديو':'Studio craft details'}>
+          </motion.div>
+          <motion.div className="h-hero-gallery will-change-transform" initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: shouldReduceMotion ? 0 : 0.82, delay: shouldReduceMotion ? 0 : 0.12, ease: [0.22, 1, 0.36, 1] }} aria-label={isAr?'نماذج من أعمال الاستوديو':'Studio craft details'}>
             {settings.hero_image_1?<img className="h-hero-img h-hero-img-main" src={settings.hero_image_1} alt={isAr?'صورة من أعمال الاستوديو':'Studio handmade work'} fetchPriority="high"/>:<div className="h-hero-art h-hero-art-main"><Flower2/><span>هديل</span><small>HANDMADE STUDIO</small></div>}
             {settings.hero_image_2?<img className="h-hero-img h-hero-img-side" src={settings.hero_image_2} alt={isAr?'تفاصيل قطعة مصنوعة يدوياً':'Handmade piece detail'} loading="lazy"/>:<div className="h-hero-art h-hero-art-side"><Gem/><small>RESIN</small></div>}
             {settings.hero_image_3?<img className="h-hero-img h-hero-img-small" src={settings.hero_image_3} alt={isAr?'تفاصيل حرفية':'Craft detail'} loading="lazy"/>:<div className="h-hero-art h-hero-art-small"><Leaf/><small>CRAFT</small></div>}
             <div className="h-hero-stamp"><span>H</span><small>MADE WITH CARE</small></div>
-          </div>
+          </motion.div>
           <span className="h-hero-bottom">{isAr?'من لبنان، بتفاصيل تشبهك':'From Lebanon, with details that feel like you'}</span>
         </section>
         <section className="h-section h-category-section"><div className="h-section-head"><span className="h-eyebrow">{t('home.categoriesTitle')}</span><h2>{t('home.categoriesTitle')}</h2><p>{t('home.categoriesBody')}</p></div>
