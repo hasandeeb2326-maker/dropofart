@@ -83,6 +83,11 @@ const routeFromLocation = () => {
   return parts[0] || 'home';
 };
 
+
+const revealEase = [0.22, 1, 0.36, 1];
+const revealVariants = { hidden: { opacity: 0, y: 28, filter: 'blur(5px)' }, visible: { opacity: 1, y: 0, filter: 'blur(0px)', transition: { duration: 0.68, ease: revealEase } } };
+function Reveal({ as = 'div', className = '', children, amount = 0.14, ...props }) { const reduce=useReducedMotion(); const Tag=motion[as]||motion.div; return <Tag className={className} variants={revealVariants} initial={reduce?false:'hidden'} whileInView="visible" viewport={{once:true,amount,margin:'0px 0px -55px 0px'}} transition={reduce?{duration:0}:{ease:revealEase}} {...props}>{children}</Tag>; }
+
 export default function HadeelApp() {
   const shouldReduceMotion = useReducedMotion();
   const [lang,setLang] = useState(getInitialLanguage);
@@ -642,23 +647,23 @@ export default function HadeelApp() {
           </motion.div>
           <span className="h-hero-bottom">{isAr?'من لبنان، بتفاصيل تشبهك':'From Lebanon, with details that feel like you'}</span>
         </section>
-        <section className="h-section h-category-section"><div className="h-section-head"><span className="h-eyebrow">{t('home.categoriesTitle')}</span><h2>{t('home.categoriesTitle')}</h2><p>{t('home.categoriesBody')}</p></div>
+        <Reveal as="section" className="h-section h-category-section"><div className="h-section-head"><span className="h-eyebrow">{t('home.categoriesTitle')}</span><h2>{t('home.categoriesTitle')}</h2><p>{t('home.categoriesBody')}</p></div>
           <div className="h-category-grid">{categoryTiles.map(item=><button key={item.key} className={'h-category-tile tone-'+item.tone} onClick={()=>{setActiveCategory('all');setAvailability('all');setRoute('shop');setQuery(item.key==='gypsum'?'جفصين':item.key==='resin'?'ريزين':'يدوية')}}><item.icon/><span>{isAr?item.ar:item.en}</span><small>{isAr?'اكتشفي المجموعة':'Explore collection'}</small><ArrowUpRight/></button>)}</div>
-        </section>
-        <section className="h-section h-product-section"><div className="h-section-head h-section-between"><div><span className="h-eyebrow">{t('home.newTitle')}</span><h2>{t('home.newTitle')}</h2></div><button className="h-text-link" onClick={()=>navigate('shop')}>{t('common.viewAll')}<ArrowLeft/></button></div>
+        </Reveal>
+        <Reveal as="section" className="h-section h-product-section"><div className="h-section-head h-section-between"><div><span className="h-eyebrow">{t('home.newTitle')}</span><h2>{t('home.newTitle')}</h2></div><button className="h-text-link" onClick={()=>navigate('shop')}>{t('common.viewAll')}<ArrowLeft/></button></div>
           <ProductGrid products={newProducts} lang={lang} t={t} favorites={favorites} toggleFavorite={id=>setFavorites(rows=>rows.includes(id)?rows.filter(x=>x!==id):[...rows,id])} onOpen={openProduct} onAdd={addToCart}/>
-        </section>
-        <section className="h-section h-featured-section"><div className="h-section-head h-section-between"><div><span className="h-eyebrow">{t('home.featuredTitle')}</span><h2>{t('home.featuredTitle')}</h2></div><button className="h-text-link" onClick={()=>navigate('shop')}>{t('common.viewAll')}<ArrowLeft/></button></div>
+        </Reveal>
+        <Reveal as="section" className="h-section h-featured-section"><div className="h-section-head h-section-between"><div><span className="h-eyebrow">{t('home.featuredTitle')}</span><h2>{t('home.featuredTitle')}</h2></div><button className="h-text-link" onClick={()=>navigate('shop')}>{t('common.viewAll')}<ArrowLeft/></button></div>
           <ProductGrid products={featuredProducts} lang={lang} t={t} favorites={favorites} toggleFavorite={id=>setFavorites(rows=>rows.includes(id)?rows.filter(x=>x!==id):[...rows,id])} onOpen={setSelectedProduct} onAdd={addToCart}/>
-        </section>
-        <section className="h-process-section"><div className="h-section-head"><span className="h-eyebrow">{t('home.howTitle')}</span><h2>{t('home.howTitle')}</h2><p>{t('home.howBody')}</p></div><div className="h-process-grid">{t('home.steps').map((item,index)=><div key={item}><i>0{index+1}</i><span>{['✧','◌','✦','♡'][index]}</span><b>{item}</b></div>)}</div></section>
-        <section className="h-custom-banner"><div><span className="h-eyebrow">{t('home.customTitle')}</span><h2>{t('home.customTitle')}</h2><p>{t('home.customBody')}</p><button className="h-button h-button-light" onClick={()=>navigate('custom')}>{t('home.customButton')}<ArrowLeft/></button></div><div className="h-banner-orbit"><Gift/><span>هديل</span></div></section>
-        <section className="h-section"><div className="h-section-head h-section-between"><div><span className="h-eyebrow">{t('home.workshopsTitle')}</span><h2>{t('home.workshopsTitle')}</h2></div><button className="h-text-link" onClick={()=>navigate('workshops')}>{t('common.viewAll')}<ArrowLeft/></button></div><WorkshopCards workshops={workshops.slice(0,3)} lang={lang} t={t} onBook={setBookingTarget}/></section>
-        <section className="h-section h-gallery-teaser"><div className="h-section-head h-section-between"><div><span className="h-eyebrow">{t('home.galleryTitle')}</span><h2>{t('home.galleryTitle')}</h2></div><button className="h-text-link" onClick={()=>navigate('gallery')}>{t('common.viewAll')}<ArrowLeft/></button></div><GalleryGrid items={gallery.slice(0,6)} lang={lang} onOpen={item=>setSelectedProduct({gallery:item})}/></section>
-        <section className="h-section h-why-section"><div className="h-section-head"><span className="h-eyebrow">{t('home.whyTitle')}</span><h2>{t('home.whyTitle')}</h2></div><div className="h-why-grid">{[0,1,2,3].map((n)=><article key={n}><ShieldCheck/><b>{t('home.whyItems')[n]?.[0]||''}</b><p>{t('home.whyItems')[n]?.[1]||''}</p></article>)}</div></section>
+        </Reveal>
+        <Reveal as="section" className="h-process-section"><div className="h-section-head"><span className="h-eyebrow">{t('home.howTitle')}</span><h2>{t('home.howTitle')}</h2><p>{t('home.howBody')}</p></div><div className="h-process-grid">{t('home.steps').map((item,index)=><div key={item}><i>0{index+1}</i><span>{['✧','◌','✦','♡'][index]}</span><b>{item}</b></div>)}</div></Reveal>
+        <Reveal as="section" className="h-custom-banner"><div><span className="h-eyebrow">{t('home.customTitle')}</span><h2>{t('home.customTitle')}</h2><p>{t('home.customBody')}</p><button className="h-button h-button-light" onClick={()=>navigate('custom')}>{t('home.customButton')}<ArrowLeft/></button></div><div className="h-banner-orbit"><Gift/><span>هديل</span></div></Reveal>
+        <Reveal as="section" className="h-section"><div className="h-section-head h-section-between"><div><span className="h-eyebrow">{t('home.workshopsTitle')}</span><h2>{t('home.workshopsTitle')}</h2></div><button className="h-text-link" onClick={()=>navigate('workshops')}>{t('common.viewAll')}<ArrowLeft/></button></div><WorkshopCards workshops={workshops.slice(0,3)} lang={lang} t={t} onBook={setBookingTarget}/></Reveal>
+        <Reveal as="section" className="h-section h-gallery-teaser"><div className="h-section-head h-section-between"><div><span className="h-eyebrow">{t('home.galleryTitle')}</span><h2>{t('home.galleryTitle')}</h2></div><button className="h-text-link" onClick={()=>navigate('gallery')}>{t('common.viewAll')}<ArrowLeft/></button></div><GalleryGrid items={gallery.slice(0,6)} lang={lang} onOpen={item=>setSelectedProduct({gallery:item})}/></Reveal>
+        <Reveal as="section" className="h-section h-why-section"><div className="h-section-head"><span className="h-eyebrow">{t('home.whyTitle')}</span><h2>{t('home.whyTitle')}</h2></div><div className="h-why-grid">{[0,1,2,3].map((n)=><article key={n}><ShieldCheck/><b>{t('home.whyItems')[n]?.[0]||''}</b><p>{t('home.whyItems')[n]?.[1]||''}</p></article>)}</div></Reveal>
         {craftStories.length>0&&<section className="h-section h-craft-stories"><div className="h-section-head"><span className="h-eyebrow">{isAr?"من داخل عالم هديل":"INSIDE HADEEL STUDIO"}</span><h2>{isAr?"لماذا هديل؟":"Why Hadeel?"}</h2><p>{isAr?"شاهدي تفاصيل العمل والإبداع كما تختارها هديل من داخل الاستوديو.":"A closer look at the craft and creativity, shared by Hadeel from the studio."}</p></div><div className="h-craft-story-grid">{craftStories.map(item=><article className="h-craft-story-card" key={item.id}>{item.media_type==="video"?<video src={item.media_url} controls playsInline preload="metadata" aria-label={isAr?item.title_ar:item.title_en||item.title_ar}/>:<img src={item.media_url} alt={isAr?item.title_ar:item.title_en||item.title_ar} loading="lazy"/>}<div><h3>{isAr?item.title_ar:item.title_en||item.title_ar}</h3>{(isAr?item.description_ar:item.description_en||item.description_ar)&&<p>{isAr?item.description_ar:item.description_en||item.description_ar}</p>}</div></article>)}</div></section>}
         {reviews.length>0&&<section className="h-section"><div className="h-section-head"><span className="h-eyebrow">{t('home.reviewsTitle')}</span><h2>{t('home.reviewsTitle')}</h2></div><div className="h-review-grid">{reviews.map(row=><article key={row.id}><div className="h-stars">{'★'.repeat(Number(row.rating)||5)}</div><b>{row.title||row.customer_name}</b><p>{row.comment}</p><small>{row.customer_name}</small></article>)}</div></section>}
-        <section className="h-section h-articles-teaser"><div className="h-section-head h-section-between"><div><span className="h-eyebrow">{t('home.articlesTitle')}</span><h2>{t('home.articlesTitle')}</h2></div><button className="h-text-link" onClick={()=>navigate('learn')}>{t('common.viewAll')}<ArrowLeft/></button></div><ArticleCards articles={articles.slice(0,3)} lang={lang} onOpen={item=>navigate('learn')}/></section>
+        <Reveal as="section" className="h-section h-articles-teaser"><div className="h-section-head h-section-between"><div><span className="h-eyebrow">{t('home.articlesTitle')}</span><h2>{t('home.articlesTitle')}</h2></div><button className="h-text-link" onClick={()=>navigate('learn')}>{t('common.viewAll')}<ArrowLeft/></button></div><ArticleCards articles={articles.slice(0,3)} lang={lang} onOpen={item=>navigate('learn')}/></Reveal>
         <Newsletter t={t} email={newsletterEmail} setEmail={setNewsletterEmail} busy={newsletterBusy} notice={newsletterNotice} onSubmit={subscribe}/>
       </main>}
       {route==='shop'&&<main className="h-page"><PageIntro eyebrow={t('shop.eyebrow')} title={t('shop.title')} body={t('shop.body')}/>
@@ -859,11 +864,12 @@ function ProductDetail({product,lang,t,money,onAdd,onWhatsApp,onCustomRequest,on
 
 function ProductGrid({products,lang,t,favorites,toggleFavorite,onOpen,onAdd}){
   const arLang=lang==='ar';
+  const shouldReduceMotion=useReducedMotion();
   if(!products.length)return <EmptyState title={t('shop.noProducts')} body={t('shop.noProductsBody')}/>;
-  return <div className="h-product-grid">{products.map(product=>{
+  return <div className="h-product-grid">{products.map((product,index)=>{
     const name=arLang?product.name_ar:product.name_en||product.name_ar;
     const mode=product.availability_mode||'in_stock';
-    return <article className="h-product-card" key={product.id}>
+    return <motion.article className="h-product-card will-change-transform" key={product.id} initial={shouldReduceMotion?false:{opacity:0,y:24,scale:.985}} whileInView={{opacity:1,y:0,scale:1}} viewport={{once:true,amount:.12}} transition={{duration:shouldReduceMotion?0:.55,delay:shouldReduceMotion?0:Math.min(index%4,3)*.075,ease:revealEase}} whileHover={shouldReduceMotion?undefined:{y:-7,transition:{duration:.22}}} whileTap={shouldReduceMotion?undefined:{scale:.985}}>
       <button className="h-product-photo" onClick={()=>onOpen(product)} aria-label={t('product.details')}>
         {product.image_url?<img src={product.image_url} alt={arLang?(product.alt_ar||name):(product.alt_en||name)} loading="lazy"/>:<div className="h-product-placeholder"><Gem/><small>HADEEL</small></div>}
         {product.is_featured&&<span className="h-product-ribbon">{t('shop.badges.handmade')}</span>}
@@ -874,7 +880,7 @@ function ProductGrid({products,lang,t,favorites,toggleFavorite,onOpen,onAdd}){
         <span className="h-product-mode">{mode==='made_to_order'?t('shop.madeToOrder'):mode==='one_of_a_kind'?t('shop.oneOfAKind'):t('shop.inStock')}</span>
         <button className="h-product-add" onClick={()=>onAdd(product)}>{t('product.add')}<Plus size={16}/></button>
       </div>
-    </article>
+    </motion.article>
   })}</div>;
 }
 function ProductModal({product,lang,t,money,onClose,onAdd,onWhatsApp}){
