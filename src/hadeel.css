@@ -724,8 +724,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   from{transform:rotate(-9deg)}
   to{transform:rotate(351deg)}
 }
-.h-hero-copy{animation:doa-fade-up .8s cubic-bezier(.2,.7,.2,1) both}
-.h-hero-gallery{animation:doa-soft-in 1s ease .12s both}
 .h-hero-stamp{animation:doa-float 5s ease-in-out 1s infinite}
 .h-announcement{animation:doa-soft-in .6s ease both}
 .h-header{transition:background .3s ease,box-shadow .3s ease}
@@ -758,13 +756,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .h-craft-story-card:hover video{filter:contrast(1.025) saturate(1.04)}
 .h-overlay{animation:doa-soft-in .2s ease both}
 .h-product-modal,.h-lightbox,.h-article-lightbox{animation:doa-fade-up .28s cubic-bezier(.2,.7,.2,1) both}
-@supports (animation-timeline:view()){
-  .h-section-head,.h-category-tile,.h-product-card,.h-process-grid>div,.h-custom-banner,.h-workshop-card,.h-gallery-item,.h-why-grid article,.h-review-grid article,.h-article-card,.h-craft-story-card{
-    animation:doa-fade-up linear both;
-    animation-timeline:view();
-    animation-range:entry 0% entry 22%
-  }
-}
 @media(hover:none){
   .h-category-tile:hover,.h-product-card:hover,.h-workshop-card:hover,.h-article-card:hover,.h-review-grid article:hover,.h-why-grid article:hover,.h-craft-story-card:hover{transform:none}
 }
@@ -982,3 +973,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 @media(prefers-reduced-motion:reduce){
   .h-floating-wa{transition:none}
 }
+
+/* Framer Motion owns entrance transforms; avoid competing CSS scroll timelines. */
+.h-product-card,.h-category-tile,.h-workshop-card,.h-article-card,.h-review-grid article,.h-why-grid article,.h-craft-story-card{will-change:opacity,transform}
+@media(prefers-reduced-motion:reduce){.h-product-card,.h-category-tile,.h-workshop-card,.h-article-card,.h-review-grid article,.h-why-grid article,.h-craft-story-card{will-change:auto}}
