@@ -191,6 +191,8 @@ export default function HadeelApp() {
     heroPointerY.set(0);
   }, [heroPointerX, heroPointerY]);
 
+  const [route,setRoute] = useState(routeFromLocation);
+
   useEffect(() => {
     if (route !== 'home' || shouldReduceMotion) return undefined;
     const root = document.documentElement;
@@ -216,7 +218,6 @@ export default function HadeelApp() {
     return () => context.revert();
   }, [route, shouldReduceMotion]);
   const [lang,setLang] = useState(getInitialLanguage);
-  const [route,setRoute] = useState(routeFromLocation);
   const [menuOpen,setMenuOpen] = useState(false);
   const [searchOpen,setSearchOpen] = useState(false);
   const [query,setQuery] = useState('');
