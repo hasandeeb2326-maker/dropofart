@@ -1121,3 +1121,5 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .h-process-grid>div{transform-style:preserve-3d;will-change:transform,opacity}
 @media(max-width:700px){.h-resin-signature{inset:-4% -2%;opacity:.72}.h-resin-orbit-path{stroke-width:1.7}}
 @media(prefers-reduced-motion:reduce){.h-resin-signature,.h-resin-orbit-path,.h-resin-wash,.h-resin-drop{animation:none!important;transition:none!important}}
+
+/* Production deployment retry after successful storefront build validation. */
