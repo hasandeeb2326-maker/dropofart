@@ -1,0 +1,36 @@
+.cloud-agent{display:grid;gap:16px;margin:20px 0;padding:clamp(14px,2.4vw,22px);border:1px solid #e5ddcf;border-radius:18px;background:linear-gradient(155deg,#fffefa 0%,#f7f3eb 100%);box-shadow:0 12px 34px rgba(57,49,41,.06);color:#39352f}
+.cloud-agent-head{display:flex;align-items:center;gap:12px;padding-bottom:14px;border-bottom:1px solid #e9e1d5}
+.cloud-agent-mark{position:relative;display:grid;place-items:center;width:48px;height:48px;border-radius:15px;background:#e9ecdf;color:#59684d}
+.cloud-agent-mark>span{position:absolute;right:4px;bottom:4px;width:10px;height:10px;border:2px solid #fffefa;border-radius:50%;background:#6b9a68}
+.cloud-agent-title{display:grid;gap:5px;min-width:0;flex:1}
+.cloud-agent-title strong{font-size:14px;color:#39352f}
+.cloud-agent-title small{display:flex;align-items:center;gap:5px;color:#777064;font-size:10px}
+.cloud-agent-secure{display:flex;align-items:center;gap:5px;padding:7px 10px;border:1px solid #dfe8d9;border-radius:999px;background:#f2f6ee;color:#55734f;font-size:10px;font-weight:800}
+.cloud-agent-messages{display:grid;gap:14px;max-height:480px;overflow:auto;padding:3px 2px}
+.cloud-agent-message{display:flex;align-items:flex-start;gap:9px;max-width:94%}
+.cloud-agent-message.user{justify-self:end;flex-direction:row-reverse}
+.cloud-agent-avatar{display:grid;place-items:center;flex:0 0 30px;width:30px;height:30px;border-radius:10px;background:#e9ecdf;color:#59684d}
+.cloud-agent-message.user .cloud-agent-avatar{background:#eee6d9;color:#876d46}
+.cloud-agent-bubble{min-width:0;padding:11px 13px;border:1px solid #e9e2d8;border-radius:13px;background:#fffefa}
+.cloud-agent-message.user .cloud-agent-bubble{background:#f2eee6;border-color:#e6ddcf}
+.cloud-agent-bubble small{display:block;margin-bottom:5px;color:#857c6e;font-size:9px;font-weight:800}
+.cloud-agent-bubble p{margin:0;color:#49443c;font-size:12px;line-height:1.9;white-space:pre-wrap;overflow-wrap:anywhere}
+.cloud-agent-thinking{display:flex;align-items:center;gap:7px;color:#68745b!important}
+.cloud-agent-starters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.cloud-agent-starters button{display:flex;align-items:center;gap:8px;min-height:43px;padding:9px 11px;border:1px solid #e6dfd3;border-radius:11px;background:#fffefa;color:#51483e;text-align:start;font:inherit;font-size:10px;font-weight:700;cursor:pointer}
+.cloud-agent-starters button:hover{border-color:#b9b99f;background:#f7f6ef}
+.cloud-agent-starters button svg{flex:0 0 auto;color:#68745b}
+.cloud-agent-composer{display:flex;align-items:flex-end;gap:9px;padding:9px;border:1px solid #e1d9cd;border-radius:14px;background:#fffefa}
+.cloud-agent-composer textarea{flex:1;min-width:0;min-height:48px;max-height:120px;resize:vertical;border:0!important;outline:0!important;box-shadow:none!important;background:transparent!important;padding:8px!important;color:#39352f;font:inherit;font-size:12px;line-height:1.7}
+.cloud-agent-composer button{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border:0;border-radius:12px;background:#68745b;color:white;cursor:pointer}
+.cloud-agent-composer button:disabled{opacity:.45;cursor:not-allowed}
+.cloud-agent-error{display:flex;align-items:flex-start;gap:9px;padding:11px 12px;border:1px solid #ead5c9;border-radius:11px;background:#fbf1ec;color:#8a503c;font-size:11px;line-height:1.8}
+.cloud-agent-error svg{flex:0 0 auto;margin-top:2px}
+.cloud-agent-error span{flex:1}
+.cloud-agent-error button{border:0;background:transparent;color:inherit;font-size:18px;cursor:pointer}
+.cloud-agent-foot{display:flex;align-items:center;gap:7px;flex-wrap:wrap;color:#7c7469;font-size:9px;line-height:1.8}
+.cloud-agent-foot>svg{flex:0 0 auto}
+.cloud-agent-foot button{display:inline-flex;align-items:center;gap:5px;margin-inline-start:auto;border:0;background:transparent;color:#68745b;font:inherit;font-weight:800;cursor:pointer}
+.cloud-agent-foot button:disabled{opacity:.45}
+@media(max-width:560px){.cloud-agent{border-radius:14px;padding:13px}.cloud-agent-starters{grid-template-columns:1fr}.cloud-agent-secure{font-size:9px;padding:6px 8px}.cloud-agent-message{max-width:100%}.cloud-agent-foot button{margin-inline-start:0}}
+@media(prefers-reduced-motion:reduce){.cloud-agent *{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
