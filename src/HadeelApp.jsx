@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import { motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from 'framer-motion';
 import { createRoot } from 'react-dom/client';
 import {
   ArrowLeft, ArrowRight, ArrowUpRight, BadgeCheck, CalendarDays, Check, ChevronDown,
@@ -90,6 +90,25 @@ function Reveal({ as = 'div', className = '', children, amount = 0.14, ...props 
 
 export default function HadeelApp() {
   const shouldReduceMotion = useReducedMotion();
+  const { scrollYProgress } = useScroll();
+  const scrollProgress = useSpring(scrollYProgress, { stiffness: 150, damping: 32, restDelta: 0.001 });
+  const heroPointerX = useMotionValue(0);
+  const heroPointerY = useMotionValue(0);
+  const heroRotateX = useSpring(useTransform(heroPointerY, [-1, 1], [5, -5]), { stiffness: 150, damping: 24, mass: 0.6 });
+  const heroRotateY = useSpring(useTransform(heroPointerX, [-1, 1], [-7, 7]), { stiffness: 150, damping: 24, mass: 0.6 });
+  const heroGlowX = useSpring(useTransform(heroPointerX, [-1, 1], [-48, 48]), { stiffness: 110, damping: 26 });
+  const heroGlowY = useSpring(useTransform(heroPointerY, [-1, 1], [-32, 32]), { stiffness: 110, damping: 26 });
+  const handleHeroPointerMove = useCallback((event) => {
+    if (shouldReduceMotion || event.pointerType !== 'mouse') return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    heroPointerX.set(((event.clientX - rect.left) / rect.width) * 2 - 1);
+    heroPointerY.set(((event.clientY - rect.top) / rect.height) * 2 - 1);
+  }, [shouldReduceMotion, heroPointerX, heroPointerY]);
+  const resetHeroPointer = useCallback(() => {
+    heroPointerX.set(0);
+    heroPointerY.set(0);
+  }, [heroPointerX, heroPointerY]);
   const [lang,setLang] = useState(getInitialLanguage);
   const [route,setRoute] = useState(routeFromLocation);
   const [menuOpen,setMenuOpen] = useState(false);
@@ -613,13 +632,10 @@ export default function HadeelApp() {
     <div className="hadeel-site" lang={lang} dir={direction}>
       <div className="h-announcement"><Sparkles size={13}/><span>{settings.announcement_ar||t('announcement')}</span><i>✦</i>{settings.announcement_en&&<span dir="ltr" className="h-announcement-en">{settings.announcement_en}</span>}</div>
       <header className="h-header">
+        <motion.div className="h-scroll-progress" style={{scaleX:scrollProgress,transformOrigin:direction==='rtl'?'right':'left'}} aria-hidden="true"/>
         <button className="h-mobile-menu" type="button" aria-label={t('nav.shop')} onClick={()=>setMenuOpen(v=>!v)}><Menu/></button>
         <a className="h-wordmark" href="#/" onClick={e=>{e.preventDefault();navigate('home')}} aria-label="قطرة فن Drop of Art by Hadeel">
-          <img className="h-brand-logo h-brand-logo-desktop" src={brandLogoUrl} alt="قطرة فن | DROP OF ART by Hadeel" onError={e=>{e.currentTarget.onerror=null;e.currentTarget.src=`${BASE}drop-of-art-logo-v2.webp`;}} />
-          <span className="h-brand-lockup-mobile" aria-hidden="true">
-            <img src={`${BASE}hadeel-icon.svg`} alt="" />
-            <span className="h-brand-lockup-mobile-copy"><b>قطرة فن</b><small>DROP OF ART · by Hadeel</small></span>
-          </span>
+          <img className="h-brand-logo" src={brandLogoUrl} alt="قطرة فن | DROP OF ART by Hadeel" onError={e=>{e.currentTarget.onerror=null;e.currentTarget.src=`${BASE}drop-of-art-logo-v2.webp`;}} />
         </a>
         <nav className={'h-nav'+(menuOpen?' is-open':'')} aria-label="Main navigation">
           {['shop','custom','workshops','gallery','learn','about','contact'].map(key=><a href={'#/'+key} key={key} onClick={e=>{e.preventDefault();navigate(key)}}>{t('nav.'+key)}</a>)}
@@ -636,11 +652,12 @@ export default function HadeelApp() {
       {route==='home'&&<main>
         <section className="h-hero">
           <motion.div className="h-hero-copy will-change-transform" initial={shouldReduceMotion ? false : { opacity: 0, y: 22 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: shouldReduceMotion ? 0 : 0.72, ease: [0.22, 1, 0.36, 1] }}><span className="h-eyebrow"><i/> {t('home.eyebrow')}</span><h1>{t('home.title')}</h1><p>{t('home.subtitle')}</p>
-            <div className="h-hero-actions"><button className="h-button h-button-primary" onClick={()=>navigate('shop')}>{t('home.shopCta')}<ArrowLeft/></button><button className="h-button h-button-outline" onClick={()=>navigate('custom')}>{t('home.customCta')}<ArrowUpRight/></button></div>
+            <div className="h-hero-actions"><motion.button className="h-button h-button-primary" onClick={()=>navigate('shop')} whileHover={shouldReduceMotion?undefined:{y:-4,scale:1.035}} whileTap={shouldReduceMotion?undefined:{scale:.96}} transition={{type:'spring',stiffness:360,damping:20}}>{t('home.shopCta')}<ArrowLeft/></motion.button><motion.button className="h-button h-button-outline" onClick={()=>navigate('custom')} whileHover={shouldReduceMotion?undefined:{y:-4,scale:1.035}} whileTap={shouldReduceMotion?undefined:{scale:.96}} transition={{type:'spring',stiffness:360,damping:20}}>{t('home.customCta')}<ArrowUpRight/></motion.button></div>
             <div className="h-hero-foot"><span>GYPSUM</span><i>·</i><span>RESIN ART</span><i>·</i><span>HANDMADE</span></div>
           </motion.div>
-          <motion.div className="h-hero-gallery will-change-transform" initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: shouldReduceMotion ? 0 : 0.82, delay: shouldReduceMotion ? 0 : 0.12, ease: [0.22, 1, 0.36, 1] }} aria-label={isAr?'نماذج من أعمال الاستوديو':'Studio craft details'}>
-            {settings.hero_image_1?<img className="h-hero-img h-hero-img-main" src={settings.hero_image_1} alt={isAr?'صورة من أعمال الاستوديو':'Studio handmade work'} fetchPriority="high"/>:<div className="h-hero-art h-hero-art-main"><Flower2/><span>هديل</span><small>HANDMADE STUDIO</small></div>}
+          <motion.div className="h-hero-gallery will-change-transform" initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: shouldReduceMotion ? 0 : 0.82, delay: shouldReduceMotion ? 0 : 0.12, ease: [0.22, 1, 0.36, 1] }} onPointerMove={handleHeroPointerMove} onPointerLeave={resetHeroPointer} whileTap={shouldReduceMotion?undefined:{scale:.985}} style={{rotateX:heroRotateX,rotateY:heroRotateY,transformPerspective:1000,transformStyle:'preserve-3d'}} aria-label={isAr?'نماذج من أعمال الاستوديو':'Studio craft details'}>
+            <motion.span className="h-hero-spotlight" style={{x:heroGlowX,y:heroGlowY}} aria-hidden="true"/>
+            {settings.hero_image_1?<img className="h-hero-img h-hero-img-main" src={settings.hero_image_1} alt={isAr?'صورة من أعمال الاستوديو':'Studio handmade work'} fetchPriority="high"/>:<div className="h-hero-art h-hero-art-main"><img src={brandLogoUrl} alt="قطرة فن | DROP OF ART by Hadeel"/><small>HANDMADE STUDIO</small></div>}
             {settings.hero_image_2?<img className="h-hero-img h-hero-img-side" src={settings.hero_image_2} alt={isAr?'تفاصيل قطعة مصنوعة يدوياً':'Handmade piece detail'} loading="lazy"/>:<div className="h-hero-art h-hero-art-side"><Gem/><small>RESIN</small></div>}
             {settings.hero_image_3?<img className="h-hero-img h-hero-img-small" src={settings.hero_image_3} alt={isAr?'تفاصيل حرفية':'Craft detail'} loading="lazy"/>:<div className="h-hero-art h-hero-art-small"><Leaf/><small>CRAFT</small></div>}
             <div className="h-hero-stamp"><span>H</span><small>MADE WITH CARE</small></div>
