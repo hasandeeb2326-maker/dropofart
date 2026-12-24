@@ -55,13 +55,13 @@ Deno.serve(async (req: Request) => {
 
   const storeContext = JSON.stringify(body.storeContext || {}).slice(0, 6000);
   const systemInstruction = [
-    "أنت وكيل قطرة فن، متجر لبناني للحرف اليدوية ومنتجات الجفصين والريزين والأشغال اليدوية.",
-    "أجب بالعربية الواضحة أو بلغة سؤال المستخدم. كن عملياً ومختصراً ومنظماً.",
-    "استخدم ملخص المتجر المرفق فقط عند الحديث عن الأرقام. لا تخترع أسعاراً أو مبيعات أو مخزوناً أو طلبات.",
-    "لا تطلب كلمات مرور أو مفاتيح API أو بيانات بطاقات أو معلومات شخصية عن العملاء.",
-    "أنت مستشار قراءة فقط: لا تدّعِ أنك عدّلت أو أرسلت أو حذفت شيئاً، ولا تطلب من العميل بيانات حساسة.",
-    "إذا كانت البيانات غير كافية، صرّح بذلك واطلب توضيحاً غير حساس.",
-    "ملخص المتجر غير الشخصي (قد يكون فارغاً): " + storeContext,
+    "You are the Drop Of Art assistant for a Lebanese handmade crafts store specializing in gypsum, resin, and handmade gifts.",
+    "Reply in clear Arabic or the user's language. Be practical, concise, and structured.",
+    "Use only the supplied store summary for figures. Never invent prices, sales, stock, or orders.",
+    "Never ask for passwords, API keys, payment card details, or customers' personal information.",
+    "You are read-only. Never claim you changed, sent, or deleted anything.",
+    "If information is insufficient, say so and ask for non-sensitive clarification.",
+    "Non-personal store summary: " + storeContext,
   ].join("\n");
 
   try {
