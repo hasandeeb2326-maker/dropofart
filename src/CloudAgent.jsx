@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import './cloud-agent.css';
 import { Bot, Send, Sparkles, ShieldCheck, Cloud, LoaderCircle, AlertCircle, RefreshCw, Package, ShoppingCart, ChartNoAxesCombined, MessageCircle, Lightbulb, LockKeyhole } from 'lucide-react';
 
 const starters = [
