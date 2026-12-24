@@ -417,7 +417,7 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
     };
     window.addEventListener('message', onAgentMessage);
     return () => window.removeEventListener('message', onAgentMessage);
-  }, [isOwner, session?.user?.id, adminProducts, orders, categories, deliveryPolicy, paymentPolicy, returnsPolicy, deliveryFee]);
+  }, [isOwner, session?.user?.id, adminProducts, orders, categories, messages, customRequests, reviews, gallery, deliveryPolicy, paymentPolicy, returnsPolicy, deliveryFee]);
 
   useEffect(() => { refresh(); }, [isOwner]);
   useEffect(() => {
