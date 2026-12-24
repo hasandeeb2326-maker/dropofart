@@ -1053,3 +1053,55 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   .h-hero-img-side,.h-hero-art-side,.h-hero-img-small,.h-hero-art-small{animation:none!important}
   .h-header .h-wordmark{transition:none}
 }
+
+
+/* DROP OF ART — scroll-led making journey: editorial, tactile, and content-driven */
+.h-craft-journey{position:relative;isolation:isolate;min-height:100vh;background:radial-gradient(ellipse at 12% 14%,rgba(198,173,122,.16),transparent 34%),linear-gradient(135deg,#f8f5ef 0%,#eee8df 52%,#f2edf4 100%);border-block:1px solid rgba(198,173,122,.28)}
+.h-craft-journey-sticky{position:sticky;top:0;min-height:100vh;height:100svh;max-height:100svh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:clamp(12px,2vh,22px);padding:clamp(20px,4vw,54px) clamp(18px,6vw,88px);overflow:hidden}
+.h-craft-journey-top{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(180px,.55fr);align-items:end;gap:32px;max-width:1440px;width:100%;margin-inline:auto}
+.h-craft-journey-intro{max-width:780px}
+.h-craft-journey-intro h2{max-width:760px;margin:10px 0 8px;font-size:clamp(28px,4.1vw,54px);line-height:1.15;letter-spacing:-.035em;color:#39352f}
+.h-craft-journey-intro p{max-width:600px;margin:0;color:#766e63;font-size:clamp(12px,1.15vw,15px);line-height:1.9}
+.h-craft-journey-progress{display:grid;gap:11px;color:#766e63;font-size:10px;letter-spacing:.16em;font-weight:800}
+.h-craft-journey-progress>div{height:3px;border-radius:8px;background:rgba(104,116,91,.16);overflow:hidden}
+.h-craft-journey-progress i{display:block;width:100%;height:100%;background:linear-gradient(90deg,#c6ad7a,#845ec2,#68745b);border-radius:inherit}
+.h-craft-journey-stage{position:relative;width:min(1120px,100%);height:100%;min-height:0;margin-inline:auto;display:grid;place-items:center}
+.h-craft-journey-card{position:absolute;inset:0;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(240px,.72fr);align-items:center;gap:clamp(20px,5vw,76px);max-height:100%;padding:clamp(12px,2vw,24px);border:1px solid rgba(81,72,62,.12);border-radius:clamp(18px,2.5vw,30px);background:rgba(255,253,249,.82);box-shadow:0 24px 70px rgba(57,49,41,.1);backdrop-filter:blur(12px);will-change:transform,opacity}
+.h-craft-journey-media{position:relative;min-width:0;height:100%;max-height: min(58vh,620px);aspect-ratio:1.16/1;overflow:hidden;border-radius:20px;background:#e8dfd4}
+.h-craft-journey-media img,.h-craft-journey-media video{display:block;width:100%;height:100%;object-fit:cover}
+.h-craft-journey-media video{background:#211d25}
+.h-craft-journey-number,.h-craft-journey-material{position:absolute;top:14px;padding:8px 12px;border:1px solid rgba(255,255,255,.28);border-radius:99px;background:rgba(35,31,35,.5);color:#fff;font-size:10px;letter-spacing:.12em;backdrop-filter:blur(12px)}
+.h-craft-journey-number{inset-inline-start:14px}.h-craft-journey-material{inset-inline-end:14px}
+.h-craft-journey-copy{padding:clamp(8px,2vw,24px);align-self:center}
+.h-craft-journey-kicker{color:#845ec2;font-size:10px;letter-spacing:.19em;font-weight:800}
+.h-craft-journey-copy h3{margin:12px 0;font-size:clamp(27px,3.5vw,46px);line-height:1.2;color:#39352f}
+.h-craft-journey-copy p{margin:0;color:#766e63;font-size:clamp(13px,1.2vw,16px);line-height:2}
+.h-craft-journey-rule{display:block;width:70px;height:3px;margin-top:24px;border-radius:5px;background:linear-gradient(90deg,#845ec2,#c6ad7a)}
+.h-craft-journey-hint{display:flex;align-items:center;justify-content:center;gap:12px;color:#766e63;font-size:10px;letter-spacing:.17em;font-weight:800}
+.h-craft-journey-hint i{font-style:normal;color:#845ec2;font-size:18px;animation:doa-journey-nudge 1.8s ease-in-out infinite}
+@keyframes doa-journey-nudge{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
+@media(max-width:760px){
+ .h-craft-journey-sticky{padding:18px 14px max(16px,env(safe-area-inset-bottom));gap:12px}
+ .h-craft-journey-top{grid-template-columns:1fr;gap:12px}
+ .h-craft-journey-intro h2{font-size:clamp(25px,7vw,34px);margin:7px 0}
+ .h-craft-journey-intro p{font-size:11px;line-height:1.7}
+ .h-craft-journey-progress{grid-template-columns:auto minmax(70px,1fr);align-items:center;gap:10px;font-size:8px}
+ .h-craft-journey-card{grid-template-columns:1fr;grid-template-rows:minmax(0,1.12fr) auto;gap:8px;padding:9px;border-radius:20px}
+ .h-craft-journey-media{width:100%;height:100%;max-height:none;min-height:0;aspect-ratio:auto;border-radius:14px}
+ .h-craft-journey-copy{padding:8px 10px 12px}
+ .h-craft-journey-copy h3{font-size:clamp(22px,6vw,30px);margin:6px 0}
+ .h-craft-journey-copy p{font-size:11px;line-height:1.7;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+ .h-craft-journey-rule{margin-top:10px;width:46px}
+ .h-craft-journey-number,.h-craft-journey-material{top:9px;padding:6px 9px;font-size:8px}
+ .h-craft-journey-number{inset-inline-start:9px}.h-craft-journey-material{inset-inline-end:9px}
+ .h-craft-journey-hint{font-size:8px}
+}
+@media(max-width:380px){
+ .h-craft-journey-sticky{padding-inline:10px}
+ .h-craft-journey-card{padding:7px}
+ .h-craft-journey-copy h3{font-size:21px}
+}
+@media(prefers-reduced-motion:reduce){
+ .h-craft-journey-hint i{animation:none}
+ .h-craft-journey-card{will-change:auto}
+}
