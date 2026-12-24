@@ -215,9 +215,6 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
   const [form, setForm] = useState(blankForm);
   const [agentQuestion,setAgentQuestion] = useState('');
   const [agentReport,setAgentReport] = useState(null);
-  const [agentCapability,setAgentCapability] = useState({status:'idle',title:'لم يبدأ الفحص بعد',detail:'افتحي صفحة الوكيل لفحص توافق المتصفح.'});
-  const [agentFrameKey,setAgentFrameKey] = useState(0);
-  const [agentFrameLoaded,setAgentFrameLoaded] = useState(false);
 
   useEffect(() => { setOwnerEmailDraft(session?.user?.email || email || ''); }, [session?.user?.email, email]);
 
