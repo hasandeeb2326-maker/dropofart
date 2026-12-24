@@ -214,8 +214,52 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
   const [form, setForm] = useState(blankForm);
   const [agentQuestion,setAgentQuestion] = useState('');
   const [agentReport,setAgentReport] = useState(null);
+  const [agentCapability,setAgentCapability] = useState({status:'idle',title:'لم يبدأ الفحص بعد',detail:'افتحي صفحة الوكيل لفحص توافق المتصفح.'});
+  const [agentFrameKey,setAgentFrameKey] = useState(0);
+  const [agentFrameLoaded,setAgentFrameLoaded] = useState(false);
 
   useEffect(() => { setOwnerEmailDraft(session?.user?.email || email || ''); }, [session?.user?.email, email]);
+
+  useEffect(() => {
+    if (section !== 'agent') return undefined;
+    let active = true;
+    setAgentCapability({status:'checking',title:'جارٍ فحص توافق الجهاز',detail:'نفحص دعم WebGPU وميزة shader-f16 اللازمة للنموذج المحلي.'});
+    const inspect = async () => {
+      try {
+        if (!window.isSecureContext) {
+          if (active) setAgentCapability({status:'unsupported',title:'اتصال غير آمن',detail:'يلزم فتح لوحة الإدارة عبر HTTPS حتى يتمكن المتصفح من استخدام WebGPU.'});
+          return;
+        }
+        if (!navigator.gpu) {
+          if (active) setAgentCapability({status:'unsupported',title:'WebGPU غير متاح',detail:'هذا المتصفح أو الجهاز لا يوفّر WebGPU حالياً. سيبقى فحص المتجر السريع متاحاً من دون تنزيل النموذج.'});
+          return;
+        }
+        const adapter = await navigator.gpu.requestAdapter();
+        if (!active) return;
+        if (!adapter) {
+          setAgentCapability({status:'unsupported',title:'لم يتم العثور على معالج رسومي مناسب',detail:'لم يتمكن المتصفح من الوصول إلى GPU. جرّبي متصفحاً يدعم WebGPU مع تسريع الرسوميات.'});
+          return;
+        }
+        const supportsF16 = Boolean(adapter.features?.has?.('shader-f16'));
+        const maxBuffer = Number(adapter.limits?.maxBufferSize || 0);
+        const memory = Number(navigator.deviceMemory || 0);
+        if (!supportsF16) {
+          setAgentCapability({status:'limited',title:'الجهاز لا يحقق متطلبات النموذج الحالية',detail:'WebGPU متاح، لكن ميزة shader-f16 المطلوبة غير مدعومة. يمكنك استخدام الفحص السريع، أما تشغيل Gemma المحلي فلن يبدأ على هذا الجهاز بهذه الإعدادات.'});
+          return;
+        }
+        const details = [
+          'WebGPU و shader-f16 متاحان.',
+          maxBuffer ? 'حدّ الذاكرة الرسومية الذي يعلنه المتصفح: '+(maxBuffer/1_000_000_000).toFixed(1)+' GB.' : '',
+          memory ? 'ذاكرة الجهاز التي يكشفها المتصفح: '+memory+' GB تقريباً.' : 'المتصفح لا يكشف مقدار ذاكرة الجهاز.'
+        ].filter(Boolean).join(' ');
+        setAgentCapability({status:'ready',title:'المتصفح يدعم متطلبات WebGPU الأساسية',detail:details+' هذا فحص توافق أولي ولا يضمن توفر ذاكرة كافية لتنزيل النموذج وتشغيله.'});
+      } catch (error) {
+        if (active) setAgentCapability({status:'error',title:'تعذّر فحص WebGPU',detail:error?.message || 'تعذّر الوصول إلى معلومات المعالج الرسومي.'});
+      }
+    };
+    inspect();
+    return () => { active = false; };
+  }, [section]);
 
   useEffect(() => {
     if (!mobileNav) return;
@@ -325,7 +369,20 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
           reply({
             products: { total: adminProducts.length, published: published.length, drafts: adminProducts.filter(p => p.status === 'draft').length, unavailable: adminProducts.filter(p => !p.is_available).length, lowStock: published.filter(p => Number(p.stock_quantity) > 0 && Number(p.stock_quantity) <= 3).length, outOfStock: published.filter(p => Number(p.stock_quantity) <= 0).length },
             categories: { total: categories.length, active: categories.filter(c => c.is_active).length },
-            orders: { total: orders.length, byStatus: orderCounts },
+            orders: { loadedCount: orders.length, scope: 'آخر 100 طلب كحد أقصى تم تحميلها في لوحة الإدارة', byStatus: orderCounts },
+            catalogHealth: {
+              publishedCount: published.length,
+              missingImages: published.filter(p => !(p.image_url || p.product_images?.length)).length,
+              missingDescriptions: published.filter(p => !String(p.description_ar || p.description_en || '').trim()).length,
+              missingDimensions: published.filter(p => !String(p.dimensions_ar || p.dimensions_en || '').trim()).length,
+              missingPrices: published.filter(p => !(Number(p.price) > 0)).length
+            },
+            customerService: {
+              unreadMessages: messages.filter(m => m.status === 'unread').length,
+              newCustomRequests: customRequests.filter(r => r.status === 'new').length,
+              pendingReviews: reviews.filter(r => r.status === 'pending').length,
+              pendingGallerySubmissions: gallery.filter(g => g.status === 'pending').length
+            },
             policies: { deliveryConfigured: Boolean(deliveryPolicy.trim()), paymentConfigured: Boolean(paymentPolicy.trim()), returnsConfigured: Boolean(returnsPolicy.trim()), deliveryFee: Number(deliveryFee) || 0, paymentPolicy: paymentPolicy.trim(), deliveryPolicy: deliveryPolicy.trim() }
           });
           return;
@@ -343,7 +400,16 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
           const now = new Date();
           const monthRevenue = completed.filter(o => { const d = new Date(o.created_at); return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth(); }).reduce((sum,o) => sum + (Number(o.total) || 0), 0);
           const byStatus = Object.fromEntries(['new','confirmed','preparing','shipped','completed','cancelled'].map(key => [key, orders.filter(o => o.status === key).length]));
-          reply({ totalOrders: orders.length, byStatus, completedOrders: completed.length, completedRevenueAllTime: Number(totalRevenue.toFixed(2)), completedRevenueThisMonth: Number(monthRevenue.toFixed(2)), currency: 'USD', note: 'الأرقام من الطلبات المحمّلة في لوحة الإدارة فقط، ولا تتضمن بيانات تعريف العملاء.' });
+          reply({
+            totalOrdersLoaded: orders.length,
+            byStatus,
+            completedOrdersLoaded: completed.length,
+            completedRevenueInLoadedOrders: Number(totalRevenue.toFixed(2)),
+            completedRevenueThisMonthInLoadedOrders: Number(monthRevenue.toFixed(2)),
+            currency: 'USD',
+            coverage: 'هذه الإحصاءات محسوبة من أحدث 100 طلب كحد أقصى المحمّلة في لوحة الإدارة، وليست إجمالي العمر الكامل للمتجر.',
+            note: 'لا تتضمن بيانات تعريف العملاء أو أرقامهم أو عناوينهم.'
+          });
           return;
         }
         reply(null, 'هذه الأداة غير متاحة.');
@@ -351,7 +417,7 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
     };
     window.addEventListener('message', onAgentMessage);
     return () => window.removeEventListener('message', onAgentMessage);
-  }, [isOwner, session?.user?.id, adminProducts, orders, categories, deliveryPolicy, paymentPolicy, returnsPolicy, deliveryFee]);
+  }, [isOwner, session?.user?.id, adminProducts, orders, categories, messages, customRequests, reviews, gallery, deliveryPolicy, paymentPolicy, returnsPolicy, deliveryFee]);
 
   useEffect(() => { refresh(); }, [isOwner]);
   useEffect(() => {
@@ -584,7 +650,10 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
   }
 
   function runStoreAgent(question = agentQuestion) {
-    const q=String(question||'').trim().toLocaleLowerCase();
+    const submitted=String(question||'').trim();
+    if (!submitted) return;
+    setAgentQuestion(submitted);
+    const q=submitted.toLocaleLowerCase();
     const topic=/طلب|طلبات|رسائل|واتساب|order|message|customer/.test(q)?'orders'
       :/توصيل|دفع|شراء|سلة|checkout|payment|delivery/.test(q)?'purchase'
       :/تقييم|ثقة|زبائن|عملاء|معرض|review|gallery|trust/.test(q)?'trust'
@@ -632,7 +701,14 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
     }
     if(!findings.length)add('good','الوضع جيد','لم تظهر ملاحظات ضمن هذا الفحص. راجعي الموقع من الهاتف للتأكد من تجربة التصفح الفعلية.','overview','العودة إلى الرئيسية');
     const titles={overview:'تقرير شامل عن المتجر',catalog:'فحص المنتجات والكتالوج',purchase:'تحسين تجربة الشراء',trust:'الثقة وتجارب العملاء',orders:'الطلبات وخدمة العملاء'};
-    setAgentReport({topic,title:titles[topic],question:String(question||'').trim(),createdAt:new Date().toLocaleString(en?'en-US':'ar-LB'),findings});
+    setAgentReport({
+      topic,
+      title:titles[topic],
+      question:submitted,
+      createdAt:new Date().toLocaleString(en?'en-US':'ar-LB'),
+      coverage:orders.length>=100?'الطلبات: أحدث 100 سجل محمّل فقط.':'الطلبات: '+orders.length+' سجل محمّل حالياً.',
+      findings
+    });
   }
 
   function openAdvancedStoreAI() {
@@ -1217,25 +1293,68 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
         </section>}
 
         {section === 'agent' && <section className="admin-content admin-agent-page">
-          <div className="admin-page-title"><div><span className="admin-kicker">DROP OF ART · PRIVATE LOCAL AI</span><h1><Sparkles size={28}/> وكيل قطرة فن الذكي</h1><p>نموذج ذكاء اصطناعي حقيقي يعمل على جهازك، مع أدوات لقراءة بيانات المتجر الفعلية.</p></div><span className="admin-count">محلي · دون API مدفوع</span></div>
+          <div className="admin-page-title">
+            <div><span className="admin-kicker">DROP OF ART · PRIVATE LOCAL AI</span><h1><Sparkles size={28}/> وكيل قطرة فن الذكي</h1><p>اسأليه عن المنتجات والمخزون وأداء المتجر، أو استخدمي الفحص المحلي السريع من بيانات لوحة الإدارة.</p></div>
+            <span className="admin-count">Gemma 4 · يعمل محلياً</span>
+          </div>
           <div className="admin-agent-intro admin-panel">
             <div className="admin-agent-orb"><Bot size={30}/></div>
-            <div><h2>Gemma 4 عبر Locagent</h2><p>يُنشئ الإجابات باستخدام نموذج لغوي فعلي يعمل داخل المتصفح، ويمكنه استدعاء أدوات آمنة لقراءة المنتجات وإحصاءات الطلبات الحقيقية.</p><small>خصوصية: لا نرسل بيانات العملاء أو أرقامهم أو عناوينهم إلى النموذج. اتصال المتجر الحالي للقراءة فقط.</small></div>
+            <div><h2>مساعد خاص للاستوديو</h2><p>يعمل نموذج Gemma 4 داخل المتصفح على جهازك، ويرتبط بأدوات قراءة محدودة لبيانات قطرة فن. لا يحتاج إلى اشتراك API مدفوع.</p><small>الخصوصية: أدوات المتجر لا تكشف أسماء العملاء أو أرقامهم أو عناوينهم أو نصوص رسائلهم. لا توجد صلاحية تعديل أو حذف.</small></div>
           </div>
+
+          <section className="admin-panel admin-agent-local-audit">
+            <div className="admin-panel-head"><div><span className="admin-kicker">STORE HEALTH CHECK</span><h2><Sparkles size={18}/> فحص المتجر السريع</h2><p>نتائج مباشرة من البيانات المحمّلة في لوحة الإدارة، من دون تنزيل نموذج أو إرسال بيانات إلى خدمة خارجية.</p></div></div>
+            <div className="admin-agent-shortcuts">
+              <button type="button" onClick={()=>runStoreAgent(en?'full store audit':'فحص شامل للمتجر')}><LayoutDashboard size={17}/> {tx('فحص شامل','Full audit')}</button>
+              <button type="button" onClick={()=>runStoreAgent(en?'product catalog':'فحص المنتجات')}><Package size={17}/> {tx('المنتجات','Products')}</button>
+              <button type="button" onClick={()=>runStoreAgent(en?'orders and messages':'فحص الطلبات')}><ShoppingCart size={17}/> {tx('الطلبات','Orders')}</button>
+              <button type="button" onClick={()=>runStoreAgent(en?'delivery and payment':'فحص الشراء')}><Settings size={17}/> {tx('الدفع والتوصيل','Checkout')}</button>
+              <button type="button" onClick={()=>runStoreAgent(en?'reviews and customer trust':'فحص التقييمات')}><Star size={17}/> {tx('ثقة العملاء','Customer trust')}</button>
+            </div>
+            <form className="admin-agent-question" onSubmit={event=>{event.preventDefault();runStoreAgent(agentQuestion);}}>
+              <label htmlFor="doa-agent-audit-question">{tx('اكتبي سؤالاً أو موضوع الفحص','Type a question or audit topic')}</label>
+              <div><input id="doa-agent-audit-question" value={agentQuestion} onChange={event=>setAgentQuestion(event.target.value)} placeholder={tx('مثلاً: ما الذي يحتاج إلى تحسين في المنتجات؟','For example: what needs improvement in the catalog?')} /><button type="submit" className="admin-primary"><Search size={16}/> {tx('حلّل','Analyze')}</button></div>
+              <small>{tx('هذا الفحص يعتمد على قواعد واضحة وأرقام المتجر المحمّلة؛ الحوار التوليدي موجود في الوكيل المحلي أدناه.','This is a transparent rules-based check. The generative AI chat is below.')}</small>
+            </form>
+            {agentReport && <div className="admin-agent-report" aria-live="polite">
+              <div className="admin-panel-head"><div><span className="admin-kicker">REPORT · {agentReport.createdAt}</span><h2>{agentReport.title}</h2><p>{agentReport.question}</p></div><button type="button" className="admin-text-button" onClick={()=>setAgentReport(null)}>{tx('إخفاء التقرير','Hide report')}</button></div>
+              <div className="admin-agent-findings">
+                {agentReport.findings.map((finding,index)=><article className={'admin-agent-finding '+finding.tone} key={finding.title+'-'+index}>
+                  <span className="agent-finding-icon">{finding.tone==='warning'?<AlertTriangle size={17}/>:finding.tone==='good'?<CheckCircle2 size={17}/>:<Sparkles size={17}/>}</span>
+                  <div><b>{finding.title}</b><p>{finding.detail}</p></div>
+                  <button type="button" onClick={()=>{setSection(finding.section);setAgentReport(null);}}>{finding.action} ←</button>
+                </article>)}
+              </div>
+              <div className="admin-agent-footer"><span>{agentReport.coverage} · التقرير إرشادي ولا يغيّر أي بيانات.</span><button type="button" className="admin-text-button" onClick={refresh}><RefreshCw size={15}/> {tx('تحديث البيانات وإعادة الفحص','Refresh data')}</button></div>
+            </div>}
+          </section>
+
           <div className="admin-agent-runtime-note">
-            <b>متطلبات التشغيل</b>
-            <span>يحتاج إلى Chrome أو Edge مع دعم WebGPU. التنزيل الأول للنموذج يقارب 1.9 GB، وقد لا يعمل على بعض الهواتف أو الأجهزة ذات الذاكرة المحدودة. اتركي لوحة الإدارة مفتوحة أثناء استخدام الوكيل.</span>
+            <b>حالة توافق جهازك</b>
+            <div className={'admin-agent-status is-'+agentCapability.status}>
+              {agentCapability.status==='ready'?<CheckCircle2 size={17}/>:agentCapability.status==='checking'?<Clock3 size={17}/>:<AlertTriangle size={17}/>}
+              <strong>{agentCapability.title}</strong>
+            </div>
+            <span>{agentCapability.detail}</span>
+            <span>يتطلب النموذج متصفحاً يدعم WebGPU وميزة shader-f16. التنزيل الأول للنموذج كبير (حوالي 1.9 GB بحسب نسخة النموذج)، لذلك قد لا يناسب الأجهزة ذات الذاكرة المحدودة. اتركي لوحة الإدارة مفتوحة أثناء المحادثة.</span>
+          </div>
+          <div className="admin-agent-frame-actions">
+            <span>{agentFrameLoaded?tx('واجهة الوكيل جاهزة للفتح','Agent interface loaded'):tx('جارٍ تجهيز واجهة الوكيل…','Loading agent interface…')}</span>
+            <button type="button" className="admin-text-button" onClick={()=>{setAgentFrameLoaded(false);setAgentFrameKey(value=>value+1);}}><RefreshCw size={15}/> {tx('إعادة تحميل الوكيل','Reload agent')}</button>
           </div>
           <div className="admin-agent-frame-wrap">
             <iframe
+              key={agentFrameKey}
               id="dropofart-ai-agent"
               title="وكيل الذكاء الاصطناعي لقطرة فن"
               src={`${import.meta.env.BASE_URL}ai-agent/index.html`}
-              loading="lazy"
+              loading="eager"
+              onLoad={()=>setAgentFrameLoaded(true)}
+              onError={()=>setAgentFrameLoaded(false)}
               allow="clipboard-read; clipboard-write"
             />
           </div>
-          <div className="admin-agent-privacy-note"><LockKeyhole size={16}/><span>الصلاحيات الحالية: قراءة ملخص المتجر، البحث في المنتجات، وقراءة إحصاءات الطلبات فقط. لا يستطيع الوكيل تعديل المنتجات أو تغيير حالة الطلبات.</span></div>
+          <div className="admin-agent-privacy-note"><LockKeyhole size={16}/><span>الصلاحيات الحالية: قراءة ملخص المنتجات والتصنيفات والمخزون، والبحث في المنتجات، وقراءة إحصاءات آخر 100 طلب محمّل فقط، مع أعداد غير شخصية للرسائل والطلبات المخصصة والتقييمات المعلّقة. لا يستطيع الوكيل تعديل المنتجات أو تغيير حالة الطلبات.</span></div>
         </section>}
         {section === 'products' && <section className="admin-content">
           <div className="admin-page-title"><div><span className="admin-kicker">{tx("كتالوج قطرة فن","DROP OF ART CATALOG")}</span><h1>{tx("إدارة المنتجات","Product management")}</h1><p>{tx("أضيفي المنتجات الفنية وعدّلي تفاصيلها وحالة توفرها.","Add handmade pieces, edit their details and manage availability.")}</p></div></div>
