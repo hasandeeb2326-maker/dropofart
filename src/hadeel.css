@@ -789,3 +789,33 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .h-social-row .h-social-brand img{width:21px;height:21px}
 @media(max-width:600px){.h-social-brand{width:40px;height:40px}.h-social-brand img{width:18px;height:18px}}
 @media(prefers-reduced-motion:reduce){.h-social-brand,.h-social-brand img{transition:none}}
+
+
+/* Responsive Drop of Art brand lockup: full artwork on desktop, compact mark on phones. */
+.h-brand-lockup-mobile{display:none}
+.h-brand-logo-desktop{display:block}
+@media(max-width:760px){
+  .h-wordmark{
+    flex:0 0 116px;
+    min-width:116px;
+    display:flex;
+    flex-direction:row;
+    align-items:center;
+    justify-content:center;
+    gap:6px;
+    margin-inline:auto;
+    line-height:1;
+  }
+  .h-brand-logo-desktop{display:none}
+  .h-brand-lockup-mobile{display:flex;align-items:center;gap:6px;white-space:nowrap}
+  .h-brand-lockup-mobile>img{display:block;width:34px;height:34px;flex:0 0 34px;object-fit:contain}
+  .h-brand-lockup-mobile-copy{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+  .h-brand-lockup-mobile-copy b{font:700 20px/1.05 'Amiri',serif;color:var(--h-charcoal)}
+  .h-brand-lockup-mobile-copy small{font:600 7px/1.15 'Inter',sans-serif;letter-spacing:.25px;color:var(--h-muted)}
+}
+@media(max-width:380px){
+  .h-wordmark{flex-basis:106px;min-width:106px;gap:4px}
+  .h-brand-lockup-mobile>img{width:30px;height:30px;flex-basis:30px}
+  .h-brand-lockup-mobile-copy b{font-size:18px}
+  .h-brand-lockup-mobile-copy small{font-size:6.2px}
+}
