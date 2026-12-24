@@ -95,9 +95,9 @@ function CraftJourneyCard({item,index,total,progress,lang,isAr}) {
   const enter=start+span*.2;
   const hold=start+span*.8;
   const end=(index+1)*span;
-  const opacity=useTransform(progress,[start,enter,hold,end],[0,1,1,0]);
-  const y=useTransform(progress,[start,enter,end],[46,0,-38]);
-  const scale=useTransform(progress,[start,enter,end],[.94,1,1.035]);
+  const opacity=useTransform(progress,index===0?[0,enter,hold,end]:[start,enter,hold,end],index===0?[1,1,1,0]:[0,1,1,0]);
+  const y=useTransform(progress,index===0?[0,enter,end]:[start,enter,end],index===0?[0,0,-38]:[46,0,-38]);
+  const scale=useTransform(progress,index===0?[0,enter,end]:[start,enter,end],index===0?[1,1,1.035]:[.94,1,1.035]);
   const title=isAr?(item.title_ar||item.title_en):(item.title_en||item.title_ar);
   const description=isAr?(item.description_ar||item.description_en):(item.description_en||item.description_ar);
   return <motion.article className="h-craft-journey-card" style={{opacity,y,scale}} aria-label={title}>
@@ -120,7 +120,8 @@ function CraftJourneyCard({item,index,total,progress,lang,isAr}) {
 function CraftJourney({items,lang,isAr,reduce}) {
   const sectionRef=useRef(null);
   const {scrollYProgress}=useScroll({target:sectionRef,offset:["start start","end end"]});
-  const progress=useSpring(scrollYProgress,{stiffness:105,damping:26,restDelta:.001});
+  const smoothedProgress=useSpring(scrollYProgress,{stiffness:105,damping:26,restDelta:.001});
+  const progress=reduce?scrollYProgress:smoothedProgress;
   if(!items?.length)return null;
   return <section ref={sectionRef} className="h-craft-journey" style={{height:Math.max(items.length,1)*78+22+"vh"}} aria-label={isAr?"حكاية صناعة القطع":"The making journey"}>
     <div className="h-craft-journey-sticky">
