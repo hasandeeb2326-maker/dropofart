@@ -600,7 +600,7 @@ export default function HadeelApp() {
       needsPasswordSetup={Boolean(session?.user && session.user.user_metadata?.password_login_enabled!==true)}
       setOwnerPassword={async(password)=>{if(!session?.user||!isOwner)return false;const {error}=await supabase.auth.updateUser({password,data:{...(session.user.user_metadata||{}),password_login_enabled:true}});if(error){setOwnerNotice(error.message);return false;}setOwnerNotice(isAr?'تم تحديث كلمة المرور.':'Password updated.');return true;}}
       lang={lang} setLang={setLang} signOut={async()=>{await supabase.auth.signOut();setIsOwner(false);setSession(null);navigate('home')}}
-      loadProducts={loadStore} storePath={window.location.pathname+'#/'}
+      loadProducts={loadStore} storePath={window.location.pathname+'#/'} brandLogoUrl={brandLogoUrl}
     />;
   }
 
