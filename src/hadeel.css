@@ -807,9 +807,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
     line-height:1;
   }
   .h-brand-logo-desktop{display:none}
-  .h-brand-lockup-mobile{display:flex;align-items:center;gap:6px;white-space:nowrap}
+  .h-wordmark .h-brand-lockup-mobile{display:flex;align-items:center;gap:6px;white-space:nowrap;margin:0;font:inherit;letter-spacing:normal;color:inherit}
   .h-brand-lockup-mobile>img{display:block;width:34px;height:34px;flex:0 0 34px;object-fit:contain}
-  .h-brand-lockup-mobile-copy{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+  .h-wordmark .h-brand-lockup-mobile-copy{display:flex;flex-direction:column;align-items:flex-start;gap:2px;margin:0;font:inherit;letter-spacing:normal;color:inherit}
   .h-brand-lockup-mobile-copy b{font:700 20px/1.05 'Amiri',serif;color:var(--h-charcoal)}
   .h-brand-lockup-mobile-copy small{font:600 7px/1.15 'Inter',sans-serif;letter-spacing:.25px;color:var(--h-muted)}
 }
