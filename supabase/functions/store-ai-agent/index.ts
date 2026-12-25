@@ -45,7 +45,7 @@ Deno.serve(async (req: Request) => {
   if (!supabaseUrl || !anonKey || !apiKey) return json(503, { error: "Cloud agent is not configured" });
 
   const authHeader = req.headers.get("Authorization") || "";
-  const token = authHeader.replace(/^Bearer\\s+/i, "");
+  const token = authHeader.replace(/^Bearer\s+/i, "");
   if (!token || token === authHeader) return json(401, { error: "Missing session" });
 
   let rawBody: string;
