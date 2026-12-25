@@ -1,0 +1,264 @@
+/* DROP OF ART — premium motion polish
+   Presentation-only layer. Keeps the existing React components, data, routes and checkout intact. */
+
+.hadeel-site {
+  --doa-motion-ease: cubic-bezier(.22, 1, .36, 1);
+  --doa-motion-soft: cubic-bezier(.2, .75, .25, 1);
+}
+
+.h-header {
+  transition:
+    background-color .35s var(--doa-motion-soft),
+    border-color .35s var(--doa-motion-soft),
+    box-shadow .35s var(--doa-motion-soft),
+    backdrop-filter .35s var(--doa-motion-soft);
+}
+
+.h-scroll-progress {
+  box-shadow: 0 0 12px rgba(198, 173, 122, .36);
+}
+
+.hadeel-site[dir="rtl"] .h-nav a::after {
+  transform-origin: right center;
+}
+.hadeel-site[dir="ltr"] .h-nav a::after {
+  transform-origin: left center;
+}
+
+.h-nav a {
+  transition: color .28s var(--doa-motion-soft), opacity .28s ease;
+}
+.h-nav a:hover {
+  color: #68745B;
+}
+
+.h-hero {
+  isolation: isolate;
+}
+.h-hero::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  inset: -18%;
+  pointer-events: none;
+  opacity: .34;
+  background:
+    radial-gradient(ellipse at 76% 28%, rgba(198,173,122,.2), transparent 34%),
+    radial-gradient(ellipse at 18% 78%, rgba(163,173,152,.16), transparent 32%);
+  animation: doa-ambient-drift 18s ease-in-out infinite alternate;
+}
+.h-hero-copy,
+.h-hero-gallery,
+.h-hero-bottom {
+  z-index: 2;
+}
+.h-hero-copy .h-eyebrow,
+.h-hero-copy h1,
+.h-hero-copy > p,
+.h-hero-actions,
+.h-hero-foot {
+  animation: doa-copy-rise .78s var(--doa-motion-ease) both;
+}
+.h-hero-copy .h-eyebrow { animation-delay: .08s; }
+.h-hero-copy h1 { animation-delay: .16s; }
+.h-hero-copy > p { animation-delay: .25s; }
+.h-hero-actions { animation-delay: .34s; }
+.h-hero-foot { animation-delay: .43s; }
+
+.h-hero-img-main,
+.h-hero-art-main {
+  animation: doa-photo-reveal .95s var(--doa-motion-ease) .12s both;
+}
+.h-hero-img-side,
+.h-hero-art-side {
+  animation: doa-photo-reveal .9s var(--doa-motion-ease) .28s both;
+}
+.h-hero-img-small,
+.h-hero-art-small {
+  animation: doa-photo-reveal .9s var(--doa-motion-ease) .4s both;
+}
+.h-hero-stamp {
+  transform-origin: center;
+  transition: box-shadow .35s ease, border-color .35s ease;
+}
+.h-hero-gallery:hover .h-hero-stamp {
+  border-color: rgba(132,94,194,.55);
+  box-shadow: 0 10px 28px rgba(57,53,47,.12), 0 0 0 7px rgba(198,173,122,.08);
+}
+
+.h-category-tile,
+.h-product-card,
+.h-workshop-card,
+.h-article-card,
+.h-review-grid article,
+.h-why-grid article,
+.h-craft-story-card {
+  backface-visibility: hidden;
+  transition:
+    transform .48s var(--doa-motion-soft),
+    box-shadow .48s var(--doa-motion-soft),
+    border-color .35s ease;
+}
+
+.h-product-card {
+  isolation: isolate;
+}
+.h-product-card::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(112deg, transparent 24%, rgba(255,255,255,.38) 48%, transparent 72%);
+  transform: translateX(-115%);
+  transition: opacity .25s ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .h-product-card:hover::after {
+    opacity: 1;
+    animation: doa-card-sheen .9s var(--doa-motion-ease) both;
+  }
+  .h-product-card:hover .h-product-photo img {
+    filter: saturate(1.06) contrast(1.015);
+  }
+  .h-product-add:hover svg {
+    transform: rotate(90deg) scale(1.08);
+  }
+}
+.h-product-add svg {
+  transition: transform .35s var(--doa-motion-soft);
+}
+.h-product-fav {
+  transition: transform .3s var(--doa-motion-soft), background .3s ease, color .3s ease;
+}
+.h-product-fav.active {
+  animation: doa-favorite-pop .42s var(--doa-motion-ease);
+}
+.h-cart-trigger b {
+  transition: transform .25s var(--doa-motion-soft), box-shadow .25s ease;
+}
+.h-cart-trigger:hover b {
+  transform: scale(1.12);
+  box-shadow: 0 0 0 4px rgba(198,173,122,.18);
+}
+
+.h-toast {
+  animation: doa-toast-enter .42s var(--doa-motion-ease) both;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+.h-overlay {
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+.h-drawer {
+  will-change: transform;
+}
+.h-state > svg {
+  filter: drop-shadow(0 5px 10px rgba(104,116,91,.12));
+}
+
+@keyframes doa-copy-rise {
+  from { opacity: 0; transform: translate3d(0, 16px, 0); filter: blur(4px); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); filter: blur(0); }
+}
+@keyframes doa-photo-reveal {
+  from { opacity: .35; clip-path: inset(9% 7% 9% 7% round 8px); filter: blur(6px); }
+  to { opacity: 1; clip-path: inset(0 0 0 0 round 8px); filter: blur(0); }
+}
+@keyframes doa-ambient-drift {
+  from { transform: translate3d(-1.5%, 0, 0) scale(.98); }
+  to { transform: translate3d(1.5%, -1%, 0) scale(1.035); }
+}
+@keyframes doa-card-sheen {
+  from { transform: translateX(-115%); }
+  to { transform: translateX(115%); }
+}
+@keyframes doa-favorite-pop {
+  0% { transform: scale(.82); }
+  58% { transform: scale(1.16); }
+  100% { transform: scale(1); }
+}
+@keyframes doa-toast-enter {
+  from { opacity: 0; transform: translate3d(0, 14px, 0) scale(.98); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@media (max-width: 760px) {
+  .h-nav.is-open {
+    transform-origin: top center;
+    animation: doa-mobile-menu-in .34s var(--doa-motion-ease) both;
+  }
+  .h-nav.is-open a {
+    animation: doa-menu-link-in .36s var(--doa-motion-ease) both;
+  }
+  .h-nav.is-open a:nth-child(1) { animation-delay: .025s; }
+  .h-nav.is-open a:nth-child(2) { animation-delay: .055s; }
+  .h-nav.is-open a:nth-child(3) { animation-delay: .085s; }
+  .h-nav.is-open a:nth-child(4) { animation-delay: .115s; }
+  .h-nav.is-open a:nth-child(5) { animation-delay: .145s; }
+  .h-nav.is-open a:nth-child(6) { animation-delay: .175s; }
+  .h-nav.is-open a:nth-child(7) { animation-delay: .205s; }
+  .h-menu-backdrop {
+    animation: doa-backdrop-in .24s ease both;
+  }
+  .h-hero::after {
+    opacity: .2;
+    animation-duration: 24s;
+  }
+  .h-hero-copy h1,
+  .h-hero-copy > p {
+    max-width: 100%;
+  }
+}
+@keyframes doa-mobile-menu-in {
+  from { opacity: 0; transform: translate3d(0, -9px, 0) scaleY(.97); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scaleY(1); }
+}
+@keyframes doa-menu-link-in {
+  from { opacity: 0; transform: translate3d(0, 7px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes doa-backdrop-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (hover: none) {
+  .h-product-card::after { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .h-hero::after,
+  .h-hero-copy .h-eyebrow,
+  .h-hero-copy h1,
+  .h-hero-copy > p,
+  .h-hero-actions,
+  .h-hero-foot,
+  .h-hero-img-main,
+  .h-hero-art-main,
+  .h-hero-img-side,
+  .h-hero-art-side,
+  .h-hero-img-small,
+  .h-hero-art-small,
+  .h-product-fav.active,
+  .h-toast,
+  .h-nav.is-open,
+  .h-nav.is-open a,
+  .h-menu-backdrop {
+    animation: none !important;
+    filter: none !important;
+    clip-path: none !important;
+  }
+  .h-product-card::after { display: none !important; }
+  .h-header,
+  .h-nav a,
+  .h-category-tile,
+  .h-product-card,
+  .h-product-add svg,
+  .h-product-fav,
+  .h-cart-trigger b {
+    transition: none !important;
+  }
+}
