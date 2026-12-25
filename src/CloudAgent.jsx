@@ -9,7 +9,7 @@ const starters = [
   { icon: Lightbulb, ar: 'أعطني أفكار محتوى لقطرة فن', en: 'Give me content ideas for Drop Of Art' }
 ];
 
-export default function CloudAgent({ supabase, context, lang = 'ar' }) {
+export default function CloudAgent({ supabase, lang = 'ar' }) {
   const en = lang === 'en';
   const tx = (ar, english) => en ? english : ar;
   const [messages, setMessages] = useState([]);
@@ -34,7 +34,7 @@ export default function CloudAgent({ supabase, context, lang = 'ar' }) {
     setError('');
     try {
       const { data, error: invokeError } = await supabase.functions.invoke('store-ai-agent', {
-        body: { messages: next, storeContext: context }
+        body: { messages: next }
       });
       if (invokeError) throw invokeError;
       if (!data?.reply || typeof data.reply !== 'string') {
@@ -82,6 +82,6 @@ export default function CloudAgent({ supabase, context, lang = 'ar' }) {
       <textarea value={draft} onChange={event => setDraft(event.target.value)} onKeyDown={event => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); sendMessage(); } }} rows={2} maxLength={2500} placeholder={tx('اكتبي سؤالك عن قطرة فن…','Ask something about Drop Of Art…')} aria-label={tx('رسالة إلى الوكيل','Message the agent')} />
       <button type="submit" disabled={!canSend} aria-label={tx('إرسال','Send')}>{busy ? <LoaderCircle size={18}/> : <Send size={18}/>}</button>
     </form>
-    <footer className="cloud-agent-foot"><LockKeyhole size={13}/>{tx('تُرسل ملخصات غير شخصية فقط. لا يملك الوكيل صلاحية تعديل المنتجات أو الطلبات.','Only non-personal store summaries are sent. The agent cannot edit products or orders.') }<button type="button" onClick={() => { setMessages([]); setError(''); }} disabled={busy}><RefreshCw size={13}/>{tx('محادثة جديدة','New chat')}</button></footer>
+    <footer className="cloud-agent-foot"><LockKeyhole size={13}/>{tx('لا تلصقي معلومات الزبائن. يستخدم الوكيل ملخصاً محدوداً من الخادم ولا يستطيع تعديل البيانات.','Do not paste customer details. The agent uses a limited server-side summary and cannot edit records.') }<button type="button" onClick={() => { setMessages([]); setError(''); }} disabled={busy}><RefreshCw size={13}/>{tx('محادثة جديدة','New chat')}</button></footer>
   </section>;
 }
