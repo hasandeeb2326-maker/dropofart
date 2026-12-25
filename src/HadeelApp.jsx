@@ -17,6 +17,7 @@ import AdminDashboard from './AdminDashboard.jsx';
 import ar from './i18n/ar.json';
 import en from './i18n/en.json';
 import './hadeel.css';
+import './dropofart-motion.css';
 
 const PHONE = '+96178785644';
 const WA = '96178785644';
