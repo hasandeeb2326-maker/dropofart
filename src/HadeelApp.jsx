@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from 'framer-motion';
+import { Marquee } from './components/ui/marquee.jsx';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 gsap.registerPlugin(ScrollTrigger);
@@ -770,6 +771,11 @@ export default function HadeelApp() {
             <div className="h-hero-stamp"><span>H</span><small>MADE WITH CARE</small></div>
           </motion.div>
           <span className="h-hero-bottom">{isAr?'من لبنان، بتفاصيل تشبهك':'From Lebanon, with details that feel like you'}</span>
+        </section>
+        <section className="h-magic-marquee-section" aria-label={isAr?'خامات وأقسام الاستوديو':'Studio materials and crafts'}>
+          <Marquee reverse={direction==='rtl'} pauseOnHover className="h-magic-marquee">
+            {[isAr?'فن الجفصين':'GYPSUM ART',isAr?'فن الريزين':'RESIN ART',isAr?'الأشغال اليدوية':'HANDMADE CRAFTS',isAr?'هدايا مخصصة':'PERSONALIZED GIFTS',isAr?'صناعة لبنانية':'MADE IN LEBANON'].map(label=><span className="h-magic-marquee-item" key={label}><i aria-hidden="true">✦</i>{label}</span>)}
+          </Marquee>
         </section>
         <Reveal as="section" className="h-section h-category-section"><div className="h-section-head"><span className="h-eyebrow">{t('home.categoriesTitle')}</span><h2>{t('home.categoriesTitle')}</h2><p>{t('home.categoriesBody')}</p></div>
           <div className="h-category-grid">{categoryTiles.map(item=><motion.button key={item.key} className={'h-category-tile tone-'+item.tone+' transform-gpu'} whileHover={shouldReduceMotion?undefined:{y:-8,scale:1.02}} whileTap={shouldReduceMotion?undefined:{scale:.98}} transition={{type:"spring",stiffness:260,damping:20}} onClick={()=>{setActiveCategory('all');setAvailability('all');setRoute('shop');setQuery(item.key==='gypsum'?'جفصين':item.key==='resin'?'ريزين':'يدوية')}}><i className={item.key==='gypsum'?'fi fi-rr-flower':item.key==='resin'?'fi fi-rr-gem':'fi fi-rr-hand-holding-heart'} aria-hidden="true"/><span>{isAr?item.ar:item.en}</span><small>{isAr?'اكتشفي المجموعة':'Explore collection'}</small><ArrowUpRight/></motion.button>)}</div>
