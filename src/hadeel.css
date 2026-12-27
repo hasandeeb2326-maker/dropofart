@@ -1231,13 +1231,13 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   border-top:1px solid rgba(74,59,47,.08);border-bottom:1px solid rgba(74,59,47,.08)
 }
 .doa-magic-marquee{--doa-marquee-gap:clamp(28px,5vw,76px);width:100%;overflow:hidden}
-.doa-magic-marquee-track{display:flex;width:max-content;min-width:100%;animation:doa-magic-marquee 34s linear infinite;will-change:transform}
-.doa-magic-marquee-group{display:flex;flex:0 0 auto;align-items:center;justify-content:space-around;gap:var(--doa-marquee-gap);padding-inline:calc(var(--doa-marquee-gap)/2)}
+.doa-magic-marquee-track{display:flex;direction:ltr;width:max-content;min-width:100%;animation:doa-magic-marquee 34s linear infinite;will-change:transform}
+.doa-magic-marquee-group{display:flex;direction:ltr;flex:0 0 auto;align-items:center;justify-content:space-around;gap:var(--doa-marquee-gap);padding-inline:calc(var(--doa-marquee-gap)/2)}
 .doa-magic-marquee.is-reverse .doa-magic-marquee-track{animation-name:doa-magic-marquee-reverse}
 .doa-magic-marquee.pause-on-hover:hover .doa-magic-marquee-track,
 .doa-magic-marquee.pause-on-hover:focus-within .doa-magic-marquee-track{animation-play-state:paused}
 .h-magic-marquee-item{display:inline-flex;align-items:center;gap:13px;white-space:nowrap;color:#655548;font:600 11px 'Inter','Tajawal',sans-serif;letter-spacing:1.6px}
-.hadeel-site[dir="rtl"] .h-magic-marquee-item{font:700 14px 'Tajawal',sans-serif;letter-spacing:0}
+.hadeel-site[dir="rtl"] .h-magic-marquee-item{direction:rtl;font:700 14px 'Tajawal',sans-serif;letter-spacing:0}
 .h-magic-marquee-item i{font-style:normal;color:#B28C4D;font-size:13px}
 @keyframes doa-magic-marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 @keyframes doa-magic-marquee-reverse{from{transform:translateX(-50%)}to{transform:translateX(0)}}
