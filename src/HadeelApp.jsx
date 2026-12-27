@@ -773,7 +773,7 @@ export default function HadeelApp() {
           <span className="h-hero-bottom">{isAr?'من لبنان، بتفاصيل تشبهك':'From Lebanon, with details that feel like you'}</span>
         </section>
         <section className="h-magic-marquee-section" aria-label={isAr?'خامات وأقسام الاستوديو':'Studio materials and crafts'}>
-          <Marquee reverse={direction==='rtl'} pauseOnHover className="h-magic-marquee">
+          <Marquee pauseOnHover className="h-magic-marquee">
             {[isAr?'فن الجفصين':'GYPSUM ART',isAr?'فن الريزين':'RESIN ART',isAr?'الأشغال اليدوية':'HANDMADE CRAFTS',isAr?'هدايا مخصصة':'PERSONALIZED GIFTS',isAr?'صناعة لبنانية':'MADE IN LEBANON'].map(label=><span className="h-magic-marquee-item" key={label}><i aria-hidden="true">✦</i>{label}</span>)}
           </Marquee>
         </section>
