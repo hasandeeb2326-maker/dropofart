@@ -5,6 +5,7 @@ import './styles.css';
 import './admin-quality.css';
 import './hadeel.css';
 import './tailwind.css';
+import './hadeel-editorial.css';
 
 class AppErrorBoundary extends React.Component {
   constructor(props) {
