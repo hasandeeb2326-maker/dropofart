@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { supabase } from './lib/supabase';
 import AdminDashboard from './AdminDashboard.jsx';
+import ProductIntake from './ProductIntake.jsx';
 import ar from './i18n/ar.json';
 import en from './i18n/en.json';
 import './hadeel.css';
@@ -460,7 +461,7 @@ export default function HadeelApp() {
     setOwnerBusy(true);setOwnerNotice('');
     try{
       localStorage.setItem('hadeel-owner-email',ownerEmail.trim().toLowerCase());
-      const {error}=await supabase.auth.signInWithOtp({email:ownerEmail.trim().toLowerCase(),options:{shouldCreateUser:false,emailRedirectTo:window.location.origin+window.location.pathname+'#/admin'}});
+      const {error}=await supabase.auth.signInWithOtp({email:ownerEmail.trim().toLowerCase(),options:{shouldCreateUser:false,emailRedirectTo:window.location.origin+window.location.pathname+(route==='upload'?'#/upload':'#/admin')}});
       if(error)throw error;setOtpSent(true);setOwnerNotice(isAr?'تم إرسال رابط الدخول إلى بريد المالكة.':'A sign-in link has been sent to the owner email.');
     }catch(error){setOwnerNotice(error.message|| (isAr?'تعذّر إرسال رابط الدخول.':'Could not send the sign-in link.'))}
     finally{setOwnerBusy(false)}
@@ -651,7 +652,7 @@ export default function HadeelApp() {
       :(isAr?'استوديو هديل للأعمال اليدوية في لبنان — فن الجفصين والريزين والهدايا المصنوعة بعناية.':'Hadeel handmade studio in Lebanon — gypsum art, finished resin décor and thoughtful gifts.');
     document.title=pageTitle+' | '+(isAr?'هديل':'Hadeel');
     meta('name','description',pageDescription);
-    meta('name','robots',route==='admin'?'noindex,nofollow':'index,follow');
+    meta('name','robots',(route==='admin'||route==='upload')?'noindex,nofollow':'index,follow');
     meta('property','og:title',pageTitle+' | '+(isAr?'هديل':'Hadeel'));
     meta('property','og:description',pageDescription);
     meta('property','og:type',isProduct?'product':isArticle?'article':'website');
@@ -722,6 +723,17 @@ export default function HadeelApp() {
     script.textContent=JSON.stringify(structured);document.head.appendChild(script);
     return()=>script.remove();
   },[route,settings,activeSocials,isAr,whatsapp,selectedProduct,workshops,faqs]);
+
+  if(route==='upload'){
+    return <ProductIntake
+      supabase={supabase} session={session} isOwner={isOwner}
+      email={ownerEmail} setEmail={setOwnerEmail} otpSent={otpSent}
+      notice={ownerNotice} busy={ownerBusy} signInWithEmail={ownerLogin}
+      verifyOwnerOtp={verifyOwnerOtp}
+      signOut={async()=>{await supabase.auth.signOut();setIsOwner(false);setSession(null);setOtpSent(false)}}
+      lang={lang}
+    />;
+  }
 
   if(route==='admin'){
     return <AdminDashboard
