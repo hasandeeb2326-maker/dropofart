@@ -89,7 +89,7 @@ const routeFromLocation = () => {
 
 
 const revealEase = [0.22, 1, 0.36, 1];
-const revealVariants = { hidden: { opacity: 0, y: 28, filter: 'blur(5px)' }, visible: { opacity: 1, y: 0, filter: 'blur(0px)', transition: { duration: 0.68, ease: revealEase } } };
+const revealVariants = { hidden: { opacity: 0, y: 16 }, visible: { opacity: 1, y: 0, transition: { duration: 0.48, ease: revealEase } } };
 function Reveal({ as = 'div', className = '', children, amount = 0.14, ...props }) { const reduce=useReducedMotion(); const Tag=motion[as]||motion.div; return <Tag className={className + " transform-gpu will-change-transform"} variants={revealVariants} initial={reduce?false:'hidden'} whileInView="visible" viewport={{once:true,amount,margin:'0px 0px -55px 0px'}} transition={reduce?{duration:0}:{ease:revealEase}} {...props}>{children}</Tag>; }
 
 
@@ -763,8 +763,8 @@ export default function HadeelApp() {
             <div className="h-hero-actions"><motion.button className="h-button h-button-primary" onClick={()=>navigate('shop')} whileHover={shouldReduceMotion?undefined:{y:-4,scale:1.035}} whileTap={shouldReduceMotion?undefined:{scale:.96}} transition={{type:'spring',stiffness:360,damping:20}}>{t('home.shopCta')}<ArrowLeft/></motion.button><motion.button className="h-button h-button-outline" onClick={()=>navigate('custom')} whileHover={shouldReduceMotion?undefined:{y:-4,scale:1.035}} whileTap={shouldReduceMotion?undefined:{scale:.96}} transition={{type:'spring',stiffness:360,damping:20}}>{t('home.customCta')}<ArrowUpRight/></motion.button></div>
             <div className="h-hero-foot"><span>GYPSUM</span><i>·</i><span>RESIN ART</span><i>·</i><span>HANDMADE</span></div>
           </motion.div>
-          <motion.div className="h-hero-gallery will-change-transform" initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: shouldReduceMotion ? 0 : 0.82, delay: shouldReduceMotion ? 0 : 0.12, ease: [0.22, 1, 0.36, 1] }} onPointerMove={handleHeroPointerMove} onPointerLeave={resetHeroPointer} whileTap={shouldReduceMotion?undefined:{scale:.985}} style={{rotateX:heroRotateX,rotateY:heroRotateY,transformPerspective:1000,transformStyle:'preserve-3d'}} aria-label={isAr?'نماذج من أعمال الاستوديو':'Studio craft details'}>
-            <ResinSignature/><motion.span className="h-hero-spotlight" style={{x:heroGlowX,y:heroGlowY}} aria-hidden="true"/>
+          <motion.div className="h-hero-gallery" initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: shouldReduceMotion ? 0 : 0.62, delay: shouldReduceMotion ? 0 : 0.08, ease: [0.22, 1, 0.36, 1] }} aria-label={isAr?'نماذج من أعمال الاستوديو':'Studio craft details'}>
+
             {settings.hero_image_1?<img className="h-hero-img h-hero-img-main" src={settings.hero_image_1} alt={isAr?'صورة من أعمال الاستوديو':'Studio handmade work'} fetchPriority="high"/>:<div className="h-hero-art h-hero-art-main"><img src={brandLogoUrl} alt="قطرة فن | DROP OF ART by Hadeel"/><small>HANDMADE STUDIO</small></div>}
             {settings.hero_image_2?<img className="h-hero-img h-hero-img-side" src={settings.hero_image_2} alt={isAr?'تفاصيل قطعة مصنوعة يدوياً':'Handmade piece detail'} loading="lazy"/>:<div className="h-hero-art h-hero-art-side"><Gem/><small>RESIN</small></div>}
             {settings.hero_image_3?<img className="h-hero-img h-hero-img-small" src={settings.hero_image_3} alt={isAr?'تفاصيل حرفية':'Craft detail'} loading="lazy"/>:<div className="h-hero-art h-hero-art-small"><Leaf/><small>CRAFT</small></div>}
