@@ -732,7 +732,7 @@ export default function HadeelApp() {
 
   if(route==='admin'){
     return <AdminDashboard
-      supabase={supabase} session={session} isOwner={isOwner} email={ownerEmail} setEmail={setOwnerEmail} accessRequestStatus={accessRequestStatus}
+      supabase={supabase} session={session} isOwner={isOwner} email={ownerEmail} setEmail={setOwnerEmail} accessRequestStatus={accessRequestStatus} refreshAccess={()=>checkOwner(session?.user)}
       otpSent={otpSent} resetLogin={()=>{setOtpSent(false);setOwnerNotice('')}}
       notice={ownerNotice} setNotice={setOwnerNotice} busy={ownerBusy} setBusy={setOwnerBusy}
       signInWithEmail={ownerLogin} signInWithPassword={passwordLogin} verifyOwnerOtp={verifyOwnerOtp}
