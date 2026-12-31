@@ -1407,6 +1407,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      is_primary_admin_owner: { Args: Record<PropertyKey, never>; Returns: boolean }
       approve_admin_access_request: { Args: { p_user_id: string }; Returns: boolean }
       claim_first_owner: { Args: Record<PropertyKey, never>; Returns: boolean }
       consume_submission_rate_limit: {
