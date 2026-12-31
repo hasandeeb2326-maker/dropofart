@@ -298,6 +298,8 @@ export default function HadeelApp() {
   const [consent,setConsent] = useState(()=>{try{return localStorage.getItem('hadeel-cookie-choice')||''}catch{return''}});
   const [session,setSession] = useState(null);
   const [isOwner,setIsOwner] = useState(false);
+  const [isPrimaryOwner,setIsPrimaryOwner] = useState(false);
+  const [accessRequestStatus,setAccessRequestStatus] = useState('');
   const [ownerEmail,setOwnerEmail] = useState(()=>{try{return localStorage.getItem('hadeel-owner-email')||''}catch{return''}});
   const [otpSent,setOtpSent] = useState(false);
   const [ownerNotice,setOwnerNotice] = useState('');
@@ -451,16 +453,38 @@ export default function HadeelApp() {
   },[cartOpen,selectedProduct,bookingTarget,courseTarget,trackOpen]);
 
   async function checkOwner(user){
-    if(!user||!supabase){setIsOwner(false);return}
+    if(!user||!supabase){
+      setIsOwner(false);
+      setIsPrimaryOwner(false);
+      setAccessRequestStatus('');
+      return;
+    }
     const {data,error}=await supabase.from('owner_accounts').select('user_id').eq('user_id',user.id).maybeSingle();
-    setIsOwner(!error&&Boolean(data));
+    if(error){
+      setIsOwner(false);
+      setIsPrimaryOwner(false);
+      setAccessRequestStatus('unavailable');
+      return;
+    }
+    const allowed=Boolean(data);
+    setIsOwner(allowed);
+    if(allowed){
+      const {data:primaryStatus,error:primaryError}=await supabase.rpc('is_primary_admin_owner');
+      setIsPrimaryOwner(!primaryError&&Boolean(primaryStatus));
+      setAccessRequestStatus('approved');
+      return;
+    }
+    setIsPrimaryOwner(false);
+    const {data:requestStatus,error:requestError}=await supabase.rpc('request_admin_access');
+    if(requestError){setAccessRequestStatus('unavailable');return}
+    setAccessRequestStatus(String(requestStatus||'pending'));
   }
   async function ownerLogin(){
     if(!supabase||!ownerEmail.trim()){setOwnerNotice(isAr?'أدخلي بريد المالكة الإلكتروني.':'Enter the owner email.');return}
     setOwnerBusy(true);setOwnerNotice('');
     try{
       localStorage.setItem('hadeel-owner-email',ownerEmail.trim().toLowerCase());
-      const {error}=await supabase.auth.signInWithOtp({email:ownerEmail.trim().toLowerCase(),options:{shouldCreateUser:false,emailRedirectTo:window.location.origin+window.location.pathname+'#/admin'}});
+      const {error}=await supabase.auth.signInWithOtp({email:ownerEmail.trim().toLowerCase(),options:{shouldCreateUser:true,emailRedirectTo:window.location.origin+window.location.pathname+'#/admin'}});
       if(error)throw error;setOtpSent(true);setOwnerNotice(isAr?'تم إرسال رابط الدخول إلى بريد المالكة.':'A sign-in link has been sent to the owner email.');
     }catch(error){setOwnerNotice(error.message|| (isAr?'تعذّر إرسال رابط الدخول.':'Could not send the sign-in link.'))}
     finally{setOwnerBusy(false)}
@@ -725,13 +749,13 @@ export default function HadeelApp() {
 
   if(route==='admin'){
     return <AdminDashboard
-      supabase={supabase} session={session} isOwner={isOwner} email={ownerEmail} setEmail={setOwnerEmail}
+      supabase={supabase} session={session} isOwner={isOwner} isPrimaryOwner={isPrimaryOwner} email={ownerEmail} setEmail={setOwnerEmail} accessRequestStatus={accessRequestStatus} refreshAccess={()=>checkOwner(session?.user)}
       otpSent={otpSent} resetLogin={()=>{setOtpSent(false);setOwnerNotice('')}}
       notice={ownerNotice} setNotice={setOwnerNotice} busy={ownerBusy} setBusy={setOwnerBusy}
       signInWithEmail={ownerLogin} signInWithPassword={passwordLogin} verifyOwnerOtp={verifyOwnerOtp}
       needsPasswordSetup={Boolean(session?.user && session.user.user_metadata?.password_login_enabled!==true)}
       setOwnerPassword={async(password)=>{if(!session?.user||!isOwner)return false;const {error}=await supabase.auth.updateUser({password,data:{...(session.user.user_metadata||{}),password_login_enabled:true}});if(error){setOwnerNotice(error.message);return false;}setOwnerNotice(isAr?'تم تحديث كلمة المرور.':'Password updated.');return true;}}
-      lang={lang} setLang={setLang} signOut={async()=>{await supabase.auth.signOut();setIsOwner(false);setSession(null);navigate('home')}}
+      lang={lang} setLang={setLang} signOut={async()=>{await supabase.auth.signOut();setIsOwner(false);setIsPrimaryOwner(false);setSession(null);navigate('home')}}
       loadProducts={loadStore} storePath={window.location.pathname+'#/'} brandLogoUrl={brandLogoUrl}
     />;
   }

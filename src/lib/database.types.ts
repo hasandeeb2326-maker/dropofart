@@ -961,6 +961,37 @@ export type Database = {
         }
         Relationships: []
       }
+      admin_access_requests: {
+        Row: {
+          email: string
+          is_primary: boolean
+          requested_at: string
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          email: string
+          is_primary?: boolean
+          requested_at?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          user_id: string
+        }
+        Update: {
+          email?: string
+          is_primary?: boolean
+          requested_at?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       owner_accounts: {
         Row: {
           created_at: string
@@ -1376,6 +1407,8 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      is_primary_admin_owner: { Args: Record<PropertyKey, never>; Returns: boolean }
+      approve_admin_access_request: { Args: { p_user_id: string }; Returns: boolean }
       claim_first_owner: { Args: Record<PropertyKey, never>; Returns: boolean }
       consume_submission_rate_limit: {
         Args: {
@@ -1391,6 +1424,9 @@ export type Database = {
         Returns: number
       }
       is_store_owner: { Args: Record<PropertyKey, never>; Returns: boolean }
+      reject_admin_access_request: { Args: { p_user_id: string }; Returns: boolean }
+      request_admin_access: { Args: Record<PropertyKey, never>; Returns: string }
+      revoke_admin_access: { Args: { p_user_id: string }; Returns: boolean }
       place_order: {
         Args: {
           p_address: string
