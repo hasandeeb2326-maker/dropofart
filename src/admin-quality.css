@@ -799,3 +799,20 @@
 @media(prefers-reduced-motion:reduce){
  .admin-app .admin-metrics article,.admin-app .admin-action-grid button{transition:none}
 }
+
+
+/* Mobile admin drawer — follow the finger and dismiss with a right swipe */
+@media (max-width:760px) {
+  .admin-app>.admin-sidebar {
+    touch-action:pan-y;
+    user-select:none;
+    -webkit-user-select:none;
+  }
+  .admin-app>.admin-sidebar.is-open {
+    transform:translateX(var(--admin-drawer-drag,0px))!important;
+    transition:transform .22s ease;
+  }
+  .admin-app>.admin-sidebar.is-open:active {
+    transition:none;
+  }
+}
