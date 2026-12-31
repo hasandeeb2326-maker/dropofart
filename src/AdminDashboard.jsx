@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import HadeelAdminStudio from './HadeelAdminStudio.jsx';
 import CloudAgent from './CloudAgent.jsx';
 import {
@@ -155,6 +155,31 @@ export default function AdminDashboard({ supabase, session, isOwner, isPrimaryOw
   const [section, setSection] = useState('overview');
   const [ownerOtp, setOwnerOtp] = useState('');
   const [mobileNav, setMobileNav] = useState(false);
+  const [sidebarDragX, setSidebarDragX] = useState(0);
+  const sidebarDragRef = useRef(null);
+  const handleSidebarPointerDown = event => {
+    if (window.matchMedia('(min-width: 761px)').matches || event.button > 0) return;
+    sidebarDragRef.current = { startX: event.clientX, lastX: event.clientX, dragging: false };
+  };
+  const handleSidebarPointerMove = event => {
+    const drag = sidebarDragRef.current;
+    if (!drag || !mobileNav) return;
+    const delta = event.clientX - drag.startX;
+    if (Math.abs(delta) > 7) drag.dragging = true;
+    if (drag.dragging) {
+      event.preventDefault();
+      drag.lastX = event.clientX;
+      setSidebarDragX(Math.max(-24, Math.min(300, delta)));
+    }
+  };
+  const finishSidebarPointer = () => {
+    const drag = sidebarDragRef.current;
+    if (!drag) return;
+    const delta = drag.lastX - drag.startX;
+    if (drag.dragging && delta > 70) setMobileNav(false);
+    setSidebarDragX(0);
+    sidebarDragRef.current = null;
+  };
   const [adminProducts, setAdminProducts] = useState([]);
   const productNameSuggestions = [...new Set(adminProducts.map(product => product.name_ar).filter(Boolean))];
   const productNameEnSuggestions = [...new Set(adminProducts.map(product => product.name_en).filter(Boolean))];
@@ -1179,7 +1204,7 @@ export default function AdminDashboard({ supabase, session, isOwner, isPrimaryOw
   return (
     <div className="admin-app" dir={en ? "ltr" : "rtl"} lang={lang}>
       {mobileNav && <button type="button" className="admin-sidebar-backdrop" aria-label={tx('إغلاق القائمة','Close navigation')} onClick={() => setMobileNav(false)} />}
-      <aside className={'admin-sidebar ' + (mobileNav ? 'is-open' : '')}>
+      <aside className={'admin-sidebar ' + (mobileNav ? 'is-open' : '')} style={{ '--admin-drawer-drag': `${sidebarDragX}px` }} onPointerDown={handleSidebarPointerDown} onPointerMove={handleSidebarPointerMove} onPointerUp={finishSidebarPointer} onPointerCancel={finishSidebarPointer}>
         <div className="admin-side-brand h-admin-side-wordmark"><img className="h-admin-side-logo" src={`${import.meta.env.BASE_URL}hadeel-icon.svg`} alt="" aria-hidden="true" /><div><b>قطرة فن</b><small>DROP OF ART · by Hadeel</small></div></div>
         <div className="admin-side-label">{tx("مساحة الإدارة","ADMIN WORKSPACE")}</div>
         <nav className="admin-side-nav">
