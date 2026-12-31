@@ -480,12 +480,12 @@ export default function HadeelApp() {
     setAccessRequestStatus(String(requestStatus||'pending'));
   }
   async function ownerLogin(){
-    if(!supabase||!ownerEmail.trim()){setOwnerNotice(isAr?'أدخلي بريد المالكة الإلكتروني.':'Enter the owner email.');return}
+    if(!supabase||!ownerEmail.trim()){setOwnerNotice(isAr?'أدخلي بريدك الإلكتروني لطلب صلاحية الإدارة.':'Enter your email to request admin access.');return}
     setOwnerBusy(true);setOwnerNotice('');
     try{
       localStorage.setItem('hadeel-owner-email',ownerEmail.trim().toLowerCase());
       const {error}=await supabase.auth.signInWithOtp({email:ownerEmail.trim().toLowerCase(),options:{shouldCreateUser:true,emailRedirectTo:window.location.origin+window.location.pathname+'#/admin'}});
-      if(error)throw error;setOtpSent(true);setOwnerNotice(isAr?'تم إرسال رابط الدخول إلى بريد المالكة.':'A sign-in link has been sent to the owner email.');
+      if(error)throw error;setOtpSent(true);setOwnerNotice(isAr?'تم إرسال رابط/رمز التحقق. بعد تأكيد البريد سيُسجَّل طلبك، ولن تدخل لوحة الإدارة إلا بعد موافقة المالك.':'A verification link/code has been sent. After verifying your email, your request will be recorded; admin access stays locked until the owner approves.');
     }catch(error){setOwnerNotice(error.message|| (isAr?'تعذّر إرسال رابط الدخول.':'Could not send the sign-in link.'))}
     finally{setOwnerBusy(false)}
   }
