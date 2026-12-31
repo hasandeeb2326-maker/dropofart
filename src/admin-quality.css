@@ -625,3 +625,177 @@
   .admin-app .admin-agent-frame-actions{align-items:flex-start;flex-direction:column}
 }
 
+
+
+/* 2027 visual refresh — Drop Of Art private admin */
+.admin-app{
+  --doa-ink:#37372f;
+  --doa-muted:#827d70;
+  --doa-olive:#68745b;
+  --doa-olive-deep:#465342;
+  --doa-gold:#c6ad7a;
+  --doa-paper:#fffdf9;
+  --doa-line:#e9e3d8;
+  background:#f4f2ec;
+  color:var(--doa-ink);
+}
+.admin-app .admin-sidebar{
+  width:268px;flex-basis:268px;
+  padding:26px 17px 20px;
+  background:
+    radial-gradient(circle at 15% 8%,rgba(198,173,122,.13),transparent 28%),
+    linear-gradient(165deg,#343b31 0%,#252c25 100%);
+  border-inline-start:1px solid rgba(255,255,255,.06);
+}
+.admin-app .admin-side-brand{padding:4px 9px 24px;gap:12px}
+.admin-app .h-admin-side-logo{width:48px;height:48px;object-fit:contain;padding:5px;border:1px solid rgba(198,173,122,.45);border-radius:15px;background:rgba(255,253,249,.08)}
+.admin-app .admin-side-wordmark b{font:700 23px Amiri,serif;letter-spacing:.1px}
+.admin-app .admin-side-wordmark small{font-size:8px;letter-spacing:1.55px;color:#d6c7a9}
+.admin-app .admin-side-label{margin:12px 10px 11px;color:#c8b995;font-size:9px;letter-spacing:1.8px;font-weight:800}
+.admin-app .admin-side-nav{gap:5px}
+.admin-app .admin-side-nav button{
+  min-height:45px;padding:0 13px;gap:12px;border:1px solid transparent;
+  border-radius:12px;color:#e8e5dc;font-size:12px;font-weight:600;
+}
+.admin-app .admin-side-nav button svg{width:17px;height:17px;color:#c5b995;opacity:.9}
+.admin-app .admin-side-nav button:hover{background:rgba(255,255,255,.075);transform:translateX(-2px)}
+.admin-app .admin-side-nav button.active{
+  color:#fffdf8;background:linear-gradient(100deg,rgba(198,173,122,.2),rgba(163,173,152,.13));
+  border-color:rgba(198,173,122,.2);box-shadow:inset -3px 0 0 #d2b980;
+}
+.admin-app .admin-side-nav button.active svg{color:#e2c98f}
+.admin-app .admin-side-nav button i{
+  min-width:21px;height:21px;padding:0 5px;display:grid;place-items:center;
+  border-radius:20px;background:#c6ad7a;color:#302f28;font-size:10px;font-style:normal;font-weight:800;
+}
+.admin-app .admin-side-bottom{margin-top:auto;padding:17px 5px 2px;border-top:1px solid rgba(255,255,255,.12)}
+.admin-app .admin-owner{padding:10px 8px 13px;gap:10px}
+.admin-app .admin-owner>span{width:37px;height:37px;border-radius:12px;background:rgba(198,173,122,.2);color:#e4ce9d;border:1px solid rgba(198,173,122,.22)}
+.admin-app .admin-owner b{color:#fffdf8;font-size:11px}
+.admin-app .admin-owner small{color:#c4c1b6;font-size:9px;overflow-wrap:anywhere}
+.admin-app .admin-logout,.admin-app .admin-view-store{border-radius:10px;min-height:40px;font-size:11px}
+.admin-app .admin-logout{color:#e6c4b8}
+.admin-app .admin-view-store{background:rgba(255,255,255,.06);color:#f0e8d8}
+.admin-app .admin-main{background:#f5f3ed}
+.admin-app .admin-toolbar{
+  position:sticky;top:0;z-index:20;min-height:76px;padding:0 clamp(18px,3vw,42px);
+  background:rgba(255,253,249,.91);border-bottom:1px solid #e7e1d6;
+  box-shadow:0 5px 22px rgba(55,53,44,.035);backdrop-filter:blur(16px);
+}
+.admin-app .admin-toolbar>div:first-of-type{display:grid;gap:3px}
+.admin-app .admin-toolbar>div:first-of-type span{font-size:8px;letter-spacing:2px;color:#a18d66;font-weight:800}
+.admin-app .admin-toolbar>div:first-of-type b{font:700 19px Amiri,serif;color:#38382f}
+.admin-app .admin-toolbar-actions{gap:9px}
+.admin-app .admin-language-toggle,.admin-app .admin-refresh{
+  min-height:39px;padding:0 13px;border:1px solid #e5dfd3;border-radius:11px;
+  background:#fffefa;color:#5e6254;font-size:10px;font-weight:700;
+}
+.admin-app .admin-refresh{display:inline-flex;align-items:center;gap:7px}
+.admin-app .admin-refresh svg{color:#718066}
+.admin-app .admin-content{max-width:1510px;padding:clamp(22px,3vw,42px) clamp(16px,3vw,48px) 72px;background:transparent}
+.admin-app .admin-welcome{
+  position:relative;overflow:hidden;min-height:154px;padding:27px 30px;
+  border:1px solid #e6ddcb;border-radius:21px;
+  background:linear-gradient(115deg,#fffefa 0%,#f4f0e7 68%,#e9ecdf 100%);
+  box-shadow:0 13px 36px rgba(62,57,46,.045);
+}
+.admin-app .admin-welcome:after{
+  content:"";position:absolute;width:210px;height:210px;left:7%;top:-115px;
+  border:1px solid rgba(198,173,122,.28);border-radius:50%;
+  box-shadow:0 0 0 18px rgba(198,173,122,.045),0 0 0 38px rgba(198,173,122,.035);
+  pointer-events:none;
+}
+.admin-app .admin-welcome h1{font-size:clamp(27px,3vw,37px);color:#3e4036}
+.admin-app .admin-welcome h1 span{color:#b69a61}
+.admin-app .admin-welcome p{font-size:12px;line-height:1.9;color:#837c6e}
+.admin-app .admin-welcome .admin-primary{min-height:45px;padding-inline:19px;border-radius:12px}
+.admin-app .admin-metrics{gap:14px;margin:19px 0}
+.admin-app .admin-metrics article{
+  position:relative;overflow:hidden;min-height:145px;padding:19px 20px;
+  border:1px solid #e9e3d8;border-radius:17px;background:#fffefa;
+  box-shadow:0 8px 24px rgba(56,51,42,.035);transition:transform .2s ease,box-shadow .2s ease;
+}
+.admin-app .admin-metrics article:hover{transform:translateY(-3px);box-shadow:0 13px 28px rgba(56,51,42,.07)}
+.admin-app .admin-metrics article:after{content:"";position:absolute;inset:auto -22px -35px auto;width:105px;height:105px;border-radius:50%;background:currentColor;opacity:.035}
+.admin-app .admin-metrics article small{font-size:11px;color:#777366;font-weight:700}
+.admin-app .admin-metrics article b{font-size:clamp(23px,2.2vw,29px);letter-spacing:-.5px;color:#34372f}
+.admin-app .admin-metrics article em{font-size:10px;color:#938b7d;font-style:normal}
+.admin-app .metric-icon{width:39px;height:39px;border-radius:12px}
+.admin-app .admin-insights{gap:12px;margin:0 0 20px}
+.admin-app .admin-insights article{
+  min-height:83px;padding:15px 17px;border:1px solid #e9e3d8;border-radius:15px;
+  background:#fbfaf6;box-shadow:none;
+}
+.admin-app .admin-insights article>span{width:36px;height:36px;border-radius:11px;background:#eef0e8;color:#65745a}
+.admin-app .admin-insights article small{font-size:10px;color:#8b8477}
+.admin-app .admin-insights article b{font-size:17px;color:#3d4036}
+.admin-app .admin-insights article em{font-size:9px;color:#a0988b}
+.admin-app .admin-panel,.admin-app .admin-action-center{
+  border:1px solid #e8e2d7;border-radius:18px;background:#fffefa;
+  box-shadow:0 8px 26px rgba(55,51,42,.035);
+}
+.admin-app .admin-panel{padding:21px}
+.admin-app .admin-panel-head{gap:12px;margin-bottom:15px}
+.admin-app .admin-panel-head h2{font:700 20px Amiri,serif;color:#3d4036}
+.admin-app .admin-panel-head p{font-size:10px;line-height:1.8;color:#908879}
+.admin-app .admin-kicker{font-size:9px;letter-spacing:1.6px;color:#9a855c}
+.admin-app .admin-action-center{margin:0 0 19px;padding:21px}
+.admin-app .admin-action-total{width:40px;height:40px;border-radius:13px;background:#edf0e8;color:#56644c;font-size:17px;font-weight:800}
+.admin-app .admin-action-grid{gap:9px}
+.admin-app .admin-action-grid button{
+  min-height:76px;padding:12px;border:1px solid #ece7de;border-radius:13px;
+  background:#fffefa;transition:background .18s,border-color .18s,transform .18s;
+}
+.admin-app .admin-action-grid button:hover{background:#f7f7f0;border-color:#d7d8c9;transform:translateY(-2px)}
+.admin-app .admin-action-icon{width:36px;height:36px;border-radius:11px;background:#f0f1e9;color:#68745b}
+.admin-app .admin-action-grid button b{font-size:11px;color:#48483f}
+.admin-app .admin-action-grid button small{font-size:9px;color:#958d80}
+.admin-app .admin-action-grid button strong{font-size:17px;color:#4f5d46}
+.admin-app .admin-action-grid button>i{color:#b29a69}
+.admin-app .admin-week-bars{min-height:145px;padding:15px 8px 4px}
+.admin-app .admin-week-track{width:25px;border-radius:10px 10px 5px 5px;background:#f0eee7}
+.admin-app .admin-week-track i{border-radius:10px 10px 5px 5px;background:linear-gradient(180deg,#9aa58c,#65745a)}
+.admin-app .pipeline-grid{gap:9px}
+.admin-app .pipeline-step{border:1px solid #eae5da;border-radius:12px;background:#fbfaf6}
+.admin-app .pipeline-step b{color:#41463b}
+.admin-app .admin-stock-row,.admin-app .admin-order-line{border-color:#eee9e0}
+.admin-app .admin-empty,.admin-app .admin-empty-state{border-radius:13px;background:#faf9f5;color:#8a8377}
+.admin-app .admin-banner{margin:14px clamp(14px,3vw,42px) 0;padding:12px 15px;border:1px solid #e7dcc7;background:#faf5e9;color:#665b45}
+.admin-app button:focus-visible,.admin-app a:focus-visible{outline:3px solid rgba(104,116,91,.3);outline-offset:3px}
+@media(max-width:1050px){
+ .admin-app .admin-sidebar{width:245px;flex-basis:245px}
+ .admin-app .admin-content{padding-inline:22px}
+}
+@media(max-width:680px){
+ .admin-app .admin-sidebar{width:min(300px,86vw);padding:22px 15px 16px}
+ .admin-app .admin-toolbar{min-height:64px;padding:0 13px}
+ .admin-app .admin-toolbar>div:first-of-type b{font-size:17px}
+ .admin-app .admin-toolbar-actions{gap:6px}
+ .admin-app .admin-language-toggle{min-height:36px;padding:0 9px}
+ .admin-app .admin-refresh{min-height:36px;width:37px;padding:0;justify-content:center;font-size:0}
+ .admin-app .admin-content{padding:19px 12px 45px}
+ .admin-app .admin-welcome{min-height:0;padding:20px 17px;border-radius:16px;gap:14px}
+ .admin-app .admin-welcome h1{font-size:27px;line-height:1.45}
+ .admin-app .admin-welcome p{font-size:11px}
+ .admin-app .admin-welcome:after{left:-80px;top:-130px}
+ .admin-app .admin-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0}
+ .admin-app .admin-metrics article{min-height:127px;padding:13px 12px;border-radius:13px}
+ .admin-app .metric-icon{width:33px;height:33px;border-radius:10px}
+ .admin-app .admin-metrics article small{font-size:9px}
+ .admin-app .admin-metrics article b{font-size:22px}
+ .admin-app .admin-metrics article em{font-size:8px;line-height:1.5}
+ .admin-app .admin-insights{grid-template-columns:1fr;gap:8px;margin-bottom:13px}
+ .admin-app .admin-insights article{min-height:68px;padding:11px 13px}
+ .admin-app .admin-action-center,.admin-app .admin-panel{padding:15px;border-radius:14px}
+ .admin-app .admin-panel-head h2{font-size:18px}
+ .admin-app .admin-action-grid{grid-template-columns:1fr;gap:7px}
+ .admin-app .admin-action-grid button{min-height:68px;padding:10px}
+ .admin-app .admin-week-bars{min-height:120px}
+ .admin-app .pipeline-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .admin-app .admin-page-title{gap:9px}
+ .admin-app .admin-page-title h1{font-size:26px}
+ .admin-app .admin-page-title p{font-size:10px;line-height:1.8}
+}
+@media(prefers-reduced-motion:reduce){
+ .admin-app .admin-metrics article,.admin-app .admin-action-grid button{transition:none}
+}
