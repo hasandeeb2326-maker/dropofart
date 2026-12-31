@@ -156,28 +156,32 @@ export default function AdminDashboard({ supabase, session, isOwner, isPrimaryOw
   const [ownerOtp, setOwnerOtp] = useState('');
   const [mobileNav, setMobileNav] = useState(false);
   const [sidebarDragX, setSidebarDragX] = useState(0);
+  const [sidebarDragging, setSidebarDragging] = useState(false);
   const sidebarDragRef = useRef(null);
   const handleSidebarPointerDown = event => {
-    if (window.matchMedia('(min-width: 761px)').matches || event.button > 0) return;
-    sidebarDragRef.current = { startX: event.clientX, lastX: event.clientX, dragging: false };
+    if (!mobileNav || window.matchMedia('(min-width: 761px)').matches || event.button > 0) return;
+    sidebarDragRef.current = { startX: event.clientX, lastX: event.clientX, dragging: false, pointerId: event.pointerId };
+    try { event.currentTarget.setPointerCapture(event.pointerId); } catch {}
   };
   const handleSidebarPointerMove = event => {
     const drag = sidebarDragRef.current;
-    if (!drag || !mobileNav) return;
+    if (!drag || !mobileNav || drag.pointerId !== event.pointerId) return;
     const delta = event.clientX - drag.startX;
     if (Math.abs(delta) > 7) drag.dragging = true;
     if (drag.dragging) {
-      event.preventDefault();
+      if (event.cancelable) event.preventDefault();
       drag.lastX = event.clientX;
-      setSidebarDragX(Math.max(-24, Math.min(300, delta)));
+      setSidebarDragging(true);
+      setSidebarDragX(Math.max(-18, Math.min(320, delta)));
     }
   };
-  const finishSidebarPointer = () => {
+  const finishSidebarPointer = event => {
     const drag = sidebarDragRef.current;
-    if (!drag) return;
+    if (!drag || (event?.pointerId != null && drag.pointerId !== event.pointerId)) return;
     const delta = drag.lastX - drag.startX;
     if (drag.dragging && delta > 70) setMobileNav(false);
     setSidebarDragX(0);
+    setSidebarDragging(false);
     sidebarDragRef.current = null;
   };
   const [adminProducts, setAdminProducts] = useState([]);
@@ -1204,7 +1208,7 @@ export default function AdminDashboard({ supabase, session, isOwner, isPrimaryOw
   return (
     <div className="admin-app" dir={en ? "ltr" : "rtl"} lang={lang}>
       {mobileNav && <button type="button" className="admin-sidebar-backdrop" aria-label={tx('إغلاق القائمة','Close navigation')} onClick={() => setMobileNav(false)} />}
-      <aside className={'admin-sidebar ' + (mobileNav ? 'is-open' : '')} style={{ '--admin-drawer-drag': `${sidebarDragX}px` }} onPointerDown={handleSidebarPointerDown} onPointerMove={handleSidebarPointerMove} onPointerUp={finishSidebarPointer} onPointerCancel={finishSidebarPointer}>
+      <aside className={'admin-sidebar ' + (mobileNav ? 'is-open' : '') + (sidebarDragging ? ' is-dragging' : '')} style={{ '--admin-drawer-drag': `${sidebarDragX}px` }} onPointerDown={handleSidebarPointerDown} onPointerMove={handleSidebarPointerMove} onPointerUp={finishSidebarPointer} onPointerCancel={finishSidebarPointer}>
         <div className="admin-side-brand h-admin-side-wordmark"><img className="h-admin-side-logo" src={`${import.meta.env.BASE_URL}hadeel-icon.svg`} alt="" aria-hidden="true" /><div><b>قطرة فن</b><small>DROP OF ART · by Hadeel</small></div></div>
         <div className="admin-side-label">{tx("مساحة الإدارة","ADMIN WORKSPACE")}</div>
         <nav className="admin-side-nav">
