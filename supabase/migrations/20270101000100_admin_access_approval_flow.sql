@@ -119,7 +119,24 @@ begin
 
   insert into public.admin_access_requests (user_id, email, status)
   values (v_user_id, v_email, 'pending')
-  on conflict (user_id) do nothing;
+  on conflict (user_id) do update
+    set email = excluded.email,
+        status = case
+          when public.admin_access_requests.status in ('rejected', 'revoked') then 'pending'
+          else public.admin_access_requests.status
+        end,
+        requested_at = case
+          when public.admin_access_requests.status in ('rejected', 'revoked') then pg_catalog.now()
+          else public.admin_access_requests.requested_at
+        end,
+        reviewed_at = case
+          when public.admin_access_requests.status in ('rejected', 'revoked') then null
+          else public.admin_access_requests.reviewed_at
+        end,
+        reviewed_by = case
+          when public.admin_access_requests.status in ('rejected', 'revoked') then null
+          else public.admin_access_requests.reviewed_by
+        end;
 
   select ar.status into v_status
   from public.admin_access_requests ar
