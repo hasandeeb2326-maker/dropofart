@@ -202,8 +202,6 @@ export default function AdminDashboard({ supabase, session, isOwner, isPrimaryOw
   const [heroFiles,setHeroFiles] = useState([null,null,null]);
   const [heroPreviews,setHeroPreviews] = useState(['','','']);
   const [ownerEmailDraft, setOwnerEmailDraft] = useState(session?.user?.email || email || '');
-  const [ownerInviteBusy,setOwnerInviteBusy] = useState(false);
-  const [ownerInviteNotice,setOwnerInviteNotice] = useState('');
   const [ownerPasswordDraft, setOwnerPasswordDraft] = useState('');
   const [ownerPasswordConfirm, setOwnerPasswordConfirm] = useState('');
   const [search, setSearch] = useState('');
@@ -1004,34 +1002,6 @@ export default function AdminDashboard({ supabase, session, isOwner, isPrimaryOw
     else { setOrders(old => old.map(o => o.id === id ? { ...o, status } : o)); await refresh(); setNotice(status === 'cancelled' ? 'أُلغي الطلب وأُعيدت كمياته إلى المخزون.' : 'تم تحديث حالة الطلب.'); }
   }
 
-  async function inviteAdditionalOwner() {
-    if (!supabase || !isOwner || !session?.user) {
-      setOwnerInviteNotice('يجب تسجيل الدخول بالبريد الأساسي للمالكة أولاً.');
-      return;
-    }
-    setOwnerInviteBusy(true);
-    setOwnerInviteNotice('');
-    try {
-      const { data, error } = await supabase.functions.invoke('invite-store-owner', {
-        body: { email: 'hammoudeeyad40@gmail.com' }
-      });
-      if (error) throw new Error(error.message || 'تعذّر إرسال الدعوة.');
-      if (data?.error) throw new Error(data.error);
-      setOwnerInviteNotice(data?.alreadyVerified
-        ? 'هذا البريد موثّق بالفعل، وأُضيفت له صلاحية الدخول إلى لوحة التحكم. يمكنه تسجيل الدخول الآن.'
-        : 'تم إرسال دعوة الدخول إلى hammoudeeyad40@gmail.com. افتحي رسالة الدعوة من ذلك البريد لقبولها، ثم سجّلي الدخول منه على الهاتف الآخر.');
-    } catch (error) {
-      const message = String(error?.message || '');
-      if (/email_address_not_authorized|not authorized|smtp/i.test(message)) {
-        setOwnerInviteNotice('رفض خادم البريد إرسال الدعوة إلى هذا العنوان. يلزم ضبط SMTP موثّق في إعدادات Supabase قبل إعادة الإرسال.');
-      } else {
-        setOwnerInviteNotice(message || 'تعذّر إرسال الدعوة. حاولي مرة أخرى.');
-      }
-    } finally {
-      setOwnerInviteBusy(false);
-    }
-  }
-
   async function saveOwnerEmail(e) {
     e.preventDefault();
     const nextEmail = String(ownerEmailDraft || '').trim().toLowerCase();
@@ -1125,11 +1095,11 @@ export default function AdminDashboard({ supabase, session, isOwner, isPrimaryOw
         <img className="h-admin-login-logo" src={brandLogoUrl} alt="قطرة فن | DROP OF ART by Hadeel" onError={e=>{e.currentTarget.onerror=null;e.currentTarget.src=fallbackBrandLogoUrl;}} />
         <span className="admin-kicker">HADEEL · PRIVATE STUDIO</span>
         <h1>{session && !isOwner ? (accessRequestStatus==='rejected'?'لم تتم الموافقة على طلبك':'طلب صلاحية الإدارة') : 'دخول لوحة الإدارة'}</h1>
-        <p className="admin-login-intro">{session && !isOwner ? (accessRequestStatus==='rejected'?'تم رفض طلب هذا البريد. تواصلي مع مالك المتجر إذا كنتِ بحاجة إلى صلاحية.':accessRequestStatus==='unavailable'?'تعذّر تسجيل طلب الموافقة حالياً. حاولي لاحقاً أو تواصلي مع المالك.':'تم تأكيد بريدك بنجاح. طلب صلاحية الإدارة بانتظار موافقة المالك. لن تتمكني من فتح لوحة التحكم قبل الموافقة.') : 'أدخلي بريدك الإلكتروني. سنرسل رابط تحقق، وبعد تأكيد البريد سيصل طلبك للمالك للموافقة على الدخول.'}</p>
+        <p className="admin-login-intro">{session && !isOwner ? (accessRequestStatus==='rejected'?'تم رفض طلب هذا البريد. تواصلي مع مالك المتجر إذا كنتِ بحاجة إلى صلاحية.':accessRequestStatus==='unavailable'?'تعذّر تسجيل طلب الموافقة حالياً. حاولي لاحقاً أو تواصلي مع المالك.':'تم تأكيد بريدك بنجاح. طلب صلاحية الإدارة بانتظار موافقة المالك. لن تتمكني من فتح لوحة التحكم قبل الموافقة.') : 'أي شخص يستطيع التسجيل ببريده هنا. سنرسل رابط تحقق، وبعد تأكيد البريد سيصل طلبه إليك للموافقة. لن يدخل لوحة الإدارة قبل موافقتك.'}</p>
         {!session && <form className="admin-email-login" onSubmit={e=>{e.preventDefault();signInWithEmail();}}>
           <label htmlFor="owner-email-login">البريد الإلكتروني</label>
           <input id="owner-email-login" name="email" type="email" autoComplete="email" inputMode="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="البريد الإلكتروني" required />
-          {!otpSent && <button className="admin-google-login" type="submit" disabled={busy}><span>{busy?'جارٍ إرسال رمز التحقق…':'إرسال رابط الدخول إلى بريدي'}</span></button>}
+          {!otpSent && <button className="admin-google-login" type="submit" disabled={busy}><span>{busy?'جارٍ إرسال رمز التحقق…':'التسجيل وطلب الموافقة'}</span></button>}
           {otpSent && <><label htmlFor="owner-otp">رمز التحقق من البريد</label><input id="owner-otp" name="token" inputMode="numeric" autoComplete="one-time-code" value={ownerOtp} onChange={e=>setOwnerOtp(e.target.value)} placeholder="أدخلي الرمز" required/><button className="admin-google-login" type="button" disabled={busy||!ownerOtp.trim()} onClick={()=>verifyOwnerOtp(ownerOtp)}><span>{busy?'جارٍ التحقق…':'تأكيد الرمز والدخول'}</span></button><button type="button" className="admin-text-button" onClick={()=>{setOwnerOtp('');resetLogin();}}>إعادة إرسال الرمز</button></>}
         </form>}
         {session && !isOwner && <div className="admin-auth-guidance" role="status" aria-live="polite"><span className="admin-auth-guidance-mark" aria-hidden="true">✓</span><p className="admin-notice">{accessRequestStatus==='rejected'?'حالة الطلب: مرفوض.':accessRequestStatus==='revoked'?'تم سحب صلاحية هذا البريد. لا يمكنه دخول لوحة التحكم.':accessRequestStatus==='unavailable'?'حالة الطلب غير متاحة حالياً.':'حالة الطلب: بانتظار موافقة المالك.'}</p><button type="button" className="admin-text-button" onClick={refreshAccess} disabled={busy}>{tx('تحديث حالة الموافقة','Refresh approval status')}</button><button type="button" className="admin-text-button" onClick={signOut}>{tx('تسجيل الخروج','Sign out')}</button></div>}
@@ -1575,21 +1545,12 @@ export default function AdminDashboard({ supabase, session, isOwner, isPrimaryOw
             </form>
             <p className="admin-account-help">{tx("لن تتغير صلاحيات المالكة، ولا يمكن لأي حساب آخر فتح لوحة الإدارة.","Owner permissions remain protected. Other accounts cannot access the dashboard.")}</p>
           </div>
-          <div className="admin-panel admin-owner-invite-panel">
-            <div className="admin-panel-head"><div><h2><LockKeyhole size={18}/> إضافة بريد ثانٍ للوحة التحكم</h2><p>إرسال دعوة خاصة إلى البريد الذي طلبتِ إضافته، دون فتح التسجيل العام أو منح الصلاحية لأي بريد آخر.</p></div></div>
-            <div className="admin-owner-invite-address" dir="ltr">hdeeb253@gmail.com</div>
-            <p className="admin-account-help">تُرسل الدعوة إلى صندوق البريد نفسه. بعد فتح رابط الدعوة وقبولها، يمكن استخدام هذا البريد لتسجيل الدخول من الهاتف الآخر.</p>
-            <button type="button" className="admin-primary" onClick={inviteAdditionalOwner} disabled={ownerInviteBusy}>
-              {ownerInviteBusy ? 'جارٍ إرسال الدعوة…' : 'إرسال دعوة الدخول لهذا البريد'}
-            </button>
-            {ownerInviteNotice && <p className="admin-owner-invite-notice" role="status">{ownerInviteNotice}</p>}
-          </div>
           <div className="admin-panel admin-backup-panel">
             <div className="admin-panel-head"><div><h2><FileDown size={18}/> نسخة احتياطية للمتجر</h2><p>نزّلي ملف بيانات يشمل المنتجات والطلبات والتقييمات والمبيعات والإعدادات ومسارات الصور المرتبطة.</p></div></div>
             <button type="button" className="admin-primary" onClick={exportStoreBackup} disabled={busy}><FileDown size={16}/> تنزيل نسخة JSON</button>
             <p className="admin-account-help">الملف لا يحتوي على ملفات الصور والفيديو نفسها؛ تبقى محفوظة في التخزين. ويحتوي على بيانات زبائن وطلبات خاصة، فاحتفظي به في مكان آمن ولا تشاركيه علناً.</p>
           </div>
-          <div className="admin-security-note"><LockKeyhole/><div><b>حساب المالكة محمي</b><p>لا يمكن إنشاء حساب جديد من هذه الصفحة؛ الرمز وحده لا يمنح صلاحية الإدارة إلا للحساب المصرّح له.</p></div></div>
+          <div className="admin-security-note"><LockKeyhole/><div><b>الموافقة اليدوية محمية</b><p>يمكن لأي شخص التسجيل وتأكيد بريده، لكن لا يحصل على صلاحية الإدارة إلا بعد موافقة المالك الأساسي من قسم طلبات دخول الإدارة.</p></div></div>
         </section>}
       </main>
     </div>

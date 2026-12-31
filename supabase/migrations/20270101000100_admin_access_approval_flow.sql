@@ -21,7 +21,7 @@ language sql
 stable
 security definer
 set search_path = ''
-as $
+as $$
   select exists (
     select 1
     from public.admin_access_requests ar
@@ -29,7 +29,7 @@ as $
       and ar.is_primary
       and ar.status = 'approved'
   );
-$;
+$$;
 
 revoke all on function public.is_primary_admin_owner() from public, anon;
 grant execute on function public.is_primary_admin_owner() to authenticated;
@@ -42,7 +42,7 @@ create policy "Owners can read admin access requests"
   using (public.is_primary_admin_owner());
 
 -- The current primary account is verified against the existing owner list before seeding.
-do $
+do $$
 begin
   if not exists (
     select 1
@@ -53,7 +53,7 @@ begin
     raise exception 'configured_primary_owner_not_found';
   end if;
 end;
-$;
+$$;
 
 -- Preserve every existing owner; identify the known primary account explicitly.
 insert into public.admin_access_requests
@@ -119,7 +119,24 @@ begin
 
   insert into public.admin_access_requests (user_id, email, status)
   values (v_user_id, v_email, 'pending')
-  on conflict (user_id) do nothing;
+  on conflict (user_id) do update
+    set email = excluded.email,
+        status = case
+          when public.admin_access_requests.status in ('rejected', 'revoked') then 'pending'
+          else public.admin_access_requests.status
+        end,
+        requested_at = case
+          when public.admin_access_requests.status in ('rejected', 'revoked') then pg_catalog.now()
+          else public.admin_access_requests.requested_at
+        end,
+        reviewed_at = case
+          when public.admin_access_requests.status in ('rejected', 'revoked') then null
+          else public.admin_access_requests.reviewed_at
+        end,
+        reviewed_by = case
+          when public.admin_access_requests.status in ('rejected', 'revoked') then null
+          else public.admin_access_requests.reviewed_by
+        end;
 
   select ar.status into v_status
   from public.admin_access_requests ar
