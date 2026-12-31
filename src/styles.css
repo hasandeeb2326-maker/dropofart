@@ -2150,3 +2150,20 @@ footer>p{color:#E2D2B9;font:italic 20px 'Cormorant Garamond','Tajawal',serif}
 .admin-app .admin-side-nav button{min-height:45px!important}
 }
 @media(min-width:681px){.admin-app .admin-toolbar .admin-mobile-toggle{display:none!important}}
+
+/* Reliable finger-controlled mobile admin drawer */
+@media (max-width:760px) {
+  .admin-app > .admin-sidebar {
+    touch-action: pan-y;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  .admin-app > .admin-sidebar.is-open {
+    transform: translateX(var(--admin-drawer-drag, 0px)) !important;
+    transition: transform .22s ease;
+    will-change: transform;
+  }
+  .admin-app > .admin-sidebar.is-open.is-dragging {
+    transition: none !important;
+  }
+}
