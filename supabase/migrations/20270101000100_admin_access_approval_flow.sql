@@ -1,5 +1,5 @@
 -- Owner-approved administration access.
--- Existing owners are preserved; the oldest existing owner remains protected as primary.
+-- The configured primary owner remains the sole authority for access approvals and revocations.
 create table if not exists public.admin_access_requests (
   user_id uuid primary key references auth.users(id) on delete cascade,
   email text not null,
@@ -12,17 +12,50 @@ create table if not exists public.admin_access_requests (
 );
 
 alter table public.admin_access_requests enable row level security;
-revoke all on table public.admin_access_requests from anon, authenticated;
+revoke all on table public.admin_access_requests from public, anon, authenticated;
 grant select on table public.admin_access_requests to authenticated;
+
+create or replace function public.is_primary_admin_owner()
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $
+  select exists (
+    select 1
+    from public.admin_access_requests ar
+    where ar.user_id = auth.uid()
+      and ar.is_primary
+      and ar.status = 'approved'
+  );
+$;
+
+revoke all on function public.is_primary_admin_owner() from public, anon;
+grant execute on function public.is_primary_admin_owner() to authenticated;
 
 drop policy if exists "Owners can read admin access requests" on public.admin_access_requests;
 create policy "Owners can read admin access requests"
   on public.admin_access_requests
   for select
   to authenticated
-  using (public.is_store_owner());
+  using (public.is_primary_admin_owner());
 
--- Preserve all current owners. The earliest owner is marked as protected primary.
+-- The current primary account is verified against the existing owner list before seeding.
+do $
+begin
+  if not exists (
+    select 1
+    from public.owner_accounts oa
+    join auth.users u on u.id = oa.user_id
+    where pg_catalog.lower(pg_catalog.btrim(u.email)) = 'hasandeeb2326@gmail.com'
+  ) then
+    raise exception 'configured_primary_owner_not_found';
+  end if;
+end;
+$;
+
+-- Preserve every existing owner; identify the known primary account explicitly.
 insert into public.admin_access_requests
   (user_id, email, status, requested_at, reviewed_at, is_primary)
 select
@@ -37,12 +70,20 @@ from (
     oa.user_id,
     u.email,
     oa.created_at,
-    pg_catalog.row_number() over (order by oa.created_at asc, oa.user_id asc) as owner_rank
+    pg_catalog.row_number() over (
+      order by (pg_catalog.lower(pg_catalog.btrim(u.email)) = 'hasandeeb2326@gmail.com') desc,
+               oa.created_at asc,
+               oa.user_id asc
+    ) as owner_rank
   from public.owner_accounts oa
   join auth.users u on u.id = oa.user_id
   where u.email is not null
 ) ranked
 on conflict (user_id) do nothing;
+
+create unique index if not exists admin_access_requests_one_primary_idx
+  on public.admin_access_requests (is_primary)
+  where is_primary;
 
 create or replace function public.request_admin_access()
 returns text
@@ -98,10 +139,8 @@ declare
   v_email text;
   v_status text;
 begin
-  if auth.uid() is null or not exists (
-    select 1 from public.owner_accounts oa where oa.user_id = auth.uid()
-  ) then
-    raise exception 'owner_access_required';
+  if auth.uid() is null or not public.is_primary_admin_owner() then
+    raise exception 'primary_owner_access_required';
   end if;
 
   select pg_catalog.lower(pg_catalog.btrim(u.email))
@@ -146,10 +185,8 @@ security definer
 set search_path = ''
 as $$
 begin
-  if auth.uid() is null or not exists (
-    select 1 from public.owner_accounts oa where oa.user_id = auth.uid()
-  ) then
-    raise exception 'owner_access_required';
+  if auth.uid() is null or not public.is_primary_admin_owner() then
+    raise exception 'primary_owner_access_required';
   end if;
 
   update public.admin_access_requests
@@ -176,10 +213,8 @@ as $$
 declare
   v_is_primary boolean;
 begin
-  if auth.uid() is null or not exists (
-    select 1 from public.owner_accounts oa where oa.user_id = auth.uid()
-  ) then
-    raise exception 'owner_access_required';
+  if auth.uid() is null or not public.is_primary_admin_owner() then
+    raise exception 'primary_owner_access_required';
   end if;
 
   select ar.is_primary into v_is_primary
@@ -209,11 +244,13 @@ begin
 end;
 $$;
 
+revoke all on function public.is_primary_admin_owner() from public, anon;
 revoke all on function public.request_admin_access() from public, anon;
 revoke all on function public.approve_admin_access_request(uuid) from public, anon;
 revoke all on function public.reject_admin_access_request(uuid) from public, anon;
 revoke all on function public.revoke_admin_access(uuid) from public, anon;
 
+grant execute on function public.is_primary_admin_owner() to authenticated;
 grant execute on function public.request_admin_access() to authenticated;
 grant execute on function public.approve_admin_access_request(uuid) to authenticated;
 grant execute on function public.reject_admin_access_request(uuid) to authenticated;
