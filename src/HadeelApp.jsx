@@ -298,6 +298,7 @@ export default function HadeelApp() {
   const [consent,setConsent] = useState(()=>{try{return localStorage.getItem('hadeel-cookie-choice')||''}catch{return''}});
   const [session,setSession] = useState(null);
   const [isOwner,setIsOwner] = useState(false);
+  const [accessRequestStatus,setAccessRequestStatus] = useState('');
   const [ownerEmail,setOwnerEmail] = useState(()=>{try{return localStorage.getItem('hadeel-owner-email')||''}catch{return''}});
   const [otpSent,setOtpSent] = useState(false);
   const [ownerNotice,setOwnerNotice] = useState('');
@@ -451,16 +452,22 @@ export default function HadeelApp() {
   },[cartOpen,selectedProduct,bookingTarget,courseTarget,trackOpen]);
 
   async function checkOwner(user){
-    if(!user||!supabase){setIsOwner(false);return}
+    if(!user||!supabase){setIsOwner(false);setAccessRequestStatus('');return}
     const {data,error}=await supabase.from('owner_accounts').select('user_id').eq('user_id',user.id).maybeSingle();
-    setIsOwner(!error&&Boolean(data));
+    if(error){setIsOwner(false);setAccessRequestStatus('unavailable');return}
+    const allowed=Boolean(data);
+    setIsOwner(allowed);
+    if(allowed){setAccessRequestStatus('approved');return}
+    const {data:requestStatus,error:requestError}=await supabase.rpc('request_admin_access');
+    if(requestError){setAccessRequestStatus('unavailable');return}
+    setAccessRequestStatus(String(requestStatus||'pending'));
   }
   async function ownerLogin(){
     if(!supabase||!ownerEmail.trim()){setOwnerNotice(isAr?'أدخلي بريد المالكة الإلكتروني.':'Enter the owner email.');return}
     setOwnerBusy(true);setOwnerNotice('');
     try{
       localStorage.setItem('hadeel-owner-email',ownerEmail.trim().toLowerCase());
-      const {error}=await supabase.auth.signInWithOtp({email:ownerEmail.trim().toLowerCase(),options:{shouldCreateUser:false,emailRedirectTo:window.location.origin+window.location.pathname+'#/admin'}});
+      const {error}=await supabase.auth.signInWithOtp({email:ownerEmail.trim().toLowerCase(),options:{shouldCreateUser:true,emailRedirectTo:window.location.origin+window.location.pathname+'#/admin'}});
       if(error)throw error;setOtpSent(true);setOwnerNotice(isAr?'تم إرسال رابط الدخول إلى بريد المالكة.':'A sign-in link has been sent to the owner email.');
     }catch(error){setOwnerNotice(error.message|| (isAr?'تعذّر إرسال رابط الدخول.':'Could not send the sign-in link.'))}
     finally{setOwnerBusy(false)}
@@ -725,7 +732,7 @@ export default function HadeelApp() {
 
   if(route==='admin'){
     return <AdminDashboard
-      supabase={supabase} session={session} isOwner={isOwner} email={ownerEmail} setEmail={setOwnerEmail}
+      supabase={supabase} session={session} isOwner={isOwner} email={ownerEmail} setEmail={setOwnerEmail} accessRequestStatus={accessRequestStatus}
       otpSent={otpSent} resetLogin={()=>{setOtpSent(false);setOwnerNotice('')}}
       notice={ownerNotice} setNotice={setOwnerNotice} busy={ownerBusy} setBusy={setOwnerBusy}
       signInWithEmail={ownerLogin} signInWithPassword={passwordLogin} verifyOwnerOtp={verifyOwnerOtp}
