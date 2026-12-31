@@ -148,7 +148,7 @@ function readableAdminNotice(value) {
 }
 
 
-export default function AdminDashboard({ supabase, session, isOwner, email, setEmail, otpSent, resetLogin, notice, setNotice, busy, setBusy, signInWithGoogle, signInWithEmail, verifyOwnerOtp, signInWithPassword, setOwnerPassword, needsPasswordSetup, lang = 'ar', setLang, signOut, loadProducts, storePath = '/', brandLogoUrl = `${import.meta.env.BASE_URL}drop-of-art-logo-v2.webp` }) {
+export default function AdminDashboard({ supabase, session, isOwner, email, setEmail, otpSent, resetLogin, notice, setNotice, busy, setBusy, signInWithGoogle, signInWithEmail, verifyOwnerOtp, signInWithPassword, setOwnerPassword, needsPasswordSetup, accessRequestStatus = '', lang = 'ar', setLang, signOut, loadProducts, storePath = '/', brandLogoUrl = `${import.meta.env.BASE_URL}drop-of-art-logo-v2.webp` }) {
   const en = lang === 'en';
   const fallbackBrandLogoUrl = `${import.meta.env.BASE_URL}drop-of-art-logo-v2.webp`;
   const tx = (ar, english) => en ? english : ar;
@@ -178,6 +178,7 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
   const [directSales, setDirectSales] = useState([]);
   const [expenses, setExpenses] = useState([]);
   const [reviews,setReviews]=useState([]);
+  const [accessRequests,setAccessRequests]=useState([]);
   const [gallery,setGallery]=useState([]);
   const [craftStories,setCraftStories]=useState([]);
   const [craftDraft,setCraftDraft]=useState({id:null,title_ar:'',title_en:'',description_ar:'',description_en:'',material_ar:'',material_en:'',media_type:'image',sort_order:'0',is_published:false,media_url:'',media_path:''});
@@ -280,6 +281,8 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
       if (!rv.error) setReviews(await signCustomerMedia(rv.data)); else setNotice('تعذّر تحميل التقييمات: '+rv.error.message);
       if (!g.error) setGallery(await signCustomerMedia(g.data)); else setNotice('تعذّر تحميل صور الزبائن: '+g.error.message);
       if (!cs.error) setCraftStories(cs.data||[]); else setNotice('تعذّر تحميل مراحل الصناعة: '+cs.error.message);
+      const accessResult = await supabase.from('admin_access_requests').select('user_id,email,status,requested_at,reviewed_at,is_primary').order('requested_at',{ascending:false}).limit(200);
+      if (!accessResult.error) setAccessRequests(accessResult.data||[]); else setNotice('تعذّر تحميل طلبات الدخول: '+accessResult.error.message);
     } catch (error) {
       setNotice('تعذّر تحديث لوحة التحكم. تحققي من الاتصال ثم حاولي مجدداً.');
     } finally {
@@ -296,6 +299,18 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
     const {error}=await supabase.from('custom_requests').update({status}).eq('id',request.id);
     if(error){setNotice('تعذّر تحديث حالة الطلب: '+error.message);return;}
     setCustomRequests(rows=>rows.map(row=>row.id===request.id?{...row,status}:row));
+  }
+  async function reviewAdminAccess(userId,action){
+    const rpcName=action==='approve'?'approve_admin_access_request':action==='reject'?'reject_admin_access_request':'revoke_admin_access';
+    setBusy(true);setNotice('');
+    try{
+      const {error}=await supabase.rpc(rpcName,{p_user_id:userId});
+      if(error)throw error;
+      setNotice(action==='approve'?'تمت الموافقة على البريد ومنحه صلاحية الإدارة.':action==='reject'?'تم رفض طلب الدخول.':'تم سحب صلاحية الإدارة.');
+      await refresh();
+    }catch(error){
+      setNotice('تعذّر تنفيذ الإجراء: '+(error?.message||'حاولي مجدداً.'));
+    }finally{setBusy(false);}
   }
   function replyCustomer(phone,message){
     const digits=String(phone||'').replace(/\D/g,'');
@@ -1101,16 +1116,17 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
         <a className="admin-login-back" href={storePath}>← العودة إلى المتجر</a>
         <img className="h-admin-login-logo" src={brandLogoUrl} alt="قطرة فن | DROP OF ART by Hadeel" onError={e=>{e.currentTarget.onerror=null;e.currentTarget.src=fallbackBrandLogoUrl;}} />
         <span className="admin-kicker">HADEEL · PRIVATE STUDIO</span>
-        <h1>{session && !isOwner ? 'هذا الحساب غير مخوّل' : 'دخول المالكة'}</h1>
-        <p className="admin-login-intro">{session && !isOwner ? 'هذا البريد ليس حساب المالكة المعتمد.' : 'أدخلي بريد المالكة، وسنرسل رابط دخول لمرة واحدة إلى بريدك. افتحي الرابط للعودة إلى لوحة التحكم.'}</p>
+        <h1>{session && !isOwner ? (accessRequestStatus==='rejected'?'لم تتم الموافقة على طلبك':'طلب صلاحية الإدارة') : 'دخول لوحة الإدارة'}</h1>
+        <p className="admin-login-intro">{session && !isOwner ? (accessRequestStatus==='rejected'?'تم رفض طلب هذا البريد. تواصلي مع مالك المتجر إذا كنتِ بحاجة إلى صلاحية.':accessRequestStatus==='unavailable'?'تعذّر تسجيل طلب الموافقة حالياً. حاولي لاحقاً أو تواصلي مع المالك.':'تم تأكيد بريدك بنجاح. طلب صلاحية الإدارة بانتظار موافقة المالك. لن تتمكني من فتح لوحة التحكم قبل الموافقة.') : 'أدخلي بريدك الإلكتروني. سنرسل رابط تحقق، وبعد تأكيد البريد سيصل طلبك للمالك للموافقة على الدخول.'}</p>
         {!session && <form className="admin-email-login" onSubmit={e=>{e.preventDefault();signInWithEmail();}}>
           <label htmlFor="owner-email-login">البريد الإلكتروني</label>
           <input id="owner-email-login" name="email" type="email" autoComplete="email" inputMode="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="البريد الإلكتروني" required />
           {!otpSent && <button className="admin-google-login" type="submit" disabled={busy}><span>{busy?'جارٍ إرسال رمز التحقق…':'إرسال رابط الدخول إلى بريدي'}</span></button>}
           {otpSent && <><label htmlFor="owner-otp">رمز التحقق من البريد</label><input id="owner-otp" name="token" inputMode="numeric" autoComplete="one-time-code" value={ownerOtp} onChange={e=>setOwnerOtp(e.target.value)} placeholder="أدخلي الرمز" required/><button className="admin-google-login" type="button" disabled={busy||!ownerOtp.trim()} onClick={()=>verifyOwnerOtp(ownerOtp)}><span>{busy?'جارٍ التحقق…':'تأكيد الرمز والدخول'}</span></button><button type="button" className="admin-text-button" onClick={()=>{setOwnerOtp('');resetLogin();}}>إعادة إرسال الرمز</button></>}
         </form>}
+        {session && !isOwner && <div className="admin-auth-guidance" role="status" aria-live="polite"><span className="admin-auth-guidance-mark" aria-hidden="true">✓</span><p className="admin-notice">{accessRequestStatus==='rejected'?'حالة الطلب: مرفوض.':accessRequestStatus==='unavailable'?'حالة الطلب غير متاحة حالياً.':'حالة الطلب: بانتظار موافقة المالك.'}</p><button type="button" className="admin-text-button" onClick={signOut}>{tx('تسجيل الخروج','Sign out')}</button></div>}
         {notice && <div className="admin-auth-guidance" role="status" aria-live="polite"><span className="admin-auth-guidance-mark" aria-hidden="true">!</span><p className="admin-notice">{readableAdminNotice(notice)}</p></div>}
-        <small className="admin-login-foot"><LockKeyhole size={13}/> دخول خاص بحساب المالكة فقط · لا يمكن للحسابات الأخرى إدارة المتجر</small>
+        <small className="admin-login-foot"><LockKeyhole size={13}/> يتطلب تأكيد البريد وموافقة المالك · لا تمنح كتابة الإيميل وحدها أي صلاحية</small>
       </div>
     </main>
   );
@@ -1128,13 +1144,15 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
     { id: 'gallery', label: tx('معرض العملاء','Customer gallery'), icon: ImagePlus },
     { id: 'craft', label: tx('فيديوهات لماذا هديل','Why Hadeel videos'), icon: Video },
     { id: 'categories', label: tx('التصنيفات','Categories'), icon: Tag },
-    { id: 'settings', label: tx('الإعدادات','Settings'), icon: Settings }
+    { id: 'settings', label: tx('الإعدادات','Settings'), icon: Settings },
+    { id: 'access', label: tx('طلبات دخول الإدارة','Admin access'), icon: LockKeyhole }
   ];
   const newOrders = orders.filter(o => o.status === 'new').length;
   const unreadMessages = messages.filter(m => m.status === 'unread').length;
   const newCustomRequests = customRequests.filter(r => r.status === 'new').length;
   const pendingReviews = reviews.filter(r => r.status === 'pending').length;
   const pendingGallery = gallery.filter(item => item.status === 'pending').length;
+  const pendingAccessCount = accessRequests.filter(item => item.status === 'pending').length;
   const pendingOrders = orders.filter(o => ['new','confirmed','preparing'].includes(o.status)).length;
   const unavailableProducts = adminProducts.filter(p => p.is_available === false).length;
   const publishedProducts = adminProducts.filter(p => p.status === 'published' && p.is_available).length;
@@ -1187,7 +1205,7 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
         <div className="admin-side-brand h-admin-side-wordmark"><img className="h-admin-side-logo" src={`${import.meta.env.BASE_URL}hadeel-icon.svg`} alt="" aria-hidden="true" /><div><b>قطرة فن</b><small>DROP OF ART · by Hadeel</small></div></div>
         <div className="admin-side-label">{tx("مساحة الإدارة","ADMIN WORKSPACE")}</div>
         <nav className="admin-side-nav">
-          {nav.map(item => <button key={item.id} className={section === item.id ? 'active' : ''} onClick={() => { setSection(item.id); setMobileNav(false); }}><item.icon size={18}/><span>{item.label}</span>{item.id === 'orders' && newOrders > 0 && <i>{newOrders}</i>}{item.id === 'messages' && unreadMessages > 0 && <i>{unreadMessages}</i>}{item.id === 'custom' && newCustomRequests > 0 && <i>{newCustomRequests}</i>}{item.id === 'reviews' && pendingReviews > 0 && <i>{pendingReviews}</i>}{item.id === 'gallery' && pendingGallery > 0 && <i>{pendingGallery}</i>}</button>)}
+          {nav.map(item => <button key={item.id} className={section === item.id ? 'active' : ''} onClick={() => { setSection(item.id); setMobileNav(false); }}><item.icon size={18}/><span>{item.label}</span>{item.id === 'orders' && newOrders > 0 && <i>{newOrders}</i>}{item.id === 'messages' && unreadMessages > 0 && <i>{unreadMessages}</i>}{item.id === 'custom' && newCustomRequests > 0 && <i>{newCustomRequests}</i>}{item.id === 'reviews' && pendingReviews > 0 && <i>{pendingReviews}</i>}{item.id === 'gallery' && pendingGallery > 0 && <i>{pendingGallery}</i>}{item.id === 'access' && pendingAccessCount > 0 && <i>{pendingAccessCount}</i>}</button>)}
         </nav>
         <div className="admin-side-bottom">
           <div className="admin-owner"><span>هـ</span><div><b>{tx("المالكة","Owner")}</b><small>{session.user?.email}</small></div></div>
@@ -1493,6 +1511,22 @@ export default function AdminDashboard({ supabase, session, isOwner, email, setE
         </section>}
         {section === 'studio' && <HadeelAdminStudio supabase={supabase} lang={lang} />}
 
+        {section === 'access' && <section className="admin-content">
+          <div className="admin-page-title"><div><span className="admin-kicker">PRIVATE ADMIN ACCESS</span><h1>{tx('طلبات صلاحية الإدارة','Admin access requests')}</h1><p>{tx('راجعي البريد بعد تأكيد ملكيته، ثم وافقي أو ارفضي. يمكنك سحب صلاحية الحسابات التي وافقتِ عليها سابقاً.','Review verified email requests, approve or reject them, and revoke access later.')}</p></div><span className="admin-count">{pendingAccessCount} {tx('طلبات معلّقة','pending')}</span></div>
+          <div className="admin-panel">
+            <div className="admin-panel-head"><div><h2>{tx('كل طلبات وصلاحيات الدخول','Requests and approved accounts')}</h2><p>{tx('لا يحصل أي بريد على صلاحية الإدارة قبل موافقتك. الحساب الأساسي محمي من السحب.','No email gets admin access until you approve it. The primary owner is protected from revocation.')}</p></div><button type="button" className="admin-export-button" onClick={refresh} disabled={busy}><RefreshCw size={15}/>{tx('تحديث','Refresh')}</button></div>
+            {accessRequests.length===0 ? <div className="admin-empty"><LockKeyhole/><b>{tx('لا توجد طلبات دخول بعد','No access requests yet')}</b><span>{tx('ستظهر الطلبات هنا بعد أن يؤكد صاحب البريد عنوانه.','Requests appear here after the email owner verifies their address.')}</span></div> : accessRequests.map(request=>{
+              const statusText={pending:tx('بانتظار موافقتك','Awaiting approval'),approved:tx('مسموح بالدخول','Approved'),rejected:tx('مرفوض','Rejected'),revoked:tx('تم سحب الصلاحية','Revoked')}[request.status]||request.status;
+              return <article className="admin-order-line" key={request.user_id}>
+                <div><b dir="ltr">{request.email}</b><small>{new Date(request.requested_at).toLocaleString(en?'en-US':'ar-LB')}</small><span className={'inbox-status '+(request.status==='approved'?'review-status-approved':request.status==='pending'?'review-status-pending':'review-status-rejected')}>{statusText}{request.is_primary?' · '+tx('المالك الأساسي','Primary owner'):''}</span></div>
+                <div className="customer-inbox-actions">
+                  {request.status==='pending'&&<><button type="button" className="admin-primary" onClick={()=>reviewAdminAccess(request.user_id,'approve')} disabled={busy}>{tx('موافقة','Approve')}</button><button type="button" className="admin-text-button danger" onClick={()=>reviewAdminAccess(request.user_id,'reject')} disabled={busy}>{tx('رفض','Reject')}</button></>}
+                  {request.status==='approved'&&!request.is_primary&&<button type="button" className="admin-text-button danger" onClick={()=>{if(window.confirm(tx('سحب صلاحية الإدارة من هذا البريد؟','Revoke admin access for this email?')))reviewAdminAccess(request.user_id,'revoke')}} disabled={busy}>{tx('سحب الصلاحية','Revoke access')}</button>}
+                </div>
+              </article>;
+            })}
+          </div>
+        </section>}
         {section === 'settings' && <section className="admin-content">
           <div className="admin-page-title"><div><span className="admin-kicker">{tx('إعدادات المتجر','STORE SETTINGS')}</span><h1>{tx('التواصل والإعدادات','Contact & settings')}</h1><p>{tx('عدّلي بيانات التواصل التي تظهر للزبائن.','Manage the contact details shown to customers.')}</p></div></div>
           <form className="admin-panel admin-settings-form" onSubmit={saveSettings}>
