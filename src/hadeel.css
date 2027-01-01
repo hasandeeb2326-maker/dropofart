@@ -62,6 +62,11 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .h-icon-button{position:relative;width:40px}
 .h-icon-button svg{width:18px;height:18px}
 .h-fav-trigger small{position:absolute;top:-5px;inset-inline-end:-5px;min-width:16px;height:16px;border-radius:50%;background:var(--h-terracotta);color:#fff;font-size:9px;line-height:16px}
+.h-fav-trigger{width:auto;min-width:40px;padding-inline:10px;gap:7px}
+.h-fav-trigger span{font-size:11px;font-weight:700;white-space:nowrap}
+.h-header-actions>button svg{flex:0 0 auto;stroke-width:1.9}
+.h-cart-trigger.active{background:var(--h-terracotta);border-color:var(--h-terracotta)}
+
 .h-cart-trigger{padding:0 12px;background:var(--h-charcoal);border-color:var(--h-charcoal);color:white;font-size:12px;font-weight:700}
 .h-cart-trigger svg{width:17px}
 .h-cart-trigger b{min-width:19px;height:19px;border-radius:50%;display:grid;place-items:center;background:var(--h-terracotta);font:600 10px 'Inter',sans-serif}
@@ -433,6 +438,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
  .h-wordmark b{font-size:32px}.h-wordmark span{font-size:9px}
  .h-header-actions{gap:4px;margin-inline-start:auto}
  .h-icon-button{width:34px;min-width:34px;height:34px}
+ .h-fav-trigger{width:34px;min-width:34px;padding:0}
+ .h-fav-trigger span{display:none}
  .h-icon-button svg{width:16px}
  .h-language{min-width:34px;width:34px;height:34px;padding:0;font-size:9px}
  .h-language svg{display:none}
@@ -537,6 +544,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 @media(max-width:380px){
  .h-header-actions{gap:3px}.h-icon-button{width:31px;min-width:31px}
  .h-cart-trigger{min-width:51px;padding:0 5px}
+ .h-fav-trigger{width:31px;min-width:31px}
  .h-wordmark{min-width:72px}
  .h-wordmark b{font-size:29px}
  .h-hero-actions{grid-template-columns:1fr}
