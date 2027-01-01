@@ -1251,3 +1251,54 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 @keyframes doa-magic-marquee-reverse{from{transform:translateX(-50%)}to{transform:translateX(0)}}
 @media(prefers-reduced-motion:reduce){.doa-magic-marquee-track{animation:none;transform:none}.doa-magic-marquee-group[aria-hidden="true"]{display:none}}
 @media(max-width:600px){.h-magic-marquee-section{padding:14px 0}.doa-magic-marquee-track{animation-duration:42s}.h-magic-marquee-item{font-size:10px;gap:9px}.hadeel-site[dir="rtl"] .h-magic-marquee-item{font-size:13px}}
+
+
+/* Floating quick actions: cart, WhatsApp, Instagram and TikTok */
+.h-floating-socials{
+  position:fixed;z-index:70;inset-inline-end:18px;bottom:20px;
+  display:flex;flex-direction:column;align-items:center;gap:10px;
+}
+.h-floating-socials>a,.h-floating-cart{
+  position:relative;width:49px;height:49px;display:grid;place-items:center;
+  border:1px solid rgba(255,255,255,.58);border-radius:50%;color:#fff;
+  box-shadow:0 9px 24px rgba(42,38,35,.2);
+  transition:transform .22s ease,box-shadow .22s ease,filter .22s ease;
+  animation:h-social-pop .55s both;
+}
+.h-floating-socials>a:hover,.h-floating-cart:hover{
+  transform:translateY(-4px) scale(1.07);filter:saturate(1.12);
+  box-shadow:0 13px 28px rgba(42,38,35,.25);
+}
+.h-floating-socials>a img{display:block;width:23px;height:23px;object-fit:contain}
+.h-floating-wa{background:#16845D}
+.h-floating-instagram{background:linear-gradient(145deg,#7654C8 0%,#D94B79 54%,#F0A34A 100%)}
+.h-floating-tiktok{background:#111820}
+.h-floating-cart{
+  padding:0;background:var(--h-charcoal);border:1px solid rgba(200,162,74,.75);
+  cursor:pointer;animation:h-cart-bob 3.8s ease-in-out infinite;
+}
+.h-floating-cart svg{width:22px;height:22px;stroke-width:2}
+.h-floating-cart span{
+  position:absolute;top:-4px;inset-inline-end:-4px;min-width:19px;height:19px;
+  display:grid;place-items:center;padding:0 4px;border:2px solid var(--h-plaster);
+  border-radius:50px;background:var(--h-gold);color:#2A2623;
+  font:700 10px 'Inter',sans-serif;
+}
+.h-cart-trigger{min-width:104px;min-height:42px;gap:9px;padding-inline:13px}
+.h-cart-trigger svg{display:block!important;width:19px!important;height:19px!important;opacity:1!important}
+.h-cart-trigger b{flex:0 0 auto}
+.h-header-actions .h-cart-trigger{box-shadow:0 5px 14px rgba(42,38,35,.13)}
+.h-fav-trigger,.h-cart-trigger{transition:transform .2s ease,box-shadow .2s ease,background .2s ease}
+.h-fav-trigger:active,.h-cart-trigger:active{transform:scale(.94)}
+@keyframes h-social-pop{from{opacity:0;transform:translateY(12px) scale(.86)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes h-cart-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@media(max-width:760px){
+  .h-floating-socials{inset-inline-end:12px;bottom:16px;gap:8px}
+  .h-floating-socials>a,.h-floating-cart{width:46px;height:46px}
+  .h-floating-cart svg{width:20px;height:20px}
+  .h-cart-trigger{min-width:60px;height:36px;gap:5px;padding:0 8px}
+  .h-cart-trigger svg{width:17px!important;height:17px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  .h-floating-socials>a,.h-floating-cart{animation:none!important;transition:none!important}
+}
