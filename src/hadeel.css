@@ -1301,3 +1301,92 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 @media(prefers-reduced-motion:reduce){
   .h-floating-socials>a,.h-floating-cart{animation:none!important;transition:none!important}
 }
+
+
+/* Mobile quick actions: one aligned rail; prevent the WhatsApp fixed-position rule
+   from pulling it out of the stack. */
+.h-floating-socials{
+  position:fixed;
+  z-index:70;
+  inset-inline-start:18px;
+  inset-inline-end:auto;
+  bottom:calc(22px + env(safe-area-inset-bottom, 0px));
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:flex-end;
+  gap:10px;
+}
+.h-floating-socials>a,
+.h-floating-socials>.h-floating-wa,
+.h-floating-socials>.h-floating-instagram,
+.h-floating-socials>.h-floating-tiktok,
+.h-floating-socials>.h-floating-cart{
+  position:relative;
+  inset:auto;
+  right:auto;
+  left:auto;
+  bottom:auto;
+  top:auto;
+  flex:0 0 46px;
+  width:46px;
+  height:46px;
+  min-width:46px;
+  margin:0;
+  display:grid;
+  place-items:center;
+  transform:none;
+}
+.h-floating-socials .h-floating-wa{background:#16845D}
+.h-floating-socials>a img{width:22px;height:22px}
+.h-floating-socials .h-floating-cart{padding:0}
+.h-floating-socials .h-floating-cart span{top:-3px;inset-inline-end:-3px}
+.h-header-actions{display:flex;align-items:center;justify-content:flex-end;gap:6px}
+.h-header-actions .h-cart-trigger{
+  min-width:68px;
+  min-height:38px;
+  padding:0 9px;
+  gap:6px;
+  background:var(--h-charcoal)!important;
+  border:1px solid var(--h-charcoal)!important;
+  color:#fff!important;
+  opacity:1!important;
+}
+.h-header-actions .h-cart-trigger svg{
+  display:block!important;
+  width:18px!important;
+  height:18px!important;
+  color:#fff!important;
+  stroke:#fff!important;
+  opacity:1!important;
+}
+.h-header-actions .h-cart-trigger b{background:var(--h-gold);color:var(--h-charcoal)}
+@media(max-width:760px){
+  .h-floating-socials{
+    inset-inline-start:10px;
+    inset-inline-end:auto;
+    bottom:calc(88px + env(safe-area-inset-bottom, 0px));
+    gap:8px;
+  }
+  .h-floating-socials>a,
+  .h-floating-socials>.h-floating-wa,
+  .h-floating-socials>.h-floating-instagram,
+  .h-floating-socials>.h-floating-tiktok,
+  .h-floating-socials>.h-floating-cart{
+    flex-basis:42px;
+    width:42px;
+    height:42px;
+    min-width:42px;
+  }
+  .h-floating-socials>a img{width:20px;height:20px}
+  .h-header-actions{gap:5px}
+  .h-header-actions .h-cart-trigger{min-width:48px;height:36px;padding:0 7px}
+}
+@media(max-width:380px){
+  .h-floating-socials{inset-inline-start:8px;bottom:calc(82px + env(safe-area-inset-bottom, 0px));gap:7px}
+  .h-floating-socials>a,
+  .h-floating-socials>.h-floating-wa,
+  .h-floating-socials>.h-floating-instagram,
+  .h-floating-socials>.h-floating-tiktok,
+  .h-floating-socials>.h-floating-cart{flex-basis:39px;width:39px;height:39px;min-width:39px}
+}
