@@ -484,7 +484,7 @@ export default function HadeelApp() {
     setOwnerBusy(true);setOwnerNotice('');
     try{
       localStorage.setItem('hadeel-owner-email',ownerEmail.trim().toLowerCase());
-      const {error}=await supabase.auth.signInWithOtp({email:ownerEmail.trim().toLowerCase(),options:{shouldCreateUser:true,emailRedirectTo:window.location.origin+window.location.pathname+'#/admin'}});
+      const {error}=await supabase.auth.signInWithOtp({email:ownerEmail.trim().toLowerCase(),options:{shouldCreateUser:true,emailRedirectTo:window.location.origin+window.location.pathname+'?admin=1'}});
       if(error)throw error;setOtpSent(true);setOwnerNotice(isAr?'تم إرسال رابط/رمز التحقق. بعد تأكيد البريد سيُسجَّل طلبك، ولن تدخل لوحة الإدارة إلا بعد موافقة المالك.':'A verification link/code has been sent. After verifying your email, your request will be recorded; admin access stays locked until the owner approves.');
     }catch(error){setOwnerNotice(error.message|| (isAr?'تعذّر إرسال رابط الدخول.':'Could not send the sign-in link.'))}
     finally{setOwnerBusy(false)}
