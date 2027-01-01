@@ -148,7 +148,7 @@ function readableAdminNotice(value) {
 }
 
 
-export default function AdminDashboard({ supabase, session, isOwner, isPrimaryOwner = false, email, setEmail, otpSent, resetLogin, notice, setNotice, busy, setBusy, signInWithGoogle, signInWithEmail, verifyOwnerOtp, signInWithPassword, setOwnerPassword, needsPasswordSetup, accessRequestStatus = '', refreshAccess, lang = 'ar', setLang, signOut, loadProducts, storePath = '/', brandLogoUrl = `${import.meta.env.BASE_URL}drop-of-art-logo-v2.webp` }) {
+export default function AdminDashboard({ supabase, session, isOwner, isPrimaryOwner = false, email, setEmail, otpSent, resetLogin, notice, setNotice, busy, setBusy, signInWithGoogle, signInWithEmail, verifyOwnerOtp, signInWithPassword, setOwnerPassword, beginOwnerPasswordReauth, needsPasswordSetup, accessRequestStatus = '', refreshAccess, lang = 'ar', setLang, signOut, loadProducts, storePath = '/', brandLogoUrl = `${import.meta.env.BASE_URL}drop-of-art-logo-v2.webp` }) {
   const en = lang === 'en';
   const fallbackBrandLogoUrl = `${import.meta.env.BASE_URL}drop-of-art-logo-v2.webp`;
   const tx = (ar, english) => en ? english : ar;
@@ -235,6 +235,8 @@ export default function AdminDashboard({ supabase, session, isOwner, isPrimaryOw
   const [ownerEmailDraft, setOwnerEmailDraft] = useState(session?.user?.email || email || '');
   const [ownerPasswordDraft, setOwnerPasswordDraft] = useState('');
   const [ownerPasswordConfirm, setOwnerPasswordConfirm] = useState('');
+  const [ownerPasswordNonce, setOwnerPasswordNonce] = useState('');
+  const [ownerReauthBusy, setOwnerReauthBusy] = useState(false);
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState('all');
   const [orderSearch, setOrderSearch] = useState('');
@@ -1074,8 +1076,9 @@ export default function AdminDashboard({ supabase, session, isOwner, isPrimaryOw
     e.preventDefault();
     if(ownerPasswordDraft.length<10){setNotice('اختاري كلمة مرور من 10 أحرف أو أكثر.');return;}
     if(ownerPasswordDraft!==ownerPasswordConfirm){setNotice('تأكيد كلمة المرور غير مطابق.');return;}
-    const saved=await setOwnerPassword(ownerPasswordDraft);
-    if(saved){setOwnerPasswordDraft('');setOwnerPasswordConfirm('');}
+    if(!ownerPasswordNonce.trim()){setNotice('أدخلي رمز التحقق المرسل إلى بريد المالكة أولاً.');return;}
+    const saved=await setOwnerPassword(ownerPasswordDraft,ownerPasswordNonce.trim());
+    if(saved){setOwnerPasswordDraft('');setOwnerPasswordConfirm('');setOwnerPasswordNonce('');}
   }
 
   async function saveSettings(e) {
@@ -1571,11 +1574,15 @@ export default function AdminDashboard({ supabase, session, isOwner, isPrimaryOw
               <label>{tx("البريد الجديد","New email address")}<input type="email" required value={ownerEmailDraft} onChange={e=>setOwnerEmailDraft(e.target.value)} placeholder="name@example.com" dir="ltr" autoComplete="email" autoCapitalize="none" spellCheck={false}/></label>
               <button className="admin-primary" type="submit" disabled={busy}>{tx("طلب تغيير البريد","Request email change")}</button>
             </form>
-            <form className="admin-account-form" onSubmit={saveOwnerPassword}>
-              <label>{needsPasswordSetup?tx("إنشاء كلمة مرور للدخول لاحقاً","Create a password for future sign-ins"):tx("كلمة مرور جديدة","New password")}<input type="password" minLength="10" required value={ownerPasswordDraft} onChange={e=>setOwnerPasswordDraft(e.target.value)} autoComplete="new-password" placeholder={tx("10 أحرف على الأقل","At least 10 characters")}/></label>
-              <label>{tx("تأكيد كلمة المرور","Confirm password")}<input type="password" minLength="10" required value={ownerPasswordConfirm} onChange={e=>setOwnerPasswordConfirm(e.target.value)} autoComplete="new-password"/></label>
-              <button className="admin-primary" type="submit" disabled={busy||!ownerPasswordDraft||!ownerPasswordConfirm}>{tx("حفظ كلمة المرور","Save password")}</button>
-            </form>
+            <div className="admin-account-form">
+              <button className="admin-secondary" type="button" disabled={ownerReauthBusy||busy} onClick={async()=>{setOwnerReauthBusy(true);try{await beginOwnerPasswordReauth?.();}finally{setOwnerReauthBusy(false);}}}>{ownerReauthBusy?tx("جارٍ إرسال الرمز…","Sending code…"):tx("إرسال رمز تحقق إلى بريد المالكة","Send verification code to owner email")}</button>
+              <form onSubmit={saveOwnerPassword}>
+                <label>{tx("رمز إعادة التحقق","Reauthentication code")}<input inputMode="numeric" autoComplete="one-time-code" required value={ownerPasswordNonce} onChange={e=>setOwnerPasswordNonce(e.target.value)} placeholder={tx("أدخلي الرمز المرسل بالبريد","Enter the code sent by email")}/></label>
+                <label>{needsPasswordSetup?tx("إنشاء كلمة مرور للدخول لاحقاً","Create a password for future sign-ins"):tx("كلمة مرور جديدة","New password")}<input type="password" minLength="10" required value={ownerPasswordDraft} onChange={e=>setOwnerPasswordDraft(e.target.value)} autoComplete="new-password" placeholder={tx("10 أحرف على الأقل","At least 10 characters")}/></label>
+                <label>{tx("تأكيد كلمة المرور","Confirm password")}<input type="password" minLength="10" required value={ownerPasswordConfirm} onChange={e=>setOwnerPasswordConfirm(e.target.value)} autoComplete="new-password"/></label>
+                <button className="admin-primary" type="submit" disabled={busy||!ownerPasswordDraft||!ownerPasswordConfirm||!ownerPasswordNonce.trim()}>{tx("حفظ كلمة المرور","Save password")}</button>
+              </form>
+            </div>
             <p className="admin-account-help">{tx("لن تتغير صلاحيات المالكة، ولا يمكن لأي حساب آخر فتح لوحة الإدارة.","Owner permissions remain protected. Other accounts cannot access the dashboard.")}</p>
           </div>
           <div className="admin-panel admin-backup-panel">
