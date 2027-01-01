@@ -757,7 +757,8 @@ export default function HadeelApp() {
       notice={ownerNotice} setNotice={setOwnerNotice} busy={ownerBusy} setBusy={setOwnerBusy}
       signInWithEmail={ownerLogin} signInWithPassword={passwordLogin} verifyOwnerOtp={verifyOwnerOtp}
       needsPasswordSetup={Boolean(session?.user && session.user.user_metadata?.password_login_enabled!==true)}
-      setOwnerPassword={async(password)=>{if(!session?.user||!isOwner)return false;const {error}=await supabase.auth.updateUser({password,data:{...(session.user.user_metadata||{}),password_login_enabled:true}});if(error){setOwnerNotice(error.message);return false;}setOwnerNotice(isAr?'تم تحديث كلمة المرور.':'Password updated.');return true;}}
+      beginOwnerPasswordReauth={async()=>{if(!session?.user||!isOwner)return false;const {error}=await supabase.auth.reauthenticate();if(error){setOwnerNotice(error.message);return false;}setOwnerNotice(isAr?'أرسلنا رمز تحقق إلى بريد المالكة. أدخليه هنا لإكمال إنشاء كلمة المرور.':'A verification code was sent to the owner email. Enter it here to finish setting the password.');return true;}}
+      setOwnerPassword={async(password,nonce)=>{if(!session?.user||!isOwner)return false;if(!String(nonce||'').trim()){setOwnerNotice(isAr?'أدخلي رمز إعادة التحقق أولاً.':'Enter the reauthentication code first.');return false;}const {error}=await supabase.auth.updateUser({password,data:{...(session.user.user_metadata||{}),password_login_enabled:true}},{nonce:String(nonce).trim()});if(error){setOwnerNotice(error.message);return false;}setOwnerNotice(isAr?'تم تحديث كلمة المرور.':'Password updated.');return true;}}
       lang={lang} setLang={setLang} signOut={async()=>{await supabase.auth.signOut();setIsOwner(false);setIsPrimaryOwner(false);setSession(null);navigate('home')}}
       loadProducts={loadStore} storePath={window.location.pathname+'#/'} brandLogoUrl={brandLogoUrl}
     />;
