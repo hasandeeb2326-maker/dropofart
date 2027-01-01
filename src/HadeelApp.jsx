@@ -829,7 +829,7 @@ export default function HadeelApp() {
         {loading?<LoadingState t={t}/>:loadError&&products.length===0?<ErrorState t={t} onRetry={loadStore}/>:filteredProducts.length===0?<EmptyState title={products.length?t('shop.searchEmpty'):t('shop.noProducts')} body={t('shop.noProductsBody')}/>:<ProductGrid products={filteredProducts} lang={lang} t={t} favorites={favorites} toggleFavorite={id=>setFavorites(rows=>rows.includes(id)?rows.filter(x=>x!==id):[...rows,id])} onOpen={setSelectedProduct} onAdd={addToCart}/>}
       </main>}
       {route==='product'&&<main className="h-page h-product-page">
-        {selectedProduct?<ProductDetail product={selectedProduct} lang={lang} t={t} money={displayMoney} onAdd={addToCart} onWhatsApp={productWhatsApp} onCustomRequest={submitProductInquiry} onBack={()=>navigate('shop')}/>:loading?<LoadingState t={t}/>:<EmptyState title={t('shop.searchEmpty')} body={t('shop.noProductsBody')}/>}
+        {selectedProduct?<ProductDetail product={selectedProduct} lang={lang} t={t} money={displayMoney} onAdd={addToCart} onWhatsApp={productWhatsApp} onCustomRequest={submitProductInquiry} onBack={()=>navigate('shop')} isFavorite={favorites.includes(selectedProduct.id)} onToggleFavorite={()=>setFavorites(rows=>rows.includes(selectedProduct.id)?rows.filter(x=>x!==selectedProduct.id):[...rows,selectedProduct.id])}/>:loading?<LoadingState t={t}/>:<EmptyState title={t('shop.searchEmpty')} body={t('shop.noProductsBody')}/>}
       </main>}
       {route==='custom'&&<main className="h-page"><PageIntro eyebrow={t('custom.eyebrow')} title={t('custom.title')} body={t('custom.body')}/><form className="h-form h-custom-form" onSubmit={submitCustom}>
         <div className="h-form-steps">{t('custom.steps').map((s,i)=><span key={s}><i>{i+1}</i>{s}</span>)}</div>
@@ -906,7 +906,7 @@ function PageIntro({eyebrow,title,body}){return <div className="h-page-intro"><s
 function LoadingState({t}){return <div className="h-state" role="status"><LoaderCircle className="h-spin"/><p>{t('common.loading')}</p></div>}
 function ErrorState({t,onRetry}){return <div className="h-state h-state-error"><p>{t('common.error')}</p><button className="h-button h-button-outline" onClick={onRetry}>{t('common.retry')}</button></div>}
 function EmptyState({title,body}){return <div className="h-state"><Sparkles/><h3>{title}</h3>{body&&<p>{body}</p>}</div>}
-function ProductDetail({product,lang,t,money,onAdd,onWhatsApp,onCustomRequest,onBack}){
+function ProductDetail({product,lang,t,money,onAdd,onWhatsApp,onCustomRequest,onBack,isFavorite,onToggleFavorite}){
   const arLang=lang==='ar';
   const [activeImage,setActiveImage]=useState(product.images?.find(image=>image.is_main)?.url||product.image_url||'');
   const [color,setColor]=useState('');
