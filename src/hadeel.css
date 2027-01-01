@@ -1201,7 +1201,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .h-footer p,.h-footer a,.h-footer button{color:rgba(247,240,231,.75)}
 .h-footer a:hover,.h-footer button:hover{color:#e2c995}
 .h-footer-bottom{border-top-color:rgba(255,255,255,.12)}
-.h-flaticon-credit{font-size:10px;opacity:.75}
 .h-floating-wa{box-shadow:0 12px 30px rgba(38,119,83,.24);transition:transform .25s ease,box-shadow .25s ease}
 .h-floating-wa:hover{transform:translateY(-4px) scale(1.04);box-shadow:0 16px 34px rgba(38,119,83,.3)}
 .h-page{max-width:1440px;margin-inline:auto;padding-inline:clamp(18px,5vw,76px)}
