@@ -154,6 +154,8 @@ export default function AdminDashboard({ supabase, session, isOwner, isPrimaryOw
   const tx = (ar, english) => en ? english : ar;
   const [section, setSection] = useState('overview');
   const [ownerOtp, setOwnerOtp] = useState('');
+  const [loginPassword, setLoginPassword] = useState('');
+  const [usePasswordLogin, setUsePasswordLogin] = useState(false);
   const [mobileNav, setMobileNav] = useState(false);
   const [sidebarDragX, setSidebarDragX] = useState(0);
   const [sidebarDragging, setSidebarDragging] = useState(false);
@@ -1125,10 +1127,12 @@ export default function AdminDashboard({ supabase, session, isOwner, isPrimaryOw
         <span className="admin-kicker">HADEEL · PRIVATE STUDIO</span>
         <h1>{session && !isOwner ? (accessRequestStatus==='rejected'?'لم تتم الموافقة على طلبك':'طلب صلاحية الإدارة') : 'دخول لوحة الإدارة'}</h1>
         <p className="admin-login-intro">{session && !isOwner ? (accessRequestStatus==='rejected'?'تم رفض طلب هذا البريد. تواصلي مع مالك المتجر إذا كنتِ بحاجة إلى صلاحية.':accessRequestStatus==='unavailable'?'تعذّر تسجيل طلب الموافقة حالياً. حاولي لاحقاً أو تواصلي مع المالك.':'تم تأكيد بريدك بنجاح. طلب صلاحية الإدارة بانتظار موافقة المالك. لن تتمكني من فتح لوحة التحكم قبل الموافقة.') : 'أي شخص يستطيع التسجيل ببريده هنا. سنرسل رابط تحقق، وبعد تأكيد البريد سيصل طلبه إليك للموافقة. لن يدخل لوحة الإدارة قبل موافقتك.'}</p>
-        {!session && <form className="admin-email-login" onSubmit={e=>{e.preventDefault();signInWithEmail();}}>
+        {!session && <form className="admin-email-login" onSubmit={e=>{e.preventDefault();usePasswordLogin?signInWithPassword(loginPassword):signInWithEmail();}}>
           <label htmlFor="owner-email-login">البريد الإلكتروني</label>
           <input id="owner-email-login" name="email" type="email" autoComplete="email" inputMode="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="البريد الإلكتروني" required />
-          {!otpSent && <button className="admin-google-login" type="submit" disabled={busy}><span>{busy?'جارٍ إرسال رمز التحقق…':'التسجيل وطلب الموافقة'}</span></button>}
+          {!otpSent && !usePasswordLogin && <button className="admin-google-login" type="submit" disabled={busy}><span>{busy?'جارٍ إرسال رمز التحقق…':'التسجيل وطلب الموافقة'}</span></button>}
+          {!otpSent && usePasswordLogin && <><label htmlFor="owner-password-login">كلمة المرور</label><input id="owner-password-login" name="password" type="password" autoComplete="current-password" value={loginPassword} onChange={e=>setLoginPassword(e.target.value)} placeholder="كلمة المرور" required/><button className="admin-google-login" type="submit" disabled={busy||!loginPassword}><span>{busy?'جارٍ تسجيل الدخول…':'الدخول بكلمة المرور'}</span></button></>}
+          {!otpSent && <button type="button" className="admin-text-button" onClick={()=>{setUsePasswordLogin(v=>!v);setLoginPassword('');setNotice('');}}>{usePasswordLogin?'العودة لتسجيل الدخول برمز البريد':'لدي كلمة مرور — الدخول بها'}</button>}
           {otpSent && <><label htmlFor="owner-otp">رمز التحقق من البريد</label><input id="owner-otp" name="token" inputMode="numeric" autoComplete="one-time-code" value={ownerOtp} onChange={e=>setOwnerOtp(e.target.value)} placeholder="أدخلي الرمز" required/><button className="admin-google-login" type="button" disabled={busy||!ownerOtp.trim()} onClick={()=>verifyOwnerOtp(ownerOtp)}><span>{busy?'جارٍ التحقق…':'تأكيد الرمز والدخول'}</span></button><button type="button" className="admin-text-button" onClick={()=>{setOwnerOtp('');resetLogin();}}>إعادة إرسال الرمز</button></>}
         </form>}
         {session && !isOwner && <div className="admin-auth-guidance" role="status" aria-live="polite"><span className="admin-auth-guidance-mark" aria-hidden="true">✓</span><p className="admin-notice">{accessRequestStatus==='rejected'?'حالة الطلب: مرفوض.':accessRequestStatus==='revoked'?'تم سحب صلاحية هذا البريد. لا يمكنه دخول لوحة التحكم.':accessRequestStatus==='unavailable'?'حالة الطلب غير متاحة حالياً.':'حالة الطلب: بانتظار موافقة المالك.'}</p><button type="button" className="admin-text-button" onClick={refreshAccess} disabled={busy}>{tx('تحديث حالة الموافقة','Refresh approval status')}</button><button type="button" className="admin-text-button" onClick={signOut}>{tx('تسجيل الخروج','Sign out')}</button></div>}
