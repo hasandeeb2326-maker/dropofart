@@ -440,7 +440,10 @@ export default function HadeelApp() {
     let active=true;
     supabase.auth.getSession().then(({data})=>{if(active){setSession(data.session);checkOwner(data.session?.user)}});
     const {data:{subscription}}=supabase.auth.onAuthStateChange((_event,next)=>{
-      setSession(next);checkOwner(next?.user);
+      setSession(next);
+      // Defer database work until Supabase has released its internal auth lock.
+      // Calling checkOwner directly inside this callback can stall the auth flow.
+      queueMicrotask(()=>{if(active)checkOwner(next?.user)});
     });
     return()=>{active=false;subscription.unsubscribe()};
   },[]);
