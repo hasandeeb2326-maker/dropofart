@@ -131,7 +131,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .h-text-link{display:inline-flex;align-items:center;gap:9px;border:0;background:transparent;color:var(--h-terracotta);font-size:12px;font-weight:800}
 .h-text-link svg{width:16px}
 .h-category-section{padding-block:80px 70px}
-.h-category-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px}
+.h-category-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:17px}
 .h-category-tile{
   position:relative;min-height:270px;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:9px;
   padding:25px;border:1px solid rgba(42,38,35,.1);border-radius:23px;overflow:hidden;text-align:start;
@@ -145,6 +145,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .h-category-tile.tone-plaster{background:linear-gradient(145deg,#E8DFD3,#FAF7F2 78%)}
 .h-category-tile.tone-resin{background:linear-gradient(140deg,#DCE2D5,#EFF0E8 58%,#F9F6EF)}
 .h-category-tile.tone-craft{background:linear-gradient(140deg,#F2D9C8,#FAF2E9 65%,#E7D8C8)}
+.h-category-tile.tone-trays{background:linear-gradient(145deg,#E7E2D8 0%,#FAF8F3 72%)}
 .h-product-section{padding-block:70px 82px}
 .h-product-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:17px}
 .h-product-card{position:relative;min-width:0;background:var(--h-white);border:1px solid rgba(42,38,35,.1);border-radius:20px;overflow:hidden;box-shadow:0 9px 27px rgba(42,38,35,.045);transition:transform .25s,box-shadow .25s}
@@ -425,6 +426,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
  .h-brand-logo{width:88px;height:88px;max-height:none;object-fit:contain}
  .h-wordmark{min-width:120px}
  .h-nav{gap:12px}.h-nav a{font-size:11px}
+ .h-category-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
  .h-product-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
  .h-hero{gap:30px;padding-inline:38px}
  .h-hero h1{font-size:55px}

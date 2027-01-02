@@ -32,9 +32,10 @@ const socialItems = [
   ['social_pinterest_url', Pin, 'Pinterest', 'social_pinterest_visible', 'pinterest']
 ];
 const categoryTiles = [
-  { key:'gypsum', ar:'فن الجفصين', en:'Gypsum Art', icon:Flower2, tone:'plaster' },
-  { key:'resin', ar:'فن الريزين', en:'Resin Art', icon:Gem, tone:'resin' },
-  { key:'handmade', ar:'الأشغال اليدوية', en:'Handmade Crafts', icon:HandHeart, tone:'craft' }
+  { key:'gypsum', icon:Flower2, tone:'plaster', searchAr:'جفصين', searchEn:'gypsum' },
+  { key:'resin', icon:Gem, tone:'resin', searchAr:'ريزين', searchEn:'resin' },
+  { key:'trays', icon:Package, tone:'trays', searchAr:'صواني', searchEn:'trays' },
+  { key:'handmade', icon:HandHeart, tone:'craft', searchAr:'هدايا', searchEn:'gifts' }
 ];
 const occasionOptions = [
   ['wedding','زفاف','Wedding'],['newborn','مولود جديد','Newborn'],['birthday','عيد ميلاد','Birthday'],
@@ -350,6 +351,17 @@ export default function HadeelApp() {
     setMenuOpen(false);setSearchOpen(false);setCartOpen(false);setNotice('');
     window.scrollTo({top:0,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
   },[]);
+  const browseCategory = useCallback((item)=>{
+    const terms=[item.searchAr,item.searchEn].map(normalizeArabic);
+    const matchingCategory=categories.find(category=>
+      [category.name_ar,category.name_en].some(name=>terms.some(term=>term&&normalizeArabic(name).includes(term)))
+    );
+    setActiveCategory(matchingCategory?.id||'all');
+    setAvailability('all');
+    setQuery(matchingCategory?'':item.searchAr);
+    navigate('shop');
+  },[categories,navigate]);
+
   function openProduct(product){
     setSelectedProduct(product);
     history.pushState({},'','#/product/'+encodeURIComponent(product.slug||product.id));
@@ -788,7 +800,10 @@ export default function HadeelApp() {
       {route==='home'&&<main>
         <section className="h-hero">
           <motion.div className="h-hero-copy will-change-transform" initial={shouldReduceMotion ? false : { opacity: 0, y: 22 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: shouldReduceMotion ? 0 : 0.72, ease: [0.22, 1, 0.36, 1] }}><span className="h-eyebrow"><i/> {t('home.eyebrow')}</span><h1>{t('home.title')}</h1><p>{t('home.subtitle')}</p>
-            <div className="h-hero-actions"><motion.button className="h-button h-button-primary" onClick={()=>navigate('shop')} whileHover={shouldReduceMotion?undefined:{y:-4,scale:1.035}} whileTap={shouldReduceMotion?undefined:{scale:.96}} transition={{type:'spring',stiffness:360,damping:20}}>{t('home.shopCta')}<ArrowLeft/></motion.button><motion.button className="h-button h-button-outline" onClick={()=>navigate('custom')} whileHover={shouldReduceMotion?undefined:{y:-4,scale:1.035}} whileTap={shouldReduceMotion?undefined:{scale:.96}} transition={{type:'spring',stiffness:360,damping:20}}>{t('home.customCta')}<ArrowUpRight/></motion.button></div>
+            <div className="h-hero-actions">
+              <motion.button className="h-button h-button-primary" onClick={()=>browseCategory(categoryTiles[0])} whileHover={shouldReduceMotion?undefined:{y:-4,scale:1.035}} whileTap={shouldReduceMotion?undefined:{scale:.96}} transition={{type:'spring',stiffness:360,damping:20}}>{t('home.shopCta')}<ArrowLeft/></motion.button>
+              <motion.a className="h-button h-button-outline" href={whatsappLink(isAr?whatsappGreeting:'Hello Hadeel, I would like to order a handmade piece.')} target="_blank" rel="noreferrer" whileHover={shouldReduceMotion?undefined:{y:-4,scale:1.035}} whileTap={shouldReduceMotion?undefined:{scale:.96}} transition={{type:'spring',stiffness:360,damping:20}}>{t('home.customCta')}<MessageCircle/></motion.a>
+            </div>
             <div className="h-hero-foot"><span>GYPSUM</span><i>·</i><span>RESIN ART</span><i>·</i><span>HANDMADE</span></div>
           </motion.div>
           <motion.div className="h-hero-gallery will-change-transform" initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: shouldReduceMotion ? 0 : 0.82, delay: shouldReduceMotion ? 0 : 0.12, ease: [0.22, 1, 0.36, 1] }} onPointerMove={handleHeroPointerMove} onPointerLeave={resetHeroPointer} whileTap={shouldReduceMotion?undefined:{scale:.985}} style={{rotateX:heroRotateX,rotateY:heroRotateY,transformPerspective:1000,transformStyle:'preserve-3d'}} aria-label={isAr?'نماذج من أعمال الاستوديو':'Studio craft details'}>
@@ -802,10 +817,19 @@ export default function HadeelApp() {
         </section>
         <section className="h-magic-marquee-section" aria-label={isAr?'خامات وأقسام الاستوديو':'Studio materials and crafts'}>
           <Marquee pauseOnHover className="h-magic-marquee">
-            {[isAr?'فن الجفصين':'GYPSUM ART',isAr?'فن الريزين':'RESIN ART',isAr?'الأشغال اليدوية':'HANDMADE CRAFTS',isAr?'هدايا مخصصة':'PERSONALIZED GIFTS',isAr?'صناعة لبنانية':'MADE IN LEBANON'].map(label=><span className="h-magic-marquee-item" key={label}><i aria-hidden="true">✦</i>{label}</span>)}
+            {[t('home.gypsum'),t('home.resin'),t('home.trays'),t('home.handmade')].map(label=><span className="h-magic-marquee-item" key={label}><i aria-hidden="true">✦</i>{label}</span>)}
           </Marquee>
         </section>
-        <Reveal as="section" className="h-section h-category-section"><div className="h-section-head"><span className="h-eyebrow">{t('home.categoriesTitle')}</span><h2>{t('home.categoriesTitle')}</h2><p>{t('home.categoriesBody')}</p></div>
+        <Reveal as="section" className="h-section h-category-section"><div className="h-section-head"><span className="h-eyebrow">{t('home.categoriesEyebrow')}</span><h2>{t('home.categoriesTitle')}</h2><p>{t('home.categoriesBody')}</p></div>
+          <div className="h-category-grid">
+            {categoryTiles.map(item=>{
+              const Icon=item.icon;
+              return <motion.button key={item.key} className={'h-category-tile tone-'+item.tone+' transform-gpu'} whileHover={shouldReduceMotion?undefined:{y:-8,scale:1.02}} whileTap={shouldReduceMotion?undefined:{scale:.98}} transition={{type:'spring',stiffness:260,damping:20}} onClick={()=>browseCategory(item)}>
+                <Icon aria-hidden="true"/><span>{t('home.'+item.key)}</span><small>{t('home.categoryAction')}</small><ArrowUpRight aria-hidden="true"/>
+              </motion.button>;
+            })}
+          </div>
+        </Reveal>
           <div className="h-category-grid">{categoryTiles.map(item=><motion.button key={item.key} className={'h-category-tile tone-'+item.tone+' transform-gpu'} whileHover={shouldReduceMotion?undefined:{y:-8,scale:1.02}} whileTap={shouldReduceMotion?undefined:{scale:.98}} transition={{type:"spring",stiffness:260,damping:20}} onClick={()=>{setActiveCategory('all');setAvailability('all');setRoute('shop');setQuery(item.key==='gypsum'?'جفصين':item.key==='resin'?'ريزين':'يدوية')}}><i className={item.key==='gypsum'?'fi fi-rr-flower':item.key==='resin'?'fi fi-rr-gem':'fi fi-rr-hand-holding-heart'} aria-hidden="true"/><span>{isAr?item.ar:item.en}</span><small>{isAr?'اكتشفي المجموعة':'Explore collection'}</small><ArrowUpRight/></motion.button>)}</div>
         </Reveal>
         <Reveal as="section" className="h-section h-product-section"><div className="h-section-head h-section-between"><div><span className="h-eyebrow">{t('home.newTitle')}</span><h2>{t('home.newTitle')}</h2></div><button className="h-text-link" onClick={()=>navigate('shop')}>{t('common.viewAll')}<ArrowLeft/></button></div>
